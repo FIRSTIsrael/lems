@@ -1,5 +1,4 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
-const { PinoWebpackPlugin } = require('pino-webpack-plugin');
 
 // These options were migrated by @nx/webpack:convert-to-inferred from
 // the project.json file and merged with the options in this file
@@ -42,7 +41,6 @@ const buildOptions = {
  */
 module.exports = async () => ({
   plugins: [
-    new NxAppWebpackPlugin(buildOptions),
-    new PinoWebpackPlugin({ transports: ['pino-pretty'] })
+    new NxAppWebpackPlugin(buildOptions)
   ]
 });
