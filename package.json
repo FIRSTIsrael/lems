@@ -52,7 +52,7 @@
     "express-rate-limit": "^8.7.5",
     "formik": "^2.4.9",
     "graphiql": "^5.4.0",
-    "graphql": "^16.15.0",
+    "graphql": "^17.1.0",
     "graphql-ws": "^6.4.3",
     "idb": "^8.0.4",
     "ioredis": "^6.1.1",
