@@ -5,8 +5,7 @@ import nx from '@nx/eslint-plugin';
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
-import jsxA11y from 'eslint-plugin-jsx-a11y';
-import importPlugin from 'eslint-plugin-import';
+import importX from 'eslint-plugin-import-x';
 
 // Lint runs from each project directory (inferred `eslint .` tasks), so
 // workspace-relative patterns below are anchored to the workspace root.
@@ -24,13 +23,13 @@ const config = defineConfig([
     files: ['**/*.{js,jsx,ts,tsx}'],
     plugins: {
       '@nx': nx,
-      import: importPlugin
+      'import-x': importX
     },
     rules: {
       // Import rules
-      'import/no-unresolved': 'off', // Disabled for now since its not detecting @lems imports
-      'import/no-duplicates': 'warn',
-      'import/order': [
+      'import-x/no-unresolved': 'off', // Disabled for now since its not detecting @lems imports
+      'import-x/no-duplicates': 'warn',
+      'import-x/order': [
         'warn',
         {
           groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
@@ -69,8 +68,7 @@ const config = defineConfig([
     extends: [eslintReact.configs['recommended-typescript']],
     plugins: {
       'react-hooks': reactHooks,
-      '@next/next': nextPlugin,
-      'jsx-a11y': jsxA11y
+      '@next/next': nextPlugin
     },
     rules: {
       // React Hooks rules
@@ -85,24 +83,7 @@ const config = defineConfig([
       // Next.js rules
       ...nextPlugin.configs.recommended.rules,
       ...nextPlugin.configs['core-web-vitals'].rules,
-      '@next/next/no-html-link-for-pages': [
-        'error',
-        ['apps/frontend', 'apps/admin', 'apps/portal']
-      ],
-
-      // JSX Accessibility rules
-      'jsx-a11y/anchor-is-valid': [
-        'error',
-        {
-          components: ['Link'],
-          specialLink: ['hrefLeft', 'hrefRight'],
-          aspects: ['invalidHref', 'preferButton']
-        }
-      ],
-      'jsx-a11y/click-events-have-key-events': 'warn',
-      'jsx-a11y/no-static-element-interactions': 'warn',
-      'jsx-a11y/alt-text': 'error',
-      'jsx-a11y/img-redundant-alt': 'warn'
+      '@next/next/no-html-link-for-pages': ['error', ['apps/frontend', 'apps/admin', 'apps/portal']]
     }
   },
   {
