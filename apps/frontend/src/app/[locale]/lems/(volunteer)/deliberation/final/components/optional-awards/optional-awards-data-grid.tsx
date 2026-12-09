@@ -220,7 +220,7 @@ export function OptionalAwardsDataGrid() {
         headerName: t('table-nominations'),
         width: 200,
         filterable: false,
-        align: 'left',
+        align: 'center',
         headerAlign: 'center',
         renderCell: params => {
           const team = params.row as EnrichedTeam;
@@ -244,7 +244,8 @@ export function OptionalAwardsDataGrid() {
                 flexWrap: 'wrap',
                 justifyContent: 'center',
                 alignItems: 'center',
-                height: '100%'
+                width: '100%',
+                py: 0.5
               }}
             >
               {nominatedAwards.map(award => (
@@ -331,6 +332,7 @@ export function OptionalAwardsDataGrid() {
         getRowId={row => row.id}
         columns={columns}
         density="compact"
+        getRowHeight={() => 'auto'}
         checkboxSelection
         rowSelectionModel={selectedTeams}
         onRowSelectionModelChange={handleRowSelectionChange}
@@ -344,6 +346,13 @@ export function OptionalAwardsDataGrid() {
         sx={{
           width: '100%',
           height: '100%',
+          '& .MuiDataGrid-cell': {
+            display: 'flex',
+            alignItems: 'center'
+          },
+          '& .MuiDataGrid-cell--textCenter': {
+            justifyContent: 'center'
+          },
           '& .MuiDataGrid-row': {
             '&:hover': {
               backgroundColor: alpha(theme.palette.primary.main, 0.05)
