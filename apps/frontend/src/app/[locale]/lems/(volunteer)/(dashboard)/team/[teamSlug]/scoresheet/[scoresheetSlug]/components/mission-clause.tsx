@@ -94,11 +94,8 @@ const NumericClause: React.FC<NumericClauseProps> = ({ min, max, value, onChange
   return (
     <NumberInput
       value={value}
-      onChange={(e, value) => {
-        if (value !== null) {
-          e.preventDefault();
-          onChange(value);
-        }
+      onValueChange={value => {
+        if (value !== null) onChange(value);
       }}
       min={min}
       max={max}
