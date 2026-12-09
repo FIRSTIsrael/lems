@@ -113,6 +113,17 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
     return max;
   }, [allTeams, divisionAwards]);
 
+  // When a minimum exists, restrict the slider to the allowed values only using MUI's `step={null}` mode,
+  // which snaps to the nearest mark natively.
+  const sliderMarks = useMemo(() => {
+    const min = minAdvancementPercent ?? 1;
+    const labeledValues = new Set([0, min, 25, 50, 75, 100]);
+    const allowedValues = [0, ...Array.from({ length: 101 - min }, (_, i) => min + i)];
+    return allowedValues.map(value =>
+      labeledValues.has(value) ? { value, label: `${value}%` } : { value }
+    );
+  }, [minAdvancementPercent]);
+
   useEffect(() => {
     if (settings) {
       setAdvancementPercent(settings.advancementPercent);
@@ -281,30 +292,17 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
             <Box sx={{ px: 2, mt: 5 }}>
               <Slider
                 value={advancementPercent}
-                onChange={(_, value) => {
-                  const v = value as number;
-                  if (minAdvancementPercent !== null && v > 0 && v < minAdvancementPercent) {
-                    // Snap over the invalid range: if dragging down snap to 0, if dragging up snap to minPercent
-                    setAdvancementPercent(v < advancementPercent ? 0 : minAdvancementPercent);
-                  } else {
-                    setAdvancementPercent(v);
-                  }
-                }}
+                onChange={(_, value) => setAdvancementPercent(value as number)}
                 min={0}
                 max={100}
-                step={1}
+                step={null}
                 valueLabelDisplay="on"
                 valueLabelFormat={value => `${value}%`}
-                marks={[
-                  { value: 0, label: '0%' },
-                  ...(minAdvancementPercent !== null && minAdvancementPercent > 1
-                    ? [{ value: minAdvancementPercent, label: `${minAdvancementPercent}%` }]
-                    : []),
-                  { value: 25, label: '25%' },
-                  { value: 50, label: '50%' },
-                  { value: 75, label: '75%' },
-                  { value: 100, label: '100%' }
-                ].filter((m, i, arr) => arr.findIndex(x => x.value === m.value) === i)}
+                marks={sliderMarks}
+                sx={{
+                  // Every allowed value is a mark (needed for step={null}); hide the dots, keep labels
+                  '& .MuiSlider-mark': { display: 'none' }
+                }}
               />
             </Box>
           </Grid>
