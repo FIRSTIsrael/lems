@@ -5,20 +5,24 @@ import { NumberInput, NumberInputProps } from '../number-input';
 
 export type FormikNumberInputProps = {
   name: string;
-} & NumberInputProps;
+} & Omit<NumberInputProps, 'name' | 'value' | 'defaultValue'>;
 
-export const FormikNumberInput: React.FC<FormikNumberInputProps> = ({ name, ...props }) => {
+export const FormikNumberInput: React.FC<FormikNumberInputProps> = ({
+  name,
+  onValueChange,
+  ...props
+}) => {
   return (
     <FastField name={name}>
-      {({ field, form }: FieldProps) => (
+      {({ field, form, meta }: FieldProps) => (
         <NumberInput
+          error={meta.touched && !!meta.error}
           {...props}
-          value={field.value}
-          onChange={(e, value) => {
-            e.preventDefault();
-            if (value !== undefined) {
-              form.setFieldValue(field.name, value);
-            }
+          name={field.name}
+          value={field.value ?? null}
+          onValueChange={(value, eventDetails) => {
+            form.setFieldValue(field.name, value);
+            onValueChange?.(value, eventDetails);
           }}
         />
       )}
