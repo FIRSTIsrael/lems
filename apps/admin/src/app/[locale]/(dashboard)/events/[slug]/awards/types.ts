@@ -1,4 +1,5 @@
 import { Award } from '@lems/shared';
+import type { Edition } from '@lems/shared/edition';
 import { ValidationResult } from './utils/validation';
 
 export type {
@@ -15,10 +16,14 @@ export {
   AWARD_LIMITS,
   CORE_VALUES_AWARDS,
   OPTIONAL_AWARDS,
+  getOptionalAwards,
+  isAwardAvailable,
   PERSONAL_AWARDS,
   MANDATORY_AWARDS,
   AUTOMATIC_ASSIGNMENT_AWARDS,
-  HIDE_PLACES
+  HIDE_PLACES,
+  CO_WINNER_AWARDS,
+  getAwardRowsPerPlace
 } from '@lems/shared';
 
 // Utility types
@@ -36,6 +41,7 @@ export interface AwardContextState {
   schema: AwardSchema;
   validation: ValidationResult;
   teamCount: number;
+  edition: Edition;
   isLoading: boolean;
   isDirty: boolean;
   isNew: boolean;

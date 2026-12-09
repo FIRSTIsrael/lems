@@ -1,6 +1,6 @@
 import { GraphQLFieldResolver } from 'graphql';
 import { FinalDeliberationStage } from '@lems/database';
-import { OPTIONAL_AWARDS } from '@lems/shared/awards';
+import { isDeliberationOptionalAward } from '@lems/shared/awards';
 import { RedisEventTypes } from '@lems/types/api/lems/redis';
 import { MutationError, MutationErrorCode } from '@lems/types/api/lems';
 import type { GraphQLContext } from '../../../apollo-server';
@@ -84,14 +84,25 @@ export const advanceFinalDeliberationStageResolver: GraphQLFieldResolver<
   // Get awards for validation
   const awards = await db.awards.byDivisionId(divisionId).getAll();
   const hasOptionalAwards = awards.some(award =>
-    (OPTIONAL_AWARDS as readonly string[])
-      .filter(name => name !== 'excellence-in-engineering')
-      .includes(award.name)
+    isDeliberationOptionalAward({
+      type: award.type,
+      isOptional: award.is_optional,
+      automaticAssignment: award.automatic_assignment
+    })
   );
   if (nextStage === 'optional-awards' && !hasOptionalAwards) {
     // Skip optional-awards stage if no optional awards exist
     nextStage = STAGE_PROGRESSION[nextStage];
   }
+
+  if (!nextStage) {
+    throw new MutationError(
+      MutationErrorCode.FORBIDDEN,
+      'Cannot advance beyond review stage. Use completeFinalDeliberation instead.'
+    );
+  }
+
+  const stageToAdvance = nextStage;
 
   // Handle stage specific advancement logic
   switch (deliberation.stage) {
@@ -113,10 +124,10 @@ export const advanceFinalDeliberationStageResolver: GraphQLFieldResolver<
 
   // Update to next stage and clear stage-specific data
   const updated = await db.finalDeliberations.byDivision(divisionId).update({
-    stage: nextStage,
+    stage: stageToAdvance,
     status: 'not-started',
-    stageData: {
-      ...deliberation.stageData,
+    stage_data: {
+      ...deliberation.stage_data,
       [nextStage]: {}
     }
   });
@@ -134,7 +145,7 @@ export const advanceFinalDeliberationStageResolver: GraphQLFieldResolver<
     pubSub.publish(divisionId, RedisEventTypes.FINAL_DELIBERATION_UPDATED, {
       divisionId,
       stage: updated.stage,
-      stageData: updated.stageData
+      stageData: updated.stage_data
     }),
     pubSub.publish(divisionId, RedisEventTypes.FINAL_DELIBERATION_UPDATED, {
       divisionId,

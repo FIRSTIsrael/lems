@@ -4,6 +4,7 @@ import { Stack, Typography } from '@mui/material';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useJudgingSessionStageTranslations } from '@lems/localization';
+import { useEdition } from '../../../../hooks/use-edition';
 import {
   formatTime,
   getStageColor,
@@ -18,9 +19,10 @@ interface StageTimelineProps {
 
 export const StageTimeline = ({ timerState }: StageTimelineProps) => {
   const t = useTranslations('pages.judge');
-  const { getStage } = useJudgingSessionStageTranslations();
+  const edition = useEdition();
+  const { getStage } = useJudgingSessionStageTranslations(edition);
   const { session, sessionLength } = useSession();
-  const { judgingStages } = useJudgingSessionTimer(session.startTime!, sessionLength);
+  const { judgingStages } = useJudgingSessionTimer(session.startTime!, sessionLength, edition);
   const { currentStageIndex, stageTimeRemaining } = timerState;
 
   const nextStageIndex = currentStageIndex + 1;
@@ -46,9 +48,9 @@ export const StageTimeline = ({ timerState }: StageTimelineProps) => {
             >
               <Stack
                 direction="column"
-                justifyContent="space-between"
-                p={2}
                 sx={{
+                  justifyContent: 'space-between',
+                  p: 2,
                   borderLeft: `4px solid ${color}`,
                   backgroundColor: isActive ? `${color}12` : '#fafafa',
                   borderRadius: 1,
@@ -56,8 +58,20 @@ export const StageTimeline = ({ timerState }: StageTimelineProps) => {
                   position: 'relative'
                 }}
               >
-                <Stack direction="row" alignItems="center" justifyContent="space-between">
-                  <Stack spacing={0.5} flex={1} mr={1}>
+                <Stack
+                  direction="row"
+                  sx={{
+                    alignItems: 'center',
+                    justifyContent: 'space-between'
+                  }}
+                >
+                  <Stack
+                    spacing={0.5}
+                    sx={{
+                      flex: 1,
+                      mr: 1
+                    }}
+                  >
                     <Typography
                       variant="body1"
                       sx={{
@@ -79,7 +93,12 @@ export const StageTimeline = ({ timerState }: StageTimelineProps) => {
                       {t('timer.minutes', { count: stage.duration / 60 })}
                     </Typography>
                   </Stack>
-                  <Stack spacing={0.5} alignItems="flex-end">
+                  <Stack
+                    spacing={0.5}
+                    sx={{
+                      alignItems: 'flex-end'
+                    }}
+                  >
                     <Typography
                       sx={{
                         fontSize: '1rem',

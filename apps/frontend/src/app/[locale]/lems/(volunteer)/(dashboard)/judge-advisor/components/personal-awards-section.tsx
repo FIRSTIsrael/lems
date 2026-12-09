@@ -24,6 +24,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import toast from 'react-hot-toast';
+import { useEdition } from '../../../hooks/use-edition';
 import { ASSIGN_PERSONAL_AWARD } from '../graphql/mutations/assign-personal-award';
 import { useEvent } from '../../../components/event-context';
 import type { Award } from '../graphql/types';
@@ -32,7 +33,9 @@ import { AssignAwardConfirmationDialog } from './personal-awards/assign-award-co
 
 export function PersonalAwardsSection() {
   const t = useTranslations('pages.judge-advisor.awards.personal-awards');
-  const { getName, getDescription } = useAwardTranslations();
+  const edition = useEdition();
+
+  const { getName, getDescription } = useAwardTranslations(edition);
   const { awards, loading } = useJudgeAdvisor();
   const { currentDivision } = useEvent();
   const theme = useTheme();
@@ -175,7 +178,12 @@ export function PersonalAwardsSection() {
               borderLeft: `4px solid ${theme.palette.info.main}`
             }}
           >
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary'
+              }}
+            >
               {t('no-awards')}
             </Typography>
           </Paper>
@@ -238,8 +246,11 @@ export function PersonalAwardsSection() {
                         <Typography
                           component="span"
                           variant="caption"
-                          color="text.secondary"
-                          sx={{ display: 'block', mt: 0.25 }}
+                          sx={{
+                            color: 'text.secondary',
+                            display: 'block',
+                            mt: 0.25
+                          }}
                         >
                           ({t('optional')})
                         </Typography>
@@ -292,12 +303,14 @@ export function PersonalAwardsSection() {
                                 onChange={e => handleAwardInputChange(award.id, e.target.value)}
                                 disabled={loading || mutationLoading}
                                 variant="outlined"
-                                inputProps={{
-                                  maxLength: 64
-                                }}
                                 sx={{
                                   '& .MuiOutlinedInput-root': {
                                     backgroundColor: 'background.paper'
+                                  }
+                                }}
+                                slotProps={{
+                                  htmlInput: {
+                                    maxLength: 64
                                   }
                                 }}
                               />
@@ -333,7 +346,6 @@ export function PersonalAwardsSection() {
           </Grid>
         </Stack>
       </CardContent>
-
       {/* Confirmation Dialog */}
       <AssignAwardConfirmationDialog
         open={confirmDialog.open}

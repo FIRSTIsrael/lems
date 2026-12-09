@@ -1,7 +1,8 @@
 import { GraphQLFieldResolver } from 'graphql';
 import { RedisEventTypes } from '@lems/types/api/lems/redis';
 import { MutationError, MutationErrorCode } from '@lems/types/api/lems';
-import { Award, OPTIONAL_AWARDS } from '@lems/shared/awards';
+import { Award } from '@lems/shared/awards';
+import { FinalDeliberationAwards } from '@lems/database';
 import type { GraphQLContext } from '../../../apollo-server';
 import db from '../../../../database';
 import { getRedisPubSub } from '../../../../redis/redis-pubsub';
@@ -65,17 +66,20 @@ export const updateFinalDeliberationAwardsResolver: GraphQLFieldResolver<
     );
   }
 
+  const divisionAwards = await db.awards.byDivisionId(divisionId).getAll();
+  const optionalAwardNames = new Set(
+    divisionAwards.filter(award => award.is_optional).map(award => award.name)
+  );
+
   const optionalAwards: Partial<Record<Award, string[]>> = {};
   const mandatoryAwards: Partial<Record<Award, string[]>> = {};
   const championsAward: { '1'?: string; '2'?: string; '3'?: string; '4'?: string } = {};
 
   Object.entries(awards).forEach(([awardName, awardData]) => {
-    if ((OPTIONAL_AWARDS as readonly string[]).includes(awardName)) {
-      if (awardName === 'champions') {
-        Object.assign(championsAward, awardData);
-      } else {
-        optionalAwards[awardName as Award] = awardData as string[];
-      }
+    if (awardName === 'champions') {
+      Object.assign(championsAward, awardData);
+    } else if (optionalAwardNames.has(awardName)) {
+      optionalAwards[awardName as Award] = awardData as string[];
     } else {
       mandatoryAwards[awardName as Award] = awardData as string[];
     }
@@ -85,12 +89,12 @@ export const updateFinalDeliberationAwardsResolver: GraphQLFieldResolver<
   const updatedAwards = {
     ...deliberation.awards,
     optionalAwards: {
-      ...deliberation.awards.optionalAwards, // Preserve existing optional awards
-      ...optionalAwards // Apply incoming updates
+      ...deliberation.awards.optionalAwards,
+      ...optionalAwards
     },
-    ...mandatoryAwards, // Mandatory awards already handle all fields in this update
-    ...(Object.keys(championsAward).length > 0 && { champions: championsAward })
-  };
+    ...mandatoryAwards,
+    ...(Object.keys(championsAward).length > 0 ? { champions: championsAward } : {})
+  } as FinalDeliberationAwards;
 
   // Update the deliberation
   const updated = await db.finalDeliberations.byDivision(divisionId).update({

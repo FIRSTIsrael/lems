@@ -3,7 +3,8 @@
 import { Box, Alert, Typography, Stack } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import useSWR from 'swr';
-import { scoresheet, ScoresheetClauseValue } from '@lems/shared/scoresheet';
+import { getScoresheet, ScoresheetClauseValue } from '@lems/shared/scoresheet';
+import { getEdition } from '@lems/shared/edition';
 import { useParams } from 'next/navigation';
 import { ExportScoresheetHeader } from './components/export-scoresheet-header';
 import { ExportScoresheetMission } from './components/export-scoresheet-mission';
@@ -20,6 +21,8 @@ interface ScoresData {
   eventName: string;
   divisionName: string;
   seasonName: string;
+  seasonSlug: string;
+  futureEdition: boolean;
   scoresheets: ScoresheetData[];
 }
 
@@ -45,6 +48,8 @@ export default function ScoresExportPage() {
       </Box>
     );
   }
+
+  const scoresheet = getScoresheet(getEdition(scoresheetsData), scoresheetsData.seasonSlug);
 
   return (
     <Box
@@ -82,7 +87,7 @@ export default function ScoresExportPage() {
 
           <Stack spacing={1.5}>
             {scoresheet.missions
-              .map((mission) => {
+              .map(mission => {
                 const missionData = scoresheetData.missions?.find(m => m.id === mission.id);
                 if (!missionData || !missionData.clauses || missionData.clauses.length === 0) {
                   return null;
@@ -96,6 +101,7 @@ export default function ScoresExportPage() {
                   return (
                     <ExportScoresheetMission
                       key={mission.id}
+                      season={scoresheet.season}
                       mission={mission}
                       clauses={missionData.clauses}
                       score={score}
@@ -118,7 +124,12 @@ export default function ScoresExportPage() {
                 }
               }}
             >
-              <Typography fontSize="1.5rem" fontWeight={700}>
+              <Typography
+                sx={{
+                  fontSize: '1.5rem',
+                  fontWeight: 700
+                }}
+              >
                 {t('total-points', { points: scoresheetData.score ?? 0 })}
               </Typography>
             </Box>

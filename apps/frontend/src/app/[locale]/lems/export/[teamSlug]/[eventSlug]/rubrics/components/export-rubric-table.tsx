@@ -15,9 +15,11 @@ import {
 import { CircleOutlined, TaskAltRounded } from '@mui/icons-material';
 import { CoreValuesFieldCheckedIcon, CoreValuesFieldUncheckedIcon } from '@lems/shared/icons';
 import { JudgingCategory } from '@lems/types/judging';
-import { RubricsSchema, rubricColumns } from '@lems/shared/rubrics';
+import { RubricsSchema, rubricColumns, getRubricColors, getRubrics } from '@lems/shared/rubrics';
+import { RubricCriterionRow } from '@lems/shared/rubrics/rubric-field-rows';
 import { useRubricsGeneralTranslations, useRubricsTranslations } from '@lems/localization';
 import { useTranslations } from 'next-intl';
+import type { Edition } from '@lems/shared/edition';
 
 interface ExportRubricTableProps {
   sections: RubricsSchema[JudgingCategory]['sections'];
@@ -25,33 +27,23 @@ interface ExportRubricTableProps {
   scores: Record<string, number | null>;
   notes?: Record<string, string>;
   feedback?: { greatJob: string; thinkAbout: string };
+  edition: Edition;
 }
-
-const categoryColors: { [K in JudgingCategory]: string[] } = {
-  'core-values': ['#FAECEA', '#F3D0C9', '#EBB3AA', '#E4928B'],
-  'innovation-project': ['#E9ECF7', '#BDC6E4', '#90A3D2', '#5E82BF'],
-  'robot-design': ['#EDF4EC', '#C6DDC5', '#99C69C', '#64AF75']
-};
-
-const sectionColors: { [K in JudgingCategory]: string } = {
-  'core-values': '#F5DAD4',
-  'innovation-project': '#D3DAED',
-  'robot-design': '#DAE8D8'
-};
 
 export const ExportRubricTable: React.FC<ExportRubricTableProps> = ({
   sections,
   category,
   scores,
   notes,
-  feedback
+  feedback,
+  edition
 }) => {
-  const { getColumnTitle } = useRubricsGeneralTranslations();
-  const { getSectionTitle, getSectionDescription, getFieldLevel } =
-    useRubricsTranslations(category);
+  const { getColumnTitle } = useRubricsGeneralTranslations(edition);
+  const { getSectionTitle, getSectionDescription, getFieldLevel, getFieldCriterion } =
+    useRubricsTranslations(category, edition);
   const t = useTranslations('pages.rubric');
-  const colors = categoryColors[category];
-  const sectionBgColor = sectionColors[category];
+  const { columns: colors, section: sectionBgColor } = getRubricColors(edition, category);
+  const isCriteria = getRubrics(edition)[category].layout === 'criteria';
 
   return (
     <Box
@@ -110,7 +102,12 @@ export const ExportRubricTable: React.FC<ExportRubricTableProps> = ({
                     boxShadow: '0 2px 4px rgba(0, 0, 0, 0.05)'
                   }}
                 >
-                  <Typography fontSize="1.3em" fontWeight={700}>
+                  <Typography
+                    sx={{
+                      fontSize: '1.3em',
+                      fontWeight: 700
+                    }}
+                  >
                     {getColumnTitle(column)}
                   </Typography>
                 </TableCell>
@@ -133,8 +130,21 @@ export const ExportRubricTable: React.FC<ExportRubricTableProps> = ({
                       fontWeight: 500
                     }}
                   >
-                    <Stack direction="row" spacing={0.6} alignItems="center">
-                      <Typography fontSize="1em" fontWeight={700} component="span" flexShrink={0}>
+                    <Stack
+                      direction="row"
+                      spacing={0.6}
+                      sx={{
+                        alignItems: 'center'
+                      }}
+                    >
+                      <Typography
+                        component="span"
+                        sx={{
+                          fontSize: '1em',
+                          fontWeight: 700,
+                          flexShrink: 0
+                        }}
+                      >
                         {getSectionTitle(section.id)}
                       </Typography>
                       <Box sx={{ whiteSpace: 'pre' }}> - </Box>
@@ -149,19 +159,27 @@ export const ExportRubricTable: React.FC<ExportRubricTableProps> = ({
 
                   return (
                     <React.Fragment key={field.id}>
+                      {isCriteria && (
+                        <RubricCriterionRow
+                          criterion={getFieldCriterion(section.id, field.id)}
+                          sx={{ fontSize: '0.75em', px: '0.6em', pt: '0.4em' }}
+                        />
+                      )}
                       <TableRow>
                         {rubricColumns.map((level, levelIndex) => {
                           const cellValue = (levelIndex + 1) as 1 | 2 | 3 | 4;
                           const isChecked = scores[field.id] === cellValue;
                           const levelText =
-                            level === 'exceeds' ? null : getFieldLevel(section.id, field.id, level);
+                            isCriteria || level === 'exceeds'
+                              ? null
+                              : getFieldLevel(section.id, field.id, level);
 
                           return (
                             <TableCell
                               key={level}
-                              align="left"
+                              align={levelText ? 'left' : 'center'}
                               sx={{
-                                borderTop: '1px solid #000',
+                                borderTop: isCriteria ? 'none' : '1px solid #000',
                                 borderRight: '1px solid rgba(0,0,0,0.2)',
                                 borderLeft: '1px solid rgba(0,0,0,0.2)',
                                 borderBottom: 'none',
@@ -176,8 +194,10 @@ export const ExportRubricTable: React.FC<ExportRubricTableProps> = ({
                               <Stack
                                 spacing={0.3}
                                 direction="row"
-                                alignItems={levelText ? 'flex-start' : 'center'}
-                                justifyContent={levelText ? 'flex-start' : 'center'}
+                                sx={{
+                                  alignItems: levelText ? 'flex-start' : 'center',
+                                  justifyContent: levelText ? 'flex-start' : 'center'
+                                }}
                               >
                                 {field.coreValues ? (
                                   isChecked ? (
@@ -213,14 +233,19 @@ export const ExportRubricTable: React.FC<ExportRubricTableProps> = ({
                                   />
                                 )}
                                 {levelText && (
-                                  <Typography fontSize="0.85em">{levelText}</Typography>
+                                  <Typography
+                                    sx={{
+                                      fontSize: '0.85em'
+                                    }}
+                                  >
+                                    {levelText}
+                                  </Typography>
                                 )}
                               </Stack>
                             </TableCell>
                           );
                         })}
                       </TableRow>
-
                       {hasNotes && (
                         <TableRow>
                           <TableCell

@@ -4,6 +4,7 @@ export interface HeadRefereeData {
     field: {
       divisionId: string;
       loadedMatch: string | null;
+      activeMatch: string | null;
       matches: Match[];
       scoresheets: Scoresheet[];
       tables: Table[];
@@ -50,6 +51,8 @@ export interface TeamInfo {
 export interface Table {
   id: string;
   name: string;
+  pairKey: string;
+  side: string;
 }
 
 export interface Scoresheet {
@@ -80,6 +83,7 @@ export type ScoresheetStatus = 'empty' | 'draft' | 'completed' | 'gp' | 'submitt
 export interface FieldData {
   divisionId: string;
   loadedMatch: string | null;
+  activeMatch: string | null;
   matches: Match[];
   scoresheets: Scoresheet[];
   tables: Table[];

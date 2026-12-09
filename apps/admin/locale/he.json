@@ -15,7 +15,8 @@
       "form-status": {
         "server-error": "משהו השתבש, אנא נסו שנית.",
         "invalid-credentials": "שם משתמש או סיסמה לא תקינים.",
-        "too-many-requests": "הגישה נדחתה, אנא נסו שוב מאוחר יותר."
+        "too-many-requests": "הגישה נדחתה, אנא נסו שוב מאוחר יותר.",
+        "Network error: Failed to fetch": "שגיאת רשת. אנא בדקו את החיבור לאינטרנט ונסו שוב."
       }
     },
     "seasons": {
@@ -304,6 +305,7 @@
             },
             "division": {
               "title": "בית {number}",
+              "future-edition": "מהדורת העתיד",
               "name": {
                 "label": "שם הבית",
                 "placeholder": "הזן שם בית..."
@@ -361,6 +363,31 @@
       },
       "edit": {
         "location": "מיקום",
+        "location-editor": {
+          "title": "מיקום האירוע",
+          "description": "הגדירו את הקואורדינטות של מקום האירוע כדי שקבוצות יוכלו לראות אותו על המפה ולנווט אליו מהפורטל.",
+          "hint": "חפשו כדי לראות את המקום, פתחו אותו ב-Google Maps, לחצו קליק ימני על הנקודה המדויקת, העתיקו את הקואורדינטות (או את הקישור) והדביקו אותן באחד השדות.",
+          "fields": {
+            "search": {
+              "label": "חיפוש ב-Google Maps",
+              "placeholder": "מקום או כתובת"
+            },
+            "latitude": "קו רוחב",
+            "longitude": "קו אורך"
+          },
+          "actions": {
+            "clear": "ניקוי",
+            "save": "שמירת מיקום",
+            "saving": "שומר...",
+            "open-google-maps": "פתיחה ב-Google Maps"
+          },
+          "messages": {
+            "no-results": "לא נמצאו קואורדינטות לחיפוש זה. פתחו אותו ב-Google Maps, העתיקו את הקואורדינטות והדביקו אותן כאן.",
+            "search-error": "החיפוש נכשל. נסו שוב.",
+            "save-success": "מיקום האירוע נשמר.",
+            "save-error": "שמירת מיקום האירוע נכשלה."
+          }
+        },
         "date": "תאריך",
         "cards": {
           "awards": "פרסים",
@@ -370,7 +397,8 @@
           "integrations": "אינטגרציות",
           "settings": "הגדרות",
           "users": "משתמשים",
-          "divisions": "בתים"
+          "divisions": "בתים",
+          "practice-tables": "שולחנות אימונים"
         },
         "color": "צבע"
       },
@@ -404,6 +432,10 @@
           "random": "רנדומלי",
           "available-teams": "קבוצות שנותרו",
           "no-available-teams": "לא נותרו קבוצות",
+          "no-matching-teams": "אין קבוצות שתואמות לסינון",
+          "search-placeholder": "חיפוש לפי מספר, שם, מוסד או עיר",
+          "country": "מדינה",
+          "all-countries": "כל המדינות",
           "registered-teams": "קבוצות לרישום ({count})",
           "actions": {
             "register": "רישום {count, plural, =1 {קבוצה אחת} other {# קבוצות}}",
@@ -480,7 +512,10 @@
           }
         },
         "split": {
-          "placeholder": "תצוגה מפוצלת: בקרוב"
+          "team-count": "{count, plural, =0 {אין קבוצות} one {קבוצה אחת} other {# קבוצות}}",
+          "empty": "אין קבוצות רשומות לבית זה",
+          "locked": "נקבע לוח זמנים עבור בית זה",
+          "change-division": "העבר לבית אחר"
         }
       },
       "divisions": {
@@ -503,6 +538,10 @@
             "confirm": "מחק בית",
             "deleting": "מוחק..."
           },
+          "future-edition": "מהדורת העתיד",
+          "save-failed": "לא ניתן לשמור את הבית. אם שיניתם את המהדורה, הסירו תחילה פרסים שאינם נתמכים במהדורה החדשה.",
+          "edition-locked-tooltip": "לא ניתן לשנות את המהדורה לאחר יצירת לוח הזמנים",
+          "edition-has-practice-tables": "יש למחוק את שולחנות האימונים של הבית לפני שינוי המהדורה.",
           "alerts": {
             "not-enough-divisions": "אירוע זה לא מחולק לבתים. צרו בית חדש על מנת לחלק את האירוע."
           }
@@ -515,6 +554,7 @@
           },
           "form": {
             "fields": {
+              "future-edition": "מהדורת העתיד",
               "name": {
                 "label": "שם הבית",
                 "placeholder": "לדוגמה: בית א'"
@@ -559,14 +599,23 @@
         },
         "tables": {
           "title": "שולחנות משחק הרובוט",
-          "add-button": "הוסף שולחן",
-          "name-placeholder": "שם השולחן",
           "save-button": "שמור",
-          "delete-button": "מחק",
           "empty-state": "טרם נוספו שולחנות",
-          "validation": {
-            "name-required": "שם השולחן נדרש"
-          }
+          "pair-label": "זוג {index}",
+          "summary": "{pairs, plural, one {זוג אחד} two {שני זוגות} other {# זוגות}} · {tables, plural, one {שולחן אחד} two {שני שולחנות} other {# שולחנות}}",
+          "add-pair": "הוסף זוג",
+          "side-a": "צד A",
+          "side-b": "צד B",
+          "delete-pair": "מחק זוג",
+          "delete-pair-confirm": "למחוק את שני השולחנות של הזוג הזה ואת השופטים שלהם?",
+          "swap": "החלפה…",
+          "swap-title": "החלפת {name} עם",
+          "position": "זוג {index} · {side}: {name}",
+          "cancel": "ביטול",
+          "physical-table-label": "שולחן {index}",
+          "summary-future": "{pairs, plural, one {שולחן אחד} two {שני שולחנות} other {# שולחנות}} · {tables} צדדים",
+          "add-physical-table": "הוסף שולחן",
+          "future-hint": "במהדורת העתיד כל שולחן מארח שתי קבוצות, עם שופט אחד בכל צד."
         },
         "pit-map": {
           "title": "מפת פיטים",
@@ -624,7 +673,9 @@
           "official": "סוג אירוע",
           "official-description": "האם אירוע זה הוא אירוע רשמי",
           "open-rubrics-during-session": "פתיחת מחווני שיפוט במהלך מפגש השיפוט",
-          "open-rubrics-during-session-description": "אפשר לשופטים לפתוח את המחוון כשמפגש השיפוט בעיצומו"
+          "open-rubrics-during-session-description": "אפשר לשופטים לפתוח את המחוון כשמפגש השיפוט בעיצומו",
+          "zero-gp-for-no-shows": "אפס ניקוד GP לקבוצות שלא הגיעו",
+          "zero-gp-for-no-shows-description": "אפס אוטומטית את ניקוד האחריות החברתית (GP) לקבוצות שסומנו כלא הגיעו בעת דירוג"
         },
         "event-actions": {
           "title": "פעולות אירוע",
@@ -657,6 +708,8 @@
             "title": "פרסום אירוע",
             "message": "האם אתם בטוחים שברצונכם לפרסם את האירוע? פעולה זו תהפוך את התוצאות לציבוריות ונראות לכולם.",
             "event-name": "אירוע: {eventName}",
+            "info": "אם קיימת אינטגרציה עם SendGrid, יישלחו הודעות דוא\"ל ליצירי קשר של הקבוצה עם התוצאות שלהם.",
+            "publishing-progress": "מפרסם תוצאות...",
             "confirm": "פרסום אירוע",
             "cancel": "ביטול",
             "publishing": "מפרסם..."
@@ -666,6 +719,7 @@
             "message": "להוריד תוצאות כקובץ ZIP? זה יכלול מחווני שיפוט ודפי ניקוד לכל הקבוצות הרשומות באירוע זה.",
             "event-name": "אירוע: {eventName}",
             "info": "קובץ ה-ZIP יהיה מאורגן לפי סימון הקבוצה (לדוגמה, 9999-IL) עם קבצי PDF בתוך כל תיקייה.",
+            "generating": "מייצר תוצאות...",
             "confirm": "הורדה",
             "cancel": "ביטול",
             "downloading": "מוריד..."
@@ -676,7 +730,9 @@
           "save-error": "שמירת ההגדרות נכשלה",
           "complete-success": "האירוע הושלם בהצלחה",
           "complete-error": "סיום האירוע נכשל",
+          "complete-error-awards-not-assigned": "לא ניתן לסיים את האירוע: לא כל הפרסים הוקצו.",
           "publish-success": "האירוע פורסם בהצלחה",
+          "publish-success-with-emails": "האירוע פורסם בהצלחה! נשלחו {emailsSent} הודעות דוא\"ל ({emailsFailed} נכשלו).",
           "publish-error": "פרסום האירוע נכשל",
           "download-success": "תוצאות האירוע הורדו בהצלחה",
           "download-error": "הורדת תוצאות האירוע נכשלה",
@@ -720,7 +776,9 @@
             "ranking-rounds": "סבבי דירוג",
             "judging-start": "תחילת שיפוט",
             "field-start": "תחילת זירה",
-            "matches-per-round": "מקצים בכל סבב"
+            "matches-per-round": "מקצים בכל סבב",
+            "tables-pairs": "{pairs, plural, one {זוג אחד} two {שני זוגות} other {# זוגות}} ({tables, plural, one {שולחן אחד} two {שני שולחנות} other {# שולחנות}})",
+            "tables-pairs-future": "{pairs, plural, one {שולחן אחד} two {שני שולחנות} other {# שולחנות}} ({tables} צדדים)"
           },
           "settings": {
             "title": "הגדרות",
@@ -786,6 +844,10 @@
             "success": "לוח הזמנים נוצר בהצלחה!",
             "error": "שגיאה ביצירת לוח הזמנים: {error}",
             "generating": "יוצר לוח זמנים..."
+          },
+          "draft": {
+            "restored": "לוח הזמנים שוחזר",
+            "discard": "מחיקת טיוטה"
           }
         },
         "team-swap": {
@@ -828,6 +890,7 @@
           "awards-list": "רשימת פרסים ({count})",
           "no-awards": "לא הוגדרו פרסים",
           "no-awards-help": "השתמש בכפתור \"הוסף פרס רשות\" להוספת פרסים",
+          "co-winners-hint": "כל מקום מוענק לשתי קבוצות",
           "add-dialog": {
             "title": "הוספת פרס רשות",
             "select-award": "בחר פרס",
@@ -862,11 +925,11 @@
           },
           "minimum": {
             "title": "מינימום פרסים",
-            "description": "פרסי קבוצות לא כולל ביצועי רובוט והעפלה"
+            "description": "פרסי קבוצות לא כולל {award} והעפלה"
           },
           "maximum": {
             "title": "מקסימום פרסים",
-            "description": "מינימום פרסים בתוספת פרסי ביצועי רובוט"
+            "description": "מינימום פרסים בתוספת פרסי {award}"
           },
           "rules": {
             "title": "חוקי בדיקת התקינות",
@@ -878,7 +941,8 @@
             "title": "בעיות בתקינות",
             "no-teams": "אין קבוצות רשומות לאירוע זה",
             "not-enough-awards": "לא הוגדרו מספיק פרסים ({count}%)",
-            "too-many-awards": "הוגדרו יותר מדי פרסים ({count}%)"
+            "too-many-awards": "הוגדרו יותר מדי פרסים ({count}%)",
+            "unavailable-awards": "{count, plural, one {פרס מוגדר אחד אינו זמין} other {# פרסים מוגדרים אינם זמינים}} במהדורה של בית זה"
           },
           "success": {
             "title": "הגדרת הפרסים תקינה",
@@ -1090,6 +1154,64 @@
             "cancel": "ביטול",
             "add": "הוסף מתנדב"
           }
+        }
+      },
+      "practice-tables": {
+        "title": "הגדרות שולחנות אימונים",
+        "description": "הגדר את הגדרות שולחנות האימונים עבור כל בית",
+        "teams-per-slot": "קבוצות בכל משבצת",
+        "teams-per-slot-count": "קבוצות בכל משבצת: {count}",
+        "fields": {
+          "division": "בית",
+          "table-count": "מספר שולחנות אימונים",
+          "table-count-helper": "כמה שולחנות אימונים זמינים",
+          "slot-duration": "משך סלוט (דקות)",
+          "slot-duration-helper": "משך כל סלוט אימון",
+          "minutes": "דקות",
+          "start-time": "שעת התחלה",
+          "start-time-helper": "מתי שולחנות האימון נפתחים",
+          "end-time": "שעת סיום",
+          "end-time-helper": "מתי שולחנות האימון נסגרים"
+        },
+        "blocked-times": {
+          "title": "זמנים חסומים",
+          "description": "הגדר זמנים בהם שולחנות האימונים לא זמינים (למשל, הפסקת צהריים)",
+          "start-time": "שעת התחלה",
+          "end-time": "שעת סיום",
+          "reason": "סיבה (אופציונלי)",
+          "reason-placeholder": "למשל, הפסקת צהריים",
+          "add": "הוסף זמן חסום",
+          "none": "כל הזמנים זמינים",
+          "details": "שעות לא זמינות",
+          "start": "שעת התחלה",
+          "end": "שעת סיום"
+        },
+        "actions": {
+          "edit-config": "ערוך הגדרות",
+          "delete-config": "מחק הגדרות",
+          "confirm-delete": "האם אתה בטוח שברצונך למחוק את ההגדרות? פעולה זו אינה ניתנת לביטול.",
+          "cancel": "ביטול",
+          "save": "שמור הגדרות",
+          "saving": "שומר..."
+        },
+        "messages": {
+          "save-success": "ההגדרות נשמרו בהצלחה!"
+        },
+        "errors": {
+          "select-division": "אנא בחר בית",
+          "save-failed": "שמירת ההגדרות נכשלה",
+          "delete-failed": "מחיקת ההגדרות נכשלה",
+          "load-failed": "טעינת ההגדרות נכשלה"
+        },
+        "status": {
+          "current-config": "הגדרות נוכחיות: {tables} שולחנות, סלוטים של {duration} דקות, {blockedSlots} תקופות חסומות",
+          "title": "הגדרות נוכחיות",
+          "deleted": "ההגדרות נמחקו בהצלחה"
+        },
+        "no-config": {
+          "title": "לא נמצאה הגדרה",
+          "description": "לתחרות זו אין עדיין הגדרות שולחנות אימונים. לחץ למטה ליצירת הגדרה חדשה.",
+          "create-button": "צור הגדרה"
         }
       }
     },

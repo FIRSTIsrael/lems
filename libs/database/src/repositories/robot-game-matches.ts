@@ -1,5 +1,4 @@
 import { Kysely } from 'kysely';
-import { Db as MongoDb, WithId } from 'mongodb';
 import { KyselyDatabaseSchema } from '../schema/kysely';
 import {
   InsertableRobotGameMatch,
@@ -11,37 +10,15 @@ import {
   InsertableRobotGameMatchParticipant,
   RobotGameMatchParticipant
 } from '../schema/tables/robot-game-match-participants';
-import {
-  RobotGameMatchParticipantState,
-  RobotGameMatchState
-} from '../schema/documents/robot-game-match-state';
-
-export class RobotGameMatchStateSelector {
-  constructor(
-    private db: MongoDb,
-    private id: string
-  ) {}
-
-  async get(): Promise<WithId<RobotGameMatchState> | null> {
-    return await this.db
-      .collection<RobotGameMatchState>('robot_game_match_states')
-      .findOne({ matchId: this.id });
-  }
-}
 
 export class RobotGameMatchSelector {
   constructor(
     private db: Kysely<KyselyDatabaseSchema>,
-    private mongo: MongoDb,
     private id: string
   ) {}
 
   private getMatchQuery() {
     return this.db.selectFrom('robot_game_matches').selectAll().where('id', '=', this.id);
-  }
-
-  state() {
-    return new RobotGameMatchStateSelector(this.mongo, this.id);
   }
 
   async get() {
@@ -67,10 +44,17 @@ export class RobotGameMatchSelector {
   }
 }
 
+/**
+ * Builds the lookup key used to identify a team's no-show status for a specific
+ * ranking round (team ID + round number).
+ */
+export function buildNoShowKey(teamId: string, round: number): string {
+  return `${teamId}:${round}`;
+}
+
 class RobotGameMatchesSelector {
   constructor(
     private db: Kysely<KyselyDatabaseSchema>,
-    private mongo: MongoDb,
     private divisionId: string
   ) {}
 
@@ -149,10 +133,6 @@ class RobotGameMatchesSelector {
     const matchIds = matches.map(match => match.id);
 
     if (matchIds.length > 0) {
-      await this.mongo
-        .collection<RobotGameMatchState>('robot_game_match_states')
-        .deleteMany({ matchId: { $in: matchIds } });
-
       await this.db
         .deleteFrom('robot_game_match_participants')
         .where('match_id', 'in', matchIds)
@@ -166,44 +146,65 @@ class RobotGameMatchesSelector {
 
     return matchIds.length;
   }
+
+  /**
+   * Returns a set of `${teamId}:${round}` keys identifying every team that is a
+   * no-show for a completed RANKING match in this division, i.e. the team's
+   * `robot_game_match_participants` row has `present IS NULL` once the match
+   * reaches `status = 'completed'`.
+   *
+   * This is computed with a single batched query so it can be reused across an
+   * entire division (e.g. deliberations) without a query per team/scoresheet.
+   */
+  /**
+   * Returns the number of RANKING-stage rounds configured for this division, i.e.
+   * `MAX(round)` across `robot_game_matches` with `stage = 'RANKING'`. Divisions with
+   * no ranking matches yet resolve to `0` (treated as empty rankings by callers).
+   */
+  async getRankingRoundCount(): Promise<number> {
+    const result = await this.db
+      .selectFrom('robot_game_matches')
+      .select(({ fn }) => fn.max('round').as('maxRound'))
+      .where('division_id', '=', this.divisionId)
+      .where('stage', '=', 'RANKING')
+      .executeTakeFirst();
+
+    return result?.maxRound ?? 0;
+  }
+
+  async getRankingNoShows(): Promise<Set<string>> {
+    const rows = await this.db
+      .selectFrom('robot_game_match_participants')
+      .innerJoin(
+        'robot_game_matches',
+        'robot_game_matches.id',
+        'robot_game_match_participants.match_id'
+      )
+      .select(['robot_game_match_participants.team_id as teamId', 'robot_game_matches.round'])
+      .where('robot_game_matches.division_id', '=', this.divisionId)
+      .where('robot_game_matches.stage', '=', 'RANKING')
+      .where('robot_game_matches.status', '=', 'completed')
+      .where('robot_game_match_participants.present', 'is', null)
+      .where('robot_game_match_participants.team_id', 'is not', null)
+      .execute();
+
+    return new Set(
+      rows
+        .filter((row): row is typeof row & { teamId: string } => row.teamId !== null)
+        .map(row => buildNoShowKey(row.teamId, row.round))
+    );
+  }
 }
 
 export class RobotGameMatchesRepository {
-  constructor(
-    private db: Kysely<KyselyDatabaseSchema>,
-    private mongo: MongoDb
-  ) {}
-
-  private getEmptyState(
-    id: string,
-    participants: RobotGameMatchParticipant[] = []
-  ): RobotGameMatchState {
-    const participantStates: Record<string, RobotGameMatchParticipantState> = {};
-
-    participants.forEach(participant => {
-      participantStates[participant.table_id] = {
-        queued: null,
-        present: null,
-        ready: null
-      };
-    });
-
-    return {
-      matchId: id,
-      status: 'not-started',
-      called: null,
-      startTime: null,
-      startDelta: null,
-      participants: participantStates
-    };
-  }
+  constructor(private db: Kysely<KyselyDatabaseSchema>) {}
 
   byId(id: string): RobotGameMatchSelector {
-    return new RobotGameMatchSelector(this.db, this.mongo, id);
+    return new RobotGameMatchSelector(this.db, id);
   }
 
   byDivision(divisionId: string): RobotGameMatchesSelector {
-    return new RobotGameMatchesSelector(this.db, this.mongo, divisionId);
+    return new RobotGameMatchesSelector(this.db, divisionId);
   }
 
   async getAll() {
@@ -254,10 +255,6 @@ export class RobotGameMatchesRepository {
         .execute();
     }
 
-    await this.mongo
-      .collection<RobotGameMatchState>('robot_game_match_states')
-      .insertOne(this.getEmptyState(dbMatch.id, dbParticipants));
-
     return { match: dbMatch, participants: dbParticipants };
   }
 
@@ -284,11 +281,8 @@ export class RobotGameMatchesRepository {
         .selectFrom('robot_game_match_participants')
         .selectAll()
         .where('team_id', '=', teamId1)
-        .where('match_id', 'in', (eb) =>
-          eb
-            .selectFrom('robot_game_matches')
-            .select('id')
-            .where('division_id', '=', divisionId)
+        .where('match_id', 'in', eb =>
+          eb.selectFrom('robot_game_matches').select('id').where('division_id', '=', divisionId)
         )
         .execute();
 
@@ -296,11 +290,8 @@ export class RobotGameMatchesRepository {
         .selectFrom('robot_game_match_participants')
         .selectAll()
         .where('team_id', '=', teamId2)
-        .where('match_id', 'in', (eb) =>
-          eb
-            .selectFrom('robot_game_matches')
-            .select('id')
-            .where('division_id', '=', divisionId)
+        .where('match_id', 'in', eb =>
+          eb.selectFrom('robot_game_matches').select('id').where('division_id', '=', divisionId)
         )
         .execute();
 

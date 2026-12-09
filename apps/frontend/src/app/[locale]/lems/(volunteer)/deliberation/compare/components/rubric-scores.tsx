@@ -3,10 +3,12 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack, Typography, Grid, Paper } from '@mui/material';
-import { rubrics } from '@lems/shared/rubrics';
+import { getRubrics } from '@lems/shared/rubrics';
+import type { Edition } from '@lems/shared/edition';
 import { JudgingCategory } from '@lems/types/judging';
 import { useJudgingCategoryTranslations } from '@lems/localization';
 import type { Team } from '../graphql/types';
+import { useEdition } from '../../../hooks/use-edition';
 import { useCompareContext } from '../compare-context';
 import {
   getCategoryColor,
@@ -26,6 +28,7 @@ interface SectionFields {
     fieldId: string;
     value: number | null;
     color: 'success' | 'error' | 'default';
+    notes?: string;
   }>;
 }
 
@@ -34,12 +37,14 @@ interface FieldsByCategories {
 }
 
 const processFieldsBySections = (
+  edition: Edition,
   team: Team,
   fieldComparisons: FieldComparisons,
   category?: string
 ): FieldsByCategories => {
   const categories = category ? [category] : ['innovation-project', 'robot-design', 'core-values'];
   const result: FieldsByCategories = {};
+  const rubrics = getRubrics(edition);
 
   categories.forEach(cat => {
     if (cat === 'core-values') {
@@ -54,7 +59,8 @@ const processFieldsBySections = (
             fieldId: id,
             category: 'innovation-project' as const,
             value: field.value,
-            color: getFieldComparisonColor(id, team.id, fieldComparisons, 'ip')
+            color: getFieldComparisonColor(id, team.id, fieldComparisons, 'ip'),
+            notes: field.notes
           })),
         ...Object.entries(team.rubrics.robot_design?.data?.fields || {})
           .filter(([id]) =>
@@ -66,7 +72,8 @@ const processFieldsBySections = (
             fieldId: id,
             category: 'robot-design' as const,
             value: field.value,
-            color: getFieldComparisonColor(id, team.id, fieldComparisons, 'rd')
+            color: getFieldComparisonColor(id, team.id, fieldComparisons, 'rd'),
+            notes: field.notes
           }))
       ];
       if (fields.length > 0) result[cat] = { 'core-values': fields };
@@ -83,7 +90,8 @@ const processFieldsBySections = (
               fieldId: field.id,
               category: cat,
               value: rubricData.fields[field.id].value,
-              color: getFieldComparisonColor(field.id, team.id, fieldComparisons)
+              color: getFieldComparisonColor(field.id, team.id, fieldComparisons),
+              notes: rubricData.fields[field.id].notes
             }));
           if (sectionFields.length > 0) sections[section.id] = sectionFields;
         });
@@ -98,14 +106,15 @@ interface CategoryScoreCardProps {
   cat: string;
   sections: SectionFields;
   getCategory: (category: string) => string;
+  edition: Edition;
 }
 
-const CategoryScoreCard = ({ cat, sections, getCategory }: CategoryScoreCardProps) => (
+const CategoryScoreCard = ({ cat, sections, getCategory, edition }: CategoryScoreCardProps) => (
   <Paper
     sx={{
       p: 1.5,
-      bgcolor: getCategoryBgColor(cat),
-      border: `2px solid ${getCategoryColor(cat)}`,
+      bgcolor: getCategoryBgColor(cat, edition),
+      border: `2px solid ${getCategoryColor(cat, edition)}`,
       borderRadius: 2,
       height: '100%'
     }}
@@ -115,7 +124,7 @@ const CategoryScoreCard = ({ cat, sections, getCategory }: CategoryScoreCardProp
       sx={{
         fontSize: '0.95rem',
         fontWeight: 700,
-        color: getCategoryColor(cat),
+        color: getCategoryColor(cat, edition),
         textAlign: 'center',
         mb: 1,
         display: 'block'
@@ -140,12 +149,13 @@ const CategoryScoreCard = ({ cat, sections, getCategory }: CategoryScoreCardProp
 
 export const RubricScores = ({ team }: RubricScoresProps) => {
   const t = useTranslations('layouts.deliberation.compare');
-  const { getCategory } = useJudgingCategoryTranslations();
+  const edition = useEdition();
+  const { getCategory } = useJudgingCategoryTranslations(edition);
   const { fieldComparisons, category } = useCompareContext();
 
   const fieldsBySections = useMemo(
-    () => processFieldsBySections(team, fieldComparisons, category),
-    [team, fieldComparisons, category]
+    () => processFieldsBySections(edition, team, fieldComparisons, category),
+    [edition, team, fieldComparisons, category]
   );
 
   const hasAnyFields = Object.values(fieldsBySections).some(sections =>
@@ -156,7 +166,13 @@ export const RubricScores = ({ team }: RubricScoresProps) => {
 
   if (!hasAnyFields) {
     return (
-      <Typography variant="body2" color="text.secondary" textAlign="center">
+      <Typography
+        variant="body2"
+        sx={{
+          color: 'text.secondary',
+          textAlign: 'center'
+        }}
+      >
         {t('no-rubric-data')}
       </Typography>
     );
@@ -164,16 +180,21 @@ export const RubricScores = ({ team }: RubricScoresProps) => {
 
   return (
     <Stack spacing={2}>
-      <Typography variant="subtitle1" fontWeight={600} sx={{ fontSize: '1.1rem' }}>
+      <Typography
+        variant="subtitle1"
+        sx={{
+          fontWeight: 600,
+          fontSize: '1.1rem'
+        }}
+      >
         {t('rubric-scores')}
       </Typography>
-
       {category ? (
         <Paper
           sx={{
             p: 1.5,
-            bgcolor: getCategoryBgColor(category),
-            border: `2px solid ${getCategoryColor(category)}`,
+            bgcolor: getCategoryBgColor(category, edition),
+            border: `2px solid ${getCategoryColor(category, edition)}`,
             borderRadius: 2,
             maxHeight: 300,
             overflowY: 'auto'
@@ -205,7 +226,12 @@ export const RubricScores = ({ team }: RubricScoresProps) => {
             const typedSections = sections as SectionFields;
             return Object.keys(typedSections).length > 0 ? (
               <Grid size={4} key={cat}>
-                <CategoryScoreCard cat={cat} sections={typedSections} getCategory={getCategory} />
+                <CategoryScoreCard
+                  cat={cat}
+                  sections={typedSections}
+                  getCategory={getCategory}
+                  edition={edition}
+                />
               </Grid>
             ) : null;
           })}

@@ -13,7 +13,7 @@ import {
   Celebration as CelebrationIcon
 } from '@mui/icons-material';
 import { DirectionalIcon } from '@lems/localization';
-import { Flag } from '@lems/shared';
+import { EditionBadge, Flag } from '@lems/shared';
 import { EventSummary } from '@lems/types/api/portal';
 import { LiveIcon } from '../../components/homepage/live-icon';
 
@@ -90,15 +90,31 @@ export const EventListItem: React.FC<EventListItemProps> = ({ event, variant = '
       <Link href={`/event/${event.slug}`} style={{ textDecoration: 'none' }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', sm: 'center' }}
           spacing={2}
+          sx={{
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', sm: 'center' }
+          }}
         >
           <Box sx={{ flex: 1 }}>
-            <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
-              <Typography variant="h6" fontWeight="600" sx={{ color: 'text.primary' }}>
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{
+                alignItems: 'center',
+                mb: 1
+              }}
+            >
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: '600',
+                  color: 'text.primary'
+                }}
+              >
                 {event.name}
               </Typography>
+              <EditionBadge isFuture={event.futureEdition} />
               {!event.official && (
                 <Chip
                   icon={<CelebrationIcon />}
@@ -116,20 +132,38 @@ export const EventListItem: React.FC<EventListItemProps> = ({ event, variant = '
               spacing={{ xs: 1, sm: 3 }}
               sx={{ color: 'text.secondary' }}
             >
-              <Stack direction="row" alignItems="center" spacing={1}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: 'center'
+                }}
+              >
                 <CalendarIcon fontSize="small" />
                 <Typography variant="body2">
                   {new Date(event.startDate).toLocaleDateString()}
                 </Typography>
               </Stack>
 
-              <Stack direction="row" alignItems="center" spacing={1}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: 'center'
+                }}
+              >
                 <LocationIcon fontSize="small" />
                 <Typography variant="body2">{event.location}</Typography>
                 <Flag region={event.region} size={18} />
               </Stack>
 
-              <Stack direction="row" alignItems="center" spacing={1}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: 'center'
+                }}
+              >
                 <PeopleIcon fontSize="small" />
                 <Typography variant="body2">
                   {tEvents('teams-registered', { count: event.teamsRegistered })}

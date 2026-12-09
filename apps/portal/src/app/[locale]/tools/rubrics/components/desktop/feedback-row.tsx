@@ -2,7 +2,9 @@
 
 import { useRubricsGeneralTranslations } from '@lems/localization';
 import { JudgingCategory } from '@lems/types/judging';
+import { getRubricColors } from '@lems/shared/rubrics';
 import { TableRow, TableCell, Typography, TextField } from '@mui/material';
+import { useToolEdition } from '../../../hooks/use-tool-edition';
 import { useRubricContext } from '../rubric-context';
 
 interface FeedbackRowProps {
@@ -10,16 +12,11 @@ interface FeedbackRowProps {
   disabled?: boolean;
 }
 
-const colors: { [key: string]: string } = {
-  'core-values': '#F5DAD4',
-  'innovation-project': '#D3DAED',
-  'robot-design': '#DAE8D8'
-};
-
 const feedbackFields = ['greatJob', 'thinkAbout'] as const;
 
 export const FeedbackRow: React.FC<FeedbackRowProps> = ({ category, disabled }) => {
-  const { getFeedbackTitle } = useRubricsGeneralTranslations();
+  const edition = useToolEdition();
+  const { getFeedbackTitle } = useRubricsGeneralTranslations(edition);
   const { rubric, updateRubric } = useRubricContext();
 
   const handleFeedbackUpdate = async (field: 'greatJob' | 'thinkAbout', value: string) => {
@@ -48,7 +45,7 @@ export const FeedbackRow: React.FC<FeedbackRowProps> = ({ category, disabled }) 
             colSpan={2}
             align="center"
             sx={{
-              backgroundColor: colors[category],
+              backgroundColor: getRubricColors(edition, category).section,
               padding: '0.75em',
               fontWeight: 600,
               borderRight: index === 0 ? '1px solid rgba(0,0,0,0.2)' : 'none',
@@ -61,15 +58,19 @@ export const FeedbackRow: React.FC<FeedbackRowProps> = ({ category, disabled }) 
               }
             }}
           >
-            <Typography fontWeight={600}>{getFeedbackTitle(field)}...</Typography>
+            <Typography
+              sx={{
+                fontWeight: 600
+              }}
+            >
+              {getFeedbackTitle(field)}...
+            </Typography>
           </TableCell>
         ))}
       </TableRow>
-
       <TableRow
         sx={{
           '& .MuiTableCell-root': {
-            padding: '0px',
             '&:first-of-type': {
               borderRadius: '0 0 0 12px'
             },
@@ -102,7 +103,6 @@ export const FeedbackRow: React.FC<FeedbackRowProps> = ({ category, disabled }) 
               value={rubric.values.feedback?.[field] ?? ''}
               onChange={e => handleFeedbackUpdate(field, e.target.value)}
               sx={{
-                p: 1,
                 borderRadius: '12px',
                 '& .MuiInput-root': {
                   '&::before': {

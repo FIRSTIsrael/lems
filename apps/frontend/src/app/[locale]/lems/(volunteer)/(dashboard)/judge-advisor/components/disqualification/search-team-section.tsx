@@ -19,13 +19,15 @@ interface SearchTeamSectionProps {
   selectedTeam: Team | null;
   onTeamSelect: (team: Team | null) => void;
   loading: boolean;
+  disabled?: boolean;
 }
 
 export function SearchTeamSection({
   availableTeams,
   selectedTeam,
   onTeamSelect,
-  loading
+  loading,
+  disabled = false
 }: SearchTeamSectionProps) {
   const t = useTranslations('pages.judge-advisor.awards.disqualification');
   const theme = useTheme();
@@ -44,7 +46,7 @@ export function SearchTeamSection({
         }
         value={selectedTeam}
         onChange={(_, newValue) => onTeamSelect(newValue)}
-        disabled={loading || availableTeams.length === 0}
+        disabled={disabled || loading || availableTeams.length === 0}
         noOptionsText={t('no-teams-found')}
         renderInput={params => (
           <TextField
@@ -53,8 +55,10 @@ export function SearchTeamSection({
             placeholder={t('search-placeholder')}
             size="small"
             slotProps={{
+              ...params.slotProps,
+
               input: {
-                ...params.InputProps,
+                ...params.slotProps.input,
                 startAdornment: (
                   <Box component="span" sx={{ display: 'flex', alignItems: 'center', mr: 1 }}>
                     <SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
@@ -63,7 +67,7 @@ export function SearchTeamSection({
                 endAdornment: (
                   <>
                     {loading && <CircularProgress color="inherit" size={20} />}
-                    {params.InputProps.endAdornment}
+                    {params.slotProps.input.endAdornment}
                   </>
                 )
               }
@@ -79,25 +83,55 @@ export function SearchTeamSection({
             }}
           />
         )}
-        renderOption={(props, team) => (
-          <Box component="li" {...props} key={team.id}>
-            <Stack spacing={0.5} width="100%">
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                  #{team.number}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {team.name}
-                </Typography>
+        renderOption={(props, team) => {
+          const { key: _key, ...optionProps } = props;
+          return (
+            <Box component="li" key={team.id} {...optionProps}>
+              <Stack
+                spacing={0.5}
+                sx={{
+                  width: '100%'
+                }}
+              >
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{
+                    alignItems: 'center'
+                  }}
+                >
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                    #{team.number}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary'
+                    }}
+                  >
+                    {team.name}
+                  </Typography>
+                </Stack>
+                <Stack
+                  direction="row"
+                  spacing={0.5}
+                  sx={{
+                    alignItems: 'center'
+                  }}
+                >
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.secondary'
+                    }}
+                  >
+                    {team.affiliation} • {team.city}
+                  </Typography>
+                </Stack>
               </Stack>
-              <Stack direction="row" alignItems="center" spacing={0.5}>
-                <Typography variant="caption" color="text.secondary">
-                  {team.affiliation} • {team.city}
-                </Typography>
-              </Stack>
-            </Stack>
-          </Box>
-        )}
+            </Box>
+          );
+        }}
         slotProps={{
           paper: {
             sx: {

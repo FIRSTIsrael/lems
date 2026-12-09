@@ -121,26 +121,37 @@
         "event-in-progress": "Wydarzenie w toku",
         "view-live-data": "Zobacz dane na żywo",
         "view-event-details": "Zobacz szczegóły wydarzenia",
-        "view-event-results": "Zobacz wyniki wydarzenia"
+        "view-event-results": "Zobacz wyniki wydarzenia",
+        "no-events-this-season": "Ta drużyna nie brała jeszcze udziału w żadnych wydarzeniach w tym sezonie."
       }
     },
     "teams": {
       "title": "Drużyny <i>FIRST</i> LEGO League Challenge",
+      "search": {
+        "placeholder": "Szukaj drużyny..."
+      },
       "region": {
         "label": "Region",
-        "all": "Wszystkie regiony",
-        "current-all": "Wyświetlane drużyny ze wszystkich regionów",
-        "current": "Wyświetlane drużyny z regionu {region}"
+        "all": "Wszystkie regiony"
       },
       "no-teams": {
         "title": "Brak drużyn do wyświetlenia",
         "message": "Proszę sprawdzić później"
+      },
+      "no-results": {
+        "title": "Brak drużyn pasujących do wyszukiwania",
+        "message": "Spróbuj innych słów kluczowych lub innego regionu"
       }
     },
     "event": {
       "general-info": "Informacje ogólne",
       "event-date": "Data wydarzenia",
       "location": "Lokalizacja",
+      "navigation": {
+        "directions": "Wyznacz trasę",
+        "show-map": "Pokaż na mapie",
+        "close": "Zamknij"
+      },
       "teams": "Drużyny",
       "team": "Drużyna",
       "division": "Dywizja",
@@ -162,7 +173,8 @@
         "field-schedule": "Harmonogram pola",
         "judging-schedule": "Harmonogram sędziowania",
         "agenda": "Agenda",
-        "general-schedule": "Ogólny harmonogram"
+        "general-schedule": "Ogólny harmonogram",
+        "practice-tables": "Stoły Treningowe"
       },
       "scoreboard": {
         "rank": "Pozycja",
@@ -197,7 +209,18 @@
         }
       },
       "division-teams": "Drużyny {divisionName}",
-      "region": "Region"
+      "region": "Region",
+      "practice-tables": {
+        "title": "Stoły Treningowe",
+        "description": "{tables, plural, =1 {1 stół treningowy} other {# stoły treningowe}} dostępne ze slotami {duration} minutowymi",
+        "time": "Czas",
+        "table": "Stół",
+        "blocked": "Niedostępne",
+        "available": "Dostępne",
+        "unavailable": "Niedostępne",
+        "side": "Strona {side}",
+        "not-configured": "Stoły treningowe nie zostały skonfigurowane dla tej dywizji."
+      }
     },
     "team-in-event": {
       "not-found": {
@@ -247,17 +270,26 @@
         "judging-sessions": "Sesje sędziowskie",
         "match-type": "{stage} Mecz #{number} - Stół {table}",
         "judging-session": "Sesja sędziowska - Pokój {room}",
+        "practice-table": "Stół Treningowy {tableNumber}",
+        "practice-table-location": "Stół Treningowy {tableNumber}",
+        "practice-table-side": "Stół Treningowy {tableNumber} – {side}",
+        "practice-table-side-location": "Stół Treningowy {tableNumber} – {side}",
         "no-matches": "Brak zaplanowanych meczów",
         "no-judging": "Brak zaplanowanych sesji sędziowskich",
         "no-schedule": "Brak harmonogramu"
       }
     },
     "tools": {
+      "edition": {
+        "founders": "Edycja założycielska",
+        "future": "Edycja przyszłości"
+      },
       "scorer": {
         "title": "Punktator Robot Game",
         "no-equipment-constraint-title": "Brak ograniczenia sprzętu:",
         "no-equipment-constraint": "Gdy ten symbol pojawia się w prawym górnym rogu misji, obowiązuje następujące ograniczenie: \u201eNa końcu meczu żaden sprzęt nie może dotykać żadnej części modelu misji, aby zaliczyć tę misję.\u201d",
-        "score": "{points} pkt"
+        "score": "{points} pkt",
+        "season": "Sezon"
       },
       "rubrics": {
         "title": "Rubryki",
@@ -282,6 +314,12 @@
         "scorer": "Punktator",
         "rubrics": "Rubryki"
       }
+    }
+  },
+  "robot-game": {
+    "headline-score": {
+      "max": "Najwyższy wynik",
+      "average": "Średni wynik"
     }
   }
 }

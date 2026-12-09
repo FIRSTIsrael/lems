@@ -5,6 +5,7 @@ import { Paper, Stack, Typography, FormControlLabel, Checkbox } from '@mui/mater
 import { useMutation } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
 import { useAwardTranslations } from '@lems/localization';
+import { useEdition } from '../../../../../../hooks/use-edition';
 import { useEvent } from '../../../../../../components/event-context';
 import { UPDATE_RUBRIC_AWARDS_MUTATION } from '../graphql';
 import { useRubric } from '../rubric-context';
@@ -18,7 +19,9 @@ export const AwardNominations: React.FC<AwardNominationsProps> = ({ awards, disa
   const t = useTranslations('pages.rubric.award-nominations');
   const { currentDivision } = useEvent();
   const { rubric } = useRubric();
-  const { getName, getDescription } = useAwardTranslations();
+  const edition = useEdition();
+
+  const { getName, getDescription } = useAwardTranslations(edition);
 
   const awardOptions = useMemo(() => new Set(awards.map(award => award.name)), [awards]);
   const currentAwards = useMemo(() => {
@@ -71,7 +74,13 @@ export const AwardNominations: React.FC<AwardNominationsProps> = ({ awards, disa
     <Paper sx={{ p: 3, borderRadius: 2, boxShadow: 1, mb: 3 }}>
       <Stack spacing={2.5}>
         <Stack spacing={0.5}>
-          <Typography variant="h4" fontSize="1.125rem" fontWeight={600}>
+          <Typography
+            variant="h4"
+            sx={{
+              fontSize: '1.125rem',
+              fontWeight: 600
+            }}
+          >
             {t('title')}
           </Typography>
           <Typography variant="body2" color="textSecondary" sx={{ fontSize: '0.875rem' }}>
@@ -97,7 +106,12 @@ export const AwardNominations: React.FC<AwardNominationsProps> = ({ awards, disa
                     />
                   }
                   label={
-                    <Typography variant="body2" fontWeight={500}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontWeight: 500
+                      }}
+                    >
                       {getName(awardName)}
                     </Typography>
                   }

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Typography, Box, Menu, MenuItem } from '@mui/material';
 import { ChevronRight, ChevronLeft } from '@mui/icons-material';
 import { Locale, Locales } from '@lems/localization';
+import { EditionBadge } from '@lems/shared';
 import { useEvent } from '../../../components/event-context';
 
 export const DivisionSwitcher = () => {
@@ -85,6 +86,7 @@ export const DivisionSwitcher = () => {
         >
           {event.currentDivision.name}
         </Typography>
+        <EditionBadge isFuture={event.currentDivision.futureEdition} />
         {event.canSwitchDivisions && (
           <ChevronIcon
             sx={{
@@ -96,7 +98,6 @@ export const DivisionSwitcher = () => {
           />
         )}
       </Box>
-
       {event.canSwitchDivisions && (
         <Menu
           anchorEl={anchorEl}
@@ -144,9 +145,16 @@ export const DivisionSwitcher = () => {
                   flexShrink: 0
                 }}
               />
-              <Typography variant="body2" textOverflow="ellipsis" noWrap>
+              <Typography
+                variant="body2"
+                noWrap
+                sx={{
+                  textOverflow: 'ellipsis'
+                }}
+              >
                 {division.name}
               </Typography>
+              <EditionBadge isFuture={division.futureEdition} />
             </MenuItem>
           ))}
         </Menu>

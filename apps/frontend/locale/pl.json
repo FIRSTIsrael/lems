@@ -14,11 +14,6 @@
           "think-about": "Zastanówcie się nad",
           "great-job-placeholder": "Zanotuj, co drużyna zrobiła doskonale...",
           "think-about-placeholder": "Rzeczy do przemyślenia lub poprawy przez drużynę...",
-          "categories": {
-            "core-values": "Wartości Podstawowe",
-            "innovation-project": "Projekt Innowacyjny",
-            "robot-design": "Robot Design"
-          },
           "category-descriptions": {
             "core-values": "Jak drużyna okazywała pracę zespołową, odkrywanie, inkluzywność, innowacyjność, wpływ i zabawę?",
             "innovation-project": "Jak drużyna zidentyfikowała problem związany z tematem sezonu i podeszła do jego rozwiązania?",
@@ -112,7 +107,9 @@
         "arrived": "Przybyli",
         "all-arrived": "Wszystkie drużyny przybyły! Świetna robota 🎉",
         "waiting-for": "Oczekiwanie na {count, plural, one {# drużynę} other {# drużyny}}",
-        "teams-pending": "{count, plural, one {# drużyna w oczekiwaniu} other {# drużyny w oczekiwaniu}}"
+        "teams-pending": "{count, plural, one {# drużyna w oczekiwaniu} other {# drużyny w oczekiwaniu}}",
+        "arrived-teams": "{count, plural, one {# drużyna przybyła} other {# drużyny przybyły}}",
+        "mark-not-arrived": "Oznacz jako nieprzybyłą"
       },
       "team-input": {
         "title": "Zarejestruj przybycie drużyny",
@@ -328,11 +325,6 @@
         "session-completed": "Zakończono",
         "profile-document-tooltip": "Wyświetl dokument profilu drużyny",
         "profile-document-button-label": "Profil",
-        "rubric-labels": {
-          "core-values": "Wartości Podstawowe",
-          "innovation-project": "Projekt Innowacyjny",
-          "robot-design": "Robot Design"
-        },
         "status-glossary": {
           "title": "Przewodnik statusów rubryki",
           "aria-label": "Pokaż przewodnik statusów rubryki",
@@ -403,8 +395,20 @@
         "field-timer": "Timer pola",
         "field-schedule": "Harmonogram pola",
         "judging-schedule": "Harmonogram sędziowania",
+        "practice-tables": "Stoły Treningowe",
         "judging-status": "Status sędziowania",
         "scoreboard": "Tabela wyników"
+      },
+      "practice-tables": {
+        "page-title": "Harmonogram Stołów Treningowych",
+        "time": "Czas",
+        "table": "Stół {number}",
+        "side": "Strona {side}",
+        "blocked": "Zablokowane",
+        "available": "Dostępne",
+        "unavailable": "Niedostępne",
+        "empty-state": "Nie skonfigurowano stołów treningowych",
+        "error-state": "Nie udało się wczytać stołów treningowych"
       },
       "field-status": {
         "countdown": {
@@ -707,7 +711,9 @@
           "session": "Sesja #",
           "sessions": "Sesje",
           "results": "Wyniki",
-          "clear": "Wyczyść filtry"
+          "clear": "Wyczyść filtry",
+          "show-blocked": "Pokaż zablokowane",
+          "hide-blocked": "Ukryj zablokowane"
         },
         "sort": {
           "room": "Sortuj wg sali",
@@ -759,7 +765,8 @@
           "confirm-disqualify": "Dyskwalifikuj",
           "cancel": "Anuluj",
           "team-option-label": "Drużyna #{number} - {name} ({affiliation}, {city})",
-          "error-disqualifying-team": "Błąd podczas dyskwalifikacji drużyny"
+          "error-disqualifying-team": "Błąd podczas dyskwalifikacji drużyny",
+          "blocked-after-deliberation": "Dyskwalifikacja nie jest już dostępna po rozpoczęciu deliberacji."
         },
         "deliberation": {
           "final-deliberation": "Ostateczna deliberacja",
@@ -1176,8 +1183,13 @@
       "table": {
         "match": "Mecz",
         "scheduled-time": "Czas",
+        "participant-queued": "W kolejce",
+        "participant-present": "Obecny",
         "participant-ready": "Gotowy",
-        "participant-not-ready": "Niegotowy"
+        "participant-not-ready": "Niegotowy",
+        "participant-no-show": "Nieobecny",
+        "status-queued": "W KOLEJCE",
+        "status-present": "OBECNY"
       }
     },
     "audience-display": {
@@ -1277,7 +1289,9 @@
           "session": "Sesja #",
           "sessions": "Sesje",
           "results": "Wyniki",
-          "clear": "Wyczyść filtry"
+          "clear": "Wyczyść filtry",
+          "show-blocked": "Pokaż zablokowane",
+          "hide-blocked": "Ukryj zablokowane"
         },
         "sort": {
           "room": "Sortuj wg sali",
@@ -1341,9 +1355,6 @@
       "scores-chart": {
         "room-scores-distribution": "Rozkład wyników w salach",
         "no-data-available": "Brak danych",
-        "innovation-project": "Projekt Innowacyjny",
-        "robot-design": "Robot Design",
-        "core-values": "Wartości Podstawowe",
         "aggregate-average": "Średnia zbiorcza"
       },
       "compare": {
@@ -1435,9 +1446,7 @@
           "table-team": "Drużyna",
           "table-room": "Sala",
           "table-score": "Łączny wynik",
-          "table-innovation-project-rank": "Miejsce w Projekcie Innowacyjnym",
-          "table-robot-design-rank": "Miejsce w Robot Design",
-          "table-core-values-rank": "Miejsce w Wartościach Podstawowych",
+          "table-category-rank": "Miejsce: {category}",
           "table-robot-game-rank": "Miejsce w Robot Game",
           "save": "Zapisz zwycięzców",
           "advance": "Przejdź do nagród podstawowych",
@@ -1509,14 +1518,72 @@
           }
         },
         "anomalies": {
-          "alert-title": "Wykryto anomalie w rankingu",
-          "alert-description": "Niektóre zespoły mają znaczące różnice między pozycją na liście a obliczonym rankingiem.",
-          "higher": "Zespół {teamNumber} został umieszczony o {difference, plural, =1 {jedno miejsce} other {# miejsca}} wyżej w kategorii {category}",
-          "lower": "Zespół {teamNumber} został umieszczony o {difference, plural, =1 {jedno miejsce} other {# miejsca}} niżej w kategorii {category}",
-          "core-values": "Wartości Podstawowe",
-          "innovation-project": "Projekt Innowacyjny",
-          "robot-design": "Projekt Robota"
+          "button": "Pokaż anomalie w rankingu",
+          "title": "Anomalie w rankingu",
+          "count": "{count, plural, =1 {Wykryto 1 anomalię} few {Wykryto # anomalie} other {Wykryto # anomalii}}",
+          "description": "Te zespoły zostały umieszczone na liście o 3 lub więcej miejsc od pozycji wynikającej z ocen w arkuszu.",
+          "close": "Zamknij",
+          "team": "Zespół",
+          "picklist": "Lista",
+          "calculated": "Obliczony",
+          "difference": "Różnica",
+          "higher": "Umieszczony o {difference, plural, =1 {jedno miejsce} other {# miejsca}} wyżej niż obliczony ranking",
+          "lower": "Umieszczony o {difference, plural, =1 {jedno miejsce} other {# miejsca}} niżej niż obliczony ranking"
         }
+      }
+    },
+    "practice-tables-manager": {
+      "page-title": "Menedżer Stołów Treningowych",
+      "configuration": {
+        "page-title": "Menedżer Stołów Treningowych",
+        "title": "Konfiguracja",
+        "table-count": "Liczba Stołów",
+        "slot-duration": "Czas Trwania Slotu (minuty)",
+        "slot-duration-helper": "Czas trwania każdego slotu treningowego w minutach",
+        "blocked-times": "Zablokowane Czasy",
+        "blocked-times-description": "Określ czasy, kiedy stoły nie są dostępne (np. przerwa obiadowa)",
+        "add-blocked-time": "Dodaj Zablokowany Czas",
+        "save": "Zapisz Konfigurację",
+        "not-configured": "Stoły Treningowe Nie Skonfigurowane",
+        "no-blocked-times": "Brak zablokowanych czasów",
+        "not-configured-description": "Stoły treningowe nie zostały jeszcze skonfigurowane dla tej dywizji. Skontaktuj się z administratorem wydarzenia, aby skonfigurować harmonogram stołów treningowych."
+      },
+      "schedule": {
+        "title": "Harmonogram",
+        "description": "Kliknij komórkę, aby przypisać drużynę do stołu o określonym czasie. Drużyny mogą być przypisane tylko raz w danym czasie.",
+        "empty-state": "Załaduj konfigurację, aby rozpocząć zarządzanie harmonogramem",
+        "clear-all": "Wyczyść Wszystko",
+        "coming-soon": "Wkrótce",
+        "grid-placeholder": "Siatka harmonogramu będzie dostępna tutaj",
+        "side": "Strona {side}",
+        "info": "Stoły: {tables} | Czas Trwania Slotu: {duration} minut",
+        "time": "Czas",
+        "table": "Stół",
+        "blocked": "Zablokowane",
+        "unavailable": "Niedostępne"
+      },
+      "team-selection": {
+        "title": "Wybierz Drużynę",
+        "search-placeholder": "Szukaj według numeru, nazwy lub przynależności...",
+        "no-teams": "Nie znaleziono drużyn",
+        "cancel": "Anuluj"
+      },
+      "search": {
+        "placeholder": "Szukaj drużyn według numeru, nazwy lub przynależności...",
+        "assign": "Przypisz",
+        "selected-slot": "Wybrano: Stół {table}, Czas {time}",
+        "no-results": "Nie znaleziono drużyn",
+        "search-hint": "Wybierz slot czasowy w siatce, a następnie wyszukaj drużynę do przypisania",
+        "search-hint-with-selection": "Wyszukaj drużynę do przypisania do wybranego slotu"
+      },
+      "no-teams": {
+        "title": "Brak Dostępnych Drużyn",
+        "description": "W tej dywizji nie ma jeszcze zarejestrowanych drużyn. Drużyny muszą być zarejestrowane przed dokonaniem przypisań do stołów treningowych."
+      },
+      "errors": {
+        "team-already-assigned": "Ta drużyna ma już przypisany stół treningowy w tym czasie. Wybierz inny czas lub drużynę.",
+        "assignment-failed": "Nie udało się utworzyć przypisania",
+        "delete-failed": "Nie udało się usunąć przypisania"
       }
     }
   },
@@ -1638,5 +1705,11 @@
     "no-events-description": "Spróbuj ponownie później lub skontaktuj się z pomocą techniczną po więcej informacji",
     "go-home": "Powrót do strony głównej",
     "back": "Wróć"
+  },
+  "robot-game": {
+    "headline-score": {
+      "max": "Najwyższy wynik",
+      "average": "Średni wynik"
+    }
   }
 }

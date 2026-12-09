@@ -1,4 +1,4 @@
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import { RedisEventTypes } from '@lems/types/api/lems/redis';
 import { getRedisClient } from './redis-client';
 import { SubscriptionManager } from './subscription-manager';
@@ -130,7 +130,8 @@ export class RedisPubSub {
       isActive = false;
       if (timeoutHandle) clearTimeout(timeoutHandle);
       broadcaster.removeListener('event', messageHandler);
-      if (resolveWait) resolveWait();
+      // Typescript thinks resolveWait is of type never, so we need to cast it to a function
+      if (resolveWait) (resolveWait as () => void)();
       broadcaster.decrementSubscribers();
     }
   }

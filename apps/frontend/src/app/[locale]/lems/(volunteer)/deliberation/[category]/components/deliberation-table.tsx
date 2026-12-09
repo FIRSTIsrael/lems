@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { useTheme, alpha, IconButton, Tooltip, Box } from '@mui/material';
-import { OpenInNew, Add, CheckCircleOutline, Description } from '@mui/icons-material';
+import { OpenInNew, Add, CheckCircleOutlined, Description } from '@mui/icons-material';
 import { underscoresToHyphens } from '@lems/shared/utils';
 import { JudgingCategory } from '@lems/database';
 import { useCategoryDeliberation } from '../deliberation-context';
@@ -53,7 +53,7 @@ export function DeliberationTable() {
                 height: '100%'
               }}
             >
-              <CheckCircleOutline fontSize="small" color="success" />
+              <CheckCircleOutlined fontSize="small" color="success" />
             </Box>
           ) : (
             <Tooltip title={t('add-to-picklist')}>
@@ -129,9 +129,21 @@ export function DeliberationTable() {
             headerAlign: 'center' as const,
             align: 'center' as const,
             valueGetter: (value, row) => row.rubricFields[label] ?? 0,
+
             renderCell: params => {
               const value = params.row.rubricFields[label];
-              return value !== null ? value : '-';
+              const notes = params.row.rubricFieldNotes[label];
+              const hasExceedsNote = value === 4 && notes;
+
+              if (value === null) return '-';
+
+              return hasExceedsNote ? (
+                <Tooltip title={notes} arrow placement="top">
+                  <Box sx={{ cursor: 'help' }}>{value}</Box>
+                </Tooltip>
+              ) : (
+                value
+              );
             }
           }) as GridColDef<EnrichedTeam>
       ),
@@ -154,6 +166,7 @@ export function DeliberationTable() {
                   headerAlign: 'center' as const,
                   align: 'center' as const,
                   valueGetter: (value, row) => row.gpScores[gpKey] ?? 3,
+
                   renderCell: params => {
                     const value = params.row.gpScores[gpKey];
                     return value ?? 3; // Default GP score is 3 if not set
@@ -184,48 +197,51 @@ export function DeliberationTable() {
       },
       {
         field: 'actions',
-        type: 'actions',
         headerName: t('actions'),
         width: 100,
-        getActions: params => {
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        align: 'center',
+        headerAlign: 'center',
+        renderCell: params => {
           const team = params.row as EnrichedTeam;
           const hasProfileDoc = !!team.profileDocumentUrl;
 
-          const actions = [
-            <Tooltip key="view-rubric" title={t('view-rubric')}>
-              <IconButton
-                href={`/lems/team/${team.slug}/rubric/${hypenatedCategory}`}
-                target="_blank"
-                size="small"
-                color="primary"
-              >
-                <OpenInNew fontSize="small" />
-              </IconButton>
-            </Tooltip>,
-            <Tooltip
-              key="view-profile-document"
-              title={hasProfileDoc ? t('view-profile-document') : t('no-profile-document')}
-            >
-              <span>
+          return (
+            <>
+              <Tooltip title={t('view-rubric')}>
                 <IconButton
-                  {...(hasProfileDoc && { href: team.profileDocumentUrl!, target: '_blank' })}
+                  href={`/lems/team/${team.slug}/rubric/${hypenatedCategory}`}
+                  target="_blank"
                   size="small"
-                  color={hasProfileDoc ? 'primary' : 'default'}
-                  disabled={!hasProfileDoc}
-                  sx={{
-                    ...(!hasProfileDoc && {
-                      color: 'action.disabled',
-                      cursor: 'not-allowed'
-                    })
-                  }}
+                  color="primary"
                 >
-                  <Description fontSize="small" />
+                  <OpenInNew fontSize="small" />
                 </IconButton>
-              </span>
-            </Tooltip>
-          ];
-
-          return actions;
+              </Tooltip>
+              <Tooltip
+                title={hasProfileDoc ? t('view-profile-document') : t('no-profile-document')}
+              >
+                <span>
+                  <IconButton
+                    {...(hasProfileDoc && { href: team.profileDocumentUrl!, target: '_blank' })}
+                    size="small"
+                    color={hasProfileDoc ? 'primary' : 'default'}
+                    disabled={!hasProfileDoc}
+                    sx={{
+                      ...(!hasProfileDoc && {
+                        color: 'action.disabled',
+                        cursor: 'not-allowed'
+                      })
+                    }}
+                  >
+                    <Description fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            </>
+          );
         }
       }
     ],

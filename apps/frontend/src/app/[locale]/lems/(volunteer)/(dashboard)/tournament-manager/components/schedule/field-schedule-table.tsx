@@ -15,6 +15,8 @@ import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
 import { useMatchTranslations } from '@lems/localization';
+import { getPairStartIds, orderTablesByPair } from '@lems/shared/utils';
+import { pairDividerSx } from '@lems/shared/components';
 import type { MatchStatus, TournamentManagerData } from '../../graphql';
 import { TeamSlot } from '../team-slot';
 import { StatusChip } from '../status-chip';
@@ -42,7 +44,8 @@ function FieldScheduleTableComponent({ isMobile }: FieldScheduleTableProps) {
   const { handleSlotClick: handleSlotClickOperation } = useSlotOperations(division, dispatch);
 
   const matches = division.field.matches;
-  const tables = division.tables ?? [];
+  const tables = useMemo(() => orderTablesByPair(division.tables ?? []), [division.tables]);
+  const pairStarts = useMemo(() => getPairStartIds(tables), [tables]);
 
   // Group matches by stage and round
   const roundOptions = useMemo(() => {
@@ -166,28 +169,57 @@ function FieldScheduleTableComponent({ isMobile }: FieldScheduleTableProps) {
           <TableHead>
             <TableRow sx={{ bgcolor: 'grey.200' }}>
               <TableCell width={70} align="center">
-                <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: isMobile ? '0.75rem' : '1rem'
+                  }}
+                >
                   {t('match-schedule.columns.match-number')}
                 </Typography>
               </TableCell>
               <TableCell width={80} align="center">
-                <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: isMobile ? '0.75rem' : '1rem'
+                  }}
+                >
                   {t('match-schedule.columns.start-time')}
                 </Typography>
               </TableCell>
               <TableCell width={80} align="center">
-                <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: isMobile ? '0.75rem' : '1rem'
+                  }}
+                >
                   {t('match-schedule.columns.end-time')}
                 </Typography>
               </TableCell>
               <TableCell width={120} align="center">
-                <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: isMobile ? '0.75rem' : '1rem'
+                  }}
+                >
                   {t('match-schedule.columns.status')}
                 </Typography>
               </TableCell>
               {tables.map(table => (
-                <TableCell key={table.id} align="center">
-                  <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+                <TableCell
+                  key={table.id}
+                  align="center"
+                  sx={pairStarts.has(table.id) ? pairDividerSx : undefined}
+                >
+                  <Typography
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: isMobile ? '0.75rem' : '1rem'
+                    }}
+                  >
                     {table.name}
                   </Typography>
                 </TableCell>
@@ -204,27 +236,33 @@ function FieldScheduleTableComponent({ isMobile }: FieldScheduleTableProps) {
                 <TableRow key={match.id}>
                   <TableCell align="center">
                     <Typography
-                      fontFamily="monospace"
-                      fontWeight={500}
-                      fontSize={isMobile ? '0.75rem' : '1rem'}
+                      sx={{
+                        fontFamily: 'monospace',
+                        fontWeight: 500,
+                        fontSize: isMobile ? '0.75rem' : '1rem'
+                      }}
                     >
                       {match.number}
                     </Typography>
                   </TableCell>
                   <TableCell align="center">
                     <Typography
-                      fontFamily="monospace"
-                      fontWeight={500}
-                      fontSize={isMobile ? '0.75rem' : '1rem'}
+                      sx={{
+                        fontFamily: 'monospace',
+                        fontWeight: 500,
+                        fontSize: isMobile ? '0.75rem' : '1rem'
+                      }}
                     >
                       {matchTime.format('HH:mm')}
                     </Typography>
                   </TableCell>
                   <TableCell align="center">
                     <Typography
-                      fontFamily="monospace"
-                      fontWeight={500}
-                      fontSize={isMobile ? '0.75rem' : '1rem'}
+                      sx={{
+                        fontFamily: 'monospace',
+                        fontWeight: 500,
+                        fontSize: isMobile ? '0.75rem' : '1rem'
+                      }}
                     >
                       {endTime.format('HH:mm')}
                     </Typography>
@@ -254,7 +292,11 @@ function FieldScheduleTableComponent({ isMobile }: FieldScheduleTableProps) {
                     );
 
                     return (
-                      <TableCell key={table.id} align="center">
+                      <TableCell
+                        key={table.id}
+                        align="center"
+                        sx={pairStarts.has(table.id) ? pairDividerSx : undefined}
+                      >
                         <TeamSlot
                           team={team ?? null}
                           isSelected={isCurrentSlot}

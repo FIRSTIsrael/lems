@@ -1,42 +1,35 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
-import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
-import nextTs from 'eslint-config-next/typescript';
+import eslintReact from '@eslint-react/eslint-plugin';
+import nextPlugin from '@next/eslint-plugin-next';
 import nx from '@nx/eslint-plugin';
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
+import importX from 'eslint-plugin-import-x';
+
+// Lint runs from each project directory (inferred `eslint .` tasks), so
+// workspace-relative patterns below are anchored to the workspace root.
+const workspaceRoot = import.meta.dirname;
+
+const reactFiles = [
+  'apps/{frontend,admin,portal}/**/*.{js,jsx,ts,tsx}',
+  'libs/{shared,presentations,localization}/**/*.{js,jsx,ts,tsx}'
+];
 
 const config = defineConfig([
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  ...nextCoreWebVitals,
-  ...nextTs,
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
-    settings: {
-      next: {
-        rootDir: ['apps/frontend/', 'apps/admin/', 'apps/portal/']
-      }
-    }
-  },
-  {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     plugins: {
-      '@nx': nx
+      '@nx': nx,
+      'import-x': importX
     },
     rules: {
-      // React Hooks rules - must be explicit to override inherited configs
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-
-      // React rules
-      'react/prop-types': 'off',
-      'react/react-in-jsx-scope': 'off',
-      'react/jsx-uses-react': 'off',
-
       // Import rules
-      'import/no-unresolved': 'off', // Disabled for now since its not detecting @lems imports
-      'import/no-duplicates': 'warn',
-      'import/order': [
+      'import-x/no-unresolved': 'off', // Disabled for now since its not detecting @lems imports
+      'import-x/no-duplicates': 'warn',
+      'import-x/order': [
         'warn',
         {
           groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
@@ -47,11 +40,6 @@ const config = defineConfig([
       // Override some base rules for TypeScript
       'no-unused-vars': 'off', // Use TypeScript version instead
       'no-undef': 'off', // TypeScript handles this
-
-      '@next/next/no-html-link-for-pages': [
-        'error',
-        ['apps/frontend', 'apps/admin', 'apps/portal']
-      ],
 
       // Nx rules
       '@nx/enforce-module-boundaries': [
@@ -70,21 +58,32 @@ const config = defineConfig([
     }
   },
   {
-    files: ['**/*.tsx', '**/*.jsx'],
+    basePath: workspaceRoot,
+    files: reactFiles,
+    settings: {
+      next: {
+        rootDir: ['apps/frontend/', 'apps/admin/', 'apps/portal/']
+      }
+    },
+    extends: [eslintReact.configs['recommended-typescript']],
+    plugins: {
+      'react-hooks': reactHooks,
+      '@next/next': nextPlugin
+    },
     rules: {
-      // JSX Accessibility rules are already configured by next-core-web-vitals
-      'jsx-a11y/anchor-is-valid': [
-        'error',
-        {
-          components: ['Link'],
-          specialLink: ['hrefLeft', 'hrefRight'],
-          aspects: ['invalidHref', 'preferButton']
-        }
-      ],
-      'jsx-a11y/click-events-have-key-events': 'warn',
-      'jsx-a11y/no-static-element-interactions': 'warn',
-      'jsx-a11y/alt-text': 'error',
-      'jsx-a11y/img-redundant-alt': 'warn'
+      // React Hooks rules
+      ...reactHooks.configs['recommended-latest'].rules,
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/refs': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/error-boundaries': 'off',
+
+      // Next.js rules
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+      '@next/next/no-html-link-for-pages': ['error', ['apps/frontend', 'apps/admin', 'apps/portal']]
     }
   },
   {
@@ -99,23 +98,26 @@ const config = defineConfig([
     files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.spec.js', '**/*.spec.jsx'],
     rules: {}
   },
-  globalIgnores([
-    '**/node_modules',
-    '**/.next',
-    'apps/backend/webpack.config.js',
-    './eslint.config.mjs',
-    '**/next-env.d.ts',
-    '**/dist',
-    '**/build',
-    '**/out',
-    '**/coverage',
-    '**/.turbo',
-    '**/.cache',
-    '**/.vercel',
-    '**/.idea',
-    '**/.vscode',
-    '**/.git'
-  ])
+  {
+    basePath: workspaceRoot,
+    ...globalIgnores([
+      '**/node_modules',
+      '**/.next',
+      'apps/backend/webpack.config.js',
+      './eslint.config.mjs',
+      '**/next-env.d.ts',
+      '**/dist',
+      '**/build',
+      '**/out',
+      '**/coverage',
+      '**/.turbo',
+      '**/.cache',
+      '**/.vercel',
+      '**/.idea',
+      '**/.vscode',
+      '**/.git'
+    ])
+  }
 ]);
 
 export default config;

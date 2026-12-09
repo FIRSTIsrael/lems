@@ -14,11 +14,6 @@
           "think-about": "חשבו על",
           "great-job-placeholder": "ציינו את הדברים שהקבוצה עשתה בצורה מצוינת...",
           "think-about-placeholder": "דברים שעל הקבוצה לחשוב עליהם או לשפר...",
-          "categories": {
-            "core-values": "ערכי הליבה",
-            "innovation-project": "פרויקט החדשנות",
-            "robot-design": "תכנון הרובוט"
-          },
           "category-descriptions": {
             "core-values": "כיצד הקבוצה הדגימה עבודת צוות, גילוי, הכלה, חדשנות, השפעה והנאה בעבודתה?",
             "innovation-project": "כיצד הקבוצה זיהתה בעיה הקשורה לנושא של עונה וניגשה לפתור אותה?",
@@ -112,7 +107,9 @@
         "arrived": "הגיעו",
         "all-arrived": "כל הקבוצות הגיעו! עבודה מעולה 🎉",
         "waiting-for": "-מחכים ל {count, plural, one {קבוצה} other {# קבוצות}}",
-        "teams-pending": "{count, plural, one {קבוצה טרם הגיעו} other {# קבוצות טרם הגיעו}}"
+        "teams-pending": "{count, plural, one {קבוצה טרם הגיעו} other {# קבוצות טרם הגיעו}}",
+        "arrived-teams": "{count, plural, one {קבוצה הגיעה} other {# קבוצות הגיעו}}",
+        "mark-not-arrived": "סמן כלא הגיעה"
       },
       "team-input": {
         "title": "רישום הגעת קבוצה",
@@ -326,11 +323,6 @@
         "session-completed": "הושלם",
         "profile-document-tooltip": "צפה במסמך הקבוצה",
         "profile-document-button-label": "פרופיל",
-        "rubric-labels": {
-          "core-values": "ערכי הליבה",
-          "innovation-project": "פרויקט החדשנות",
-          "robot-design": "תכנון הרובוט"
-        },
         "status-glossary": {
           "title": "מדריך סטטוס מחוונים",
           "aria-label": "הצג מדריך סטטוס מחוונים",
@@ -344,8 +336,8 @@
               "description": "המחוון ממולא כעת"
             },
             "approved": {
-              "label": "אושר",
-              "description": "המחוון הושלם ונשלח"
+              "label": "הושלם",
+              "description": "מילוי המחוון הושלם והועבר לאישור"
             },
             "locked": {
               "label": "נעול",
@@ -400,9 +392,21 @@
         "event-agenda": "לו״ז אירוע",
         "field-schedule": "לו״ז זירה",
         "judging-schedule": "לו״ז שיפוט",
+        "practice-tables": "שולחנות אימונים",
         "field-timer": "שעון זמן זירה",
         "judging-status": "מצב השיפוט",
         "scoreboard": "טבלת ניקוד"
+      },
+      "practice-tables": {
+        "page-title": "לוח זמנים שולחנות אימונים",
+        "time": "שעה",
+        "table": "שולחן {number}",
+        "side": "צד {side}",
+        "blocked": "לא זמין",
+        "available": "פנוי",
+        "unavailable": "לא זמין",
+        "empty-state": "לא הוגדרו שולחנות אימונים",
+        "error-state": "טעינת שולחנות אימונים נכשלה"
       },
       "field-status": {
         "countdown": {
@@ -705,7 +709,9 @@
           "session": "סבב #",
           "sessions": "סבבים",
           "results": "תוצאות",
-          "clear": "נקה מסננים"
+          "clear": "נקה מסננים",
+          "show-blocked": "הצג פסלות",
+          "hide-blocked": "הסתר פסלות"
         },
         "sort": {
           "room": "מיין לפי חדר",
@@ -724,8 +730,8 @@
               "description": "המחוון ממולא כעת"
             },
             "approved": {
-              "label": "אושר",
-              "description": "המחוון הושלם ונשלח"
+              "label": "הושלם",
+              "description": "מילוי המחוון הושלם והועבר לאישור"
             },
             "locked": {
               "label": "נעול",
@@ -757,7 +763,8 @@
           "confirm-disqualify": "פסול",
           "cancel": "ביטול",
           "team-option-label": "קבוצה #{number} - {name} ({affiliation}, {city})",
-          "error-disqualifying-team": "שגיאה בפסילת הקבוצה"
+          "error-disqualifying-team": "שגיאה בפסילת הקבוצה",
+          "blocked-after-deliberation": "לא ניתן לפסול קבוצות לאחר שהתחיל דיון שופטים."
         },
         "deliberation": {
           "final-deliberation": "דיון סופי",
@@ -1175,8 +1182,13 @@
       "table": {
         "match": "מקצה",
         "scheduled-time": "שעה",
+        "participant-queued": "בקיו",
+        "participant-present": "נוכחת",
         "participant-ready": "מוכנה",
-        "participant-not-ready": "לא מוכנה"
+        "participant-not-ready": "לא מוכנה",
+        "participant-no-show": "לא הגיעה",
+        "status-queued": "בקיו",
+        "status-present": "נוכחת"
       }
     },
     "audience-display": {
@@ -1276,7 +1288,9 @@
           "session": "סבב #",
           "sessions": "סבבים",
           "results": "תוצאות",
-          "clear": "נקה מסננים"
+          "clear": "נקה מסננים",
+          "show-blocked": "הצג פסולות",
+          "hide-blocked": "הסתר פסולות"
         },
         "sort": {
           "room": "מיין לפי חדר",
@@ -1340,9 +1354,6 @@
       "scores-chart": {
         "room-scores-distribution": "התפלגות ניקוד חדרים",
         "no-data-available": "אין נתונים זמינים",
-        "innovation-project": "פרויקט חדשנות",
-        "robot-design": "עיצוב רובוט",
-        "core-values": "ערכי ליבה",
         "aggregate-average": "ממוצע כללי"
       },
       "compare": {
@@ -1433,9 +1444,7 @@
           "table-team": "קבוצה",
           "table-room": "חדר",
           "table-score": "ציון כולל",
-          "table-innovation-project-rank": "דירוג פרויקט חדשנות",
-          "table-robot-design-rank": "דירוג עיצוב רובוט",
-          "table-core-values-rank": "דירוג ערכי הליבה",
+          "table-category-rank": "דירוג {category}",
           "table-robot-game-rank": "דירוג משחק הרובוט",
           "save": "שמור אליפות",
           "advance": "המשך לפרסי חובה",
@@ -1507,14 +1516,72 @@
           }
         },
         "anomalies": {
-          "alert-title": "אנומליות בדירוג זוהו",
-          "alert-description": "לכמה קבוצות יש הבדלים משמעותיים בין מיקום הרשימה שלהן לדירוג המחושב.",
-          "higher": "קבוצה {teamNumber} דורגה {difference, plural, =1 {מקום אחד} other {# מקומות}} גבוה יותר בתחום {category}",
-          "lower": "קבוצה {teamNumber} דורגה {difference, plural, =1 {מקום אחד} other {# מקומות}} נמוך יותר בתחום {category}",
-          "core-values": "ערכים ליבה",
-          "innovation-project": "פרויקט חדשנות",
-          "robot-design": "עיצוב רובוט"
+          "button": "הצגת אנומליות בדירוג",
+          "title": "אנומליות בדירוג",
+          "count": "{count, plural, =1 {זוהתה אנומליה אחת} other {זוהו # אנומליות}}",
+          "description": "קבוצות אלו מוקמו ברשימה במרחק של 3 מקומות או יותר מהדירוג לפי ציוני המחוון.",
+          "close": "סגירה",
+          "team": "קבוצה",
+          "picklist": "דורגו",
+          "calculated": "מחושב",
+          "difference": "הפרש",
+          "higher": "מוקמה {difference, plural, =1 {מקום אחד} other {# מקומות}} גבוה יותר מהדירוג המחושב",
+          "lower": "מוקמה {difference, plural, =1 {מקום אחד} other {# מקומות}} נמוך יותר מהדירוג המחושב"
         }
+      }
+    },
+    "practice-tables-manager": {
+      "page-title": "מנהל שולחנות אימונים",
+      "configuration": {
+        "page-title": "מנהל שולחנות אימונים",
+        "title": "הגדרות",
+        "table-count": "מספר שולחנות",
+        "slot-duration": "משך סלוט (דקות)",
+        "slot-duration-helper": "משך כל סלוט אימון בדקות",
+        "blocked-times": "זמנים חסומים",
+        "blocked-times-description": "הגדר זמנים בהם השולחנות לא זמינים (למשל, הפסקת צהריים)",
+        "add-blocked-time": "הוסף זמן חסום",
+        "save": "שמור הגדרות",
+        "not-configured": "לא הוגדרו שולחנות אימונים",
+        "no-blocked-times": "אין זמנים חסומים",
+        "not-configured-description": "שולחנות אימונים עדיין לא הוגדרו עבור תחרות זו. אנא פנה למנהל האירוע כדי להגדיר את לוח הזמנים של שולחנות האימונים."
+      },
+      "schedule": {
+        "title": "לוח זמנים",
+        "description": "לחץ על תא כדי להקצות קבוצה לשולחן ולזמן מסוים. ניתן להקצות קבוצה פעם אחת בלבד בכל זמן נתון.",
+        "empty-state": "טען הגדרות כדי להתחיל לנהל את לוח הזמנים",
+        "clear-all": "נקה הכל",
+        "coming-soon": "בקרוב",
+        "grid-placeholder": "לוח הזמנים יהיה זמין כאן",
+        "side": "צד {side}",
+        "info": "שולחנות: {tables} | משך סלוט: {duration} דקות",
+        "time": "שעה",
+        "table": "שולחן",
+        "blocked": "חסום",
+        "unavailable": "לא זמין"
+      },
+      "team-selection": {
+        "title": "בחר קבוצה",
+        "search-placeholder": "חפש לפי מספר, שם או שיוך...",
+        "no-teams": "לא נמצאו קבוצות",
+        "cancel": "ביטול"
+      },
+      "search": {
+        "placeholder": "חפש קבוצות לפי מספר, שם או שיוך...",
+        "assign": "הקצה",
+        "selected-slot": "נבחר: שולחן {table}, שעה {time}",
+        "no-results": "לא נמצאו קבוצות",
+        "search-hint": "בחר משבצת זמן ברשת, ואז חפש קבוצה להקצאה",
+        "search-hint-with-selection": "חפש קבוצה להקצאה למשבצת הנבחרת"
+      },
+      "no-teams": {
+        "title": "אין קבוצות זמינות",
+        "description": "אין עדיין קבוצות רשומות בבית זה. יש לרשום קבוצות לפני שניתן לבצע הקצאות לשולחנות אימונים ."
+      },
+      "errors": {
+        "team-already-assigned": "לקבוצה זו כבר יש הקצאה לשולחן אימון במשבצת זמן זו. אנא בחר זמן או קבוצה אחרת.",
+        "assignment-failed": "יצירת ההקצאה נכשלה",
+        "delete-failed": "מחיקת ההקצאה נכשלה"
       }
     }
   },
@@ -1636,5 +1703,11 @@
     "no-events-description": "נסו שוב מאוחר יותר או צרו קשר עם התמיכה למידע נוסף",
     "go-home": "חזרה לעמוד הבית",
     "back": "חזור"
+  },
+  "robot-game": {
+    "headline-score": {
+      "max": "הניקוד הגבוה ביותר",
+      "average": "ניקוד ממוצע"
+    }
   }
 }

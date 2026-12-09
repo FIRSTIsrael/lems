@@ -1,8 +1,8 @@
 'use client';
 
 import { Stack, Alert, Typography } from '@mui/material';
-import { scoresheet } from '@lems/shared/scoresheet';
 import { useScoresheetTranslations } from '@lems/localization';
+import { useScoresheetSchema } from '../../../../../../hooks/use-scoresheet-schema';
 import { useScoresheet } from '../scoresheet-context';
 import ScoresheetMission from './scoresheet-mission';
 import { ScoresheetIncompleteAlert } from './scoresheet-alert';
@@ -14,37 +14,51 @@ interface ScoresheetFormProps {
 }
 
 export const ScoresheetForm: React.FC<ScoresheetFormProps> = ({ disabled = false }) => {
+  const scoresheet = useScoresheetSchema();
   const { validation } = useScoresheet();
-  const { getError } = useScoresheetTranslations();
+  const { getError } = useScoresheetTranslations(scoresheet.season);
 
   return (
-    <Stack spacing={4} mt={4} mb={16}>
+    <Stack
+      spacing={4}
+      sx={{
+        mt: 4,
+        mb: 16
+      }}
+    >
       {scoresheet.missions.map((mission, index) => (
         <ScoresheetMission
           key={mission.id}
           missionIndex={index}
-          src={`/assets/scoresheet/missions/${mission.id}.webp`}
+          season={scoresheet.season}
+          src={`/assets/scoresheet/missions/${scoresheet.season}/${mission.id}.webp`}
           mission={mission}
           missionErrors={validation.missionErrors.get(mission.id)?.errors}
           disabled={disabled}
         />
       ))}
-
       {validation.validatorErrors.length > 0 && (
         <Stack spacing={2}>
           {validation.validatorErrors.map(errorId => (
             <Alert key={errorId} severity="error">
-              <Typography fontSize="0.875rem">{getError(errorId)}</Typography>
+              <Typography
+                sx={{
+                  fontSize: '0.875rem'
+                }}
+              >
+                {getError(errorId)}
+              </Typography>
             </Alert>
           ))}
         </Stack>
       )}
-
       <ScoresheetIncompleteAlert validation={validation} />
-
       <ScoresheetSubmission />
-
-      <ScoreFloater score={validation.score} />
+      <ScoreFloater
+        score={validation.score}
+        scoreOverridden={validation.scoreOverridden}
+        season={scoresheet.season}
+      />
     </Stack>
   );
 };

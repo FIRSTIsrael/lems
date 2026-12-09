@@ -1,8 +1,9 @@
-import { GraphQLScalarType, Kind } from 'graphql';
+import { GraphQLScalarType, Kind, ValueNode } from 'graphql';
 import db from '../../database';
-import { eventResolvers } from './events/resolver';
+import { eventResolvers, type EventGraphQL } from './events/resolver';
 import { divisionResolver } from './divisions/resolver';
 import { isFullySetUpResolver } from './events/is-fully-set-up';
+import { futureEditionResolver } from './events/future-edition';
 import { eventDivisionsResolver } from './events/event-divisions';
 import {
   volunteersResolver,
@@ -20,6 +21,7 @@ import { judgingRoomsResolver } from './divisions/judging/judging-rooms';
 import { judgingSessionLengthResolver } from './divisions/judging/judging-session-length';
 import { judgingAdvancementPercentageResolver } from './divisions/judging/judging-advancement-percentage';
 import { judgingOpenRubricsDuringSessionResolver } from './divisions/judging/judging-open-rubrics-during-session';
+import { judgingZeroGpForNoShowsResolver } from './divisions/judging/judging-zero-gp-for-no-shows';
 import { judgingRubricsResolver } from './divisions/judging/judging-rubrics';
 import { judgingDeliberationResolver } from './divisions/judging/judging-deliberation';
 import { judgingFinalDeliberationResolver } from './divisions/judging/judging-final-deliberation';
@@ -46,6 +48,7 @@ import { subscriptionResolvers } from './subscriptions';
 import { matchesResolver } from './divisions/field/matches';
 import { matchLengthResolver } from './divisions/field/match-length';
 import { currentStageResolver } from './divisions/field/current-stage';
+import { rankingRoundCountResolver } from './divisions/field/ranking-round-count';
 import { matchParticipantsResolver } from './divisions/field/match-participants';
 import { matchParticipantTeamResolver } from './divisions/field/match-participant-team';
 import { matchParticipantTableResolver } from './divisions/field/match-partitipant-table';
@@ -58,33 +61,39 @@ import {
   DeliberationUpdatedEventResolver,
   FinalDeliberationUpdatedEventResolver
 } from './subscriptions/deliberations';
+import { divisionPracticeTablesResolver } from './divisions/practice-tables';
+import { practiceTablesConfigResolver } from './practice-tables/config';
+import { practiceTablesScheduleResolver } from './practice-tables/schedule';
+import { practiceTableAssignmentTeamResolver } from './divisions/practice-table-assignment-team.js';
 
 // JSON scalar resolver - passes through any valid JSON value
+function parseJsonLiteral(ast: ValueNode): unknown {
+  switch (ast.kind) {
+    case Kind.STRING:
+    case Kind.BOOLEAN:
+      return ast.value;
+    case Kind.INT:
+    case Kind.FLOAT:
+      return parseFloat(ast.value);
+    case Kind.OBJECT:
+      return Object.fromEntries(
+        ast.fields.map(field => [field.name.value, parseJsonLiteral(field.value)])
+      );
+    case Kind.LIST:
+      return ast.values.map(value => parseJsonLiteral(value));
+    case Kind.NULL:
+      return null;
+    default:
+      return null;
+  }
+}
+
 const JSONScalar = new GraphQLScalarType({
   name: 'JSON',
   description: 'Arbitrary JSON value',
   serialize: (value: unknown) => value,
   parseValue: (value: unknown) => value,
-  parseLiteral: ast => {
-    switch (ast.kind) {
-      case Kind.STRING:
-      case Kind.BOOLEAN:
-        return ast.value;
-      case Kind.INT:
-      case Kind.FLOAT:
-        return parseFloat(ast.value);
-      case Kind.OBJECT:
-        return Object.fromEntries(
-          ast.fields.map(field => [field.name.value, JSONScalar.parseLiteral(field.value)])
-        );
-      case Kind.LIST:
-        return ast.values.map(value => JSONScalar.parseLiteral(value));
-      case Kind.NULL:
-        return null;
-      default:
-        return null;
-    }
-  }
+  parseLiteral: parseJsonLiteral
 });
 
 export const resolvers = {
@@ -98,14 +107,14 @@ export const resolvers = {
   Subscription: subscriptionResolvers,
   Event: {
     isFullySetUp: isFullySetUpResolver,
-    seasonName: async event => {
-      const dbEvent = await db.events.byId(event.id).get();
-      if (!dbEvent) {
-        return null;
-      }
-
-      const season = await db.seasons.byId(dbEvent.season_id).get();
+    futureEdition: futureEditionResolver,
+    seasonName: async (event: EventGraphQL) => {
+      const season = await db.seasons.byId(event.seasonId).get();
       return season?.name ?? null;
+    },
+    seasonSlug: async (event: EventGraphQL) => {
+      const season = await db.seasons.byId(event.seasonId).get();
+      return season?.slug ?? null;
     },
     divisions: eventDivisionsResolver,
     volunteers: volunteersResolver
@@ -116,7 +125,12 @@ export const resolvers = {
     teams: divisionTeamsResolver,
     judging: divisionJudgingResolver,
     field: divisionFieldResolver,
-    agenda: divisionAgendaResolver
+    agenda: divisionAgendaResolver,
+    practiceTables: divisionPracticeTablesResolver
+  },
+  PracticeTables: {
+    config: practiceTablesConfigResolver,
+    schedule: practiceTablesScheduleResolver
   },
   Judging: {
     sessions: judgingSessionsResolver,
@@ -124,6 +138,7 @@ export const resolvers = {
     sessionLength: judgingSessionLengthResolver,
     advancementPercentage: judgingAdvancementPercentageResolver,
     openRubricsDuringSession: judgingOpenRubricsDuringSessionResolver,
+    zeroGpForNoShows: judgingZeroGpForNoShowsResolver,
     rubrics: judgingRubricsResolver,
     deliberation: judgingDeliberationResolver,
     finalDeliberation: judgingFinalDeliberationResolver,
@@ -137,6 +152,7 @@ export const resolvers = {
     matches: matchesResolver,
     matchLength: matchLengthResolver,
     currentStage: currentStageResolver,
+    rankingRoundCount: rankingRoundCountResolver,
     scoresheets: fieldScoresheetsResolver
   },
   Match: {
@@ -175,6 +191,9 @@ export const resolvers = {
     divisions: volunteerDivisionsResolver
   },
   RoleInfo: RoleInfoResolver,
+  PracticeTableSlot: {
+    team: practiceTableAssignmentTeamResolver
+  },
   RubricUpdatedEvent: RubricUpdatedEventResolver,
   ScoresheetUpdatedEvent: ScoresheetUpdatedEventResolver,
   DeliberationUpdatedEvent: DeliberationUpdatedEventResolver,

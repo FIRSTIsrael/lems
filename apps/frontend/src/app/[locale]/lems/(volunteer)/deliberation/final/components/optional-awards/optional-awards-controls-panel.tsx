@@ -5,7 +5,7 @@ import { Box, Button, LinearProgress, Stack, Typography, alpha, useTheme } from 
 import dayjs from 'dayjs';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
-import { OPTIONAL_AWARDS, Award, PERSONAL_AWARDS } from '@lems/shared';
+import { Award } from '@lems/shared';
 import { Countdown } from '../../../../../../../../lib/time/countdown';
 import { useTime } from '../../../../../../../../lib/time/hooks';
 import { useFinalDeliberation } from '../../final-deliberation-context';
@@ -31,7 +31,7 @@ const getProgressColor = (progressPercent: number) => {
 export const OptionalAwardsControlsPanel: React.FC = () => {
   const theme = useTheme();
   const t = useTranslations('pages.deliberations.final.optional-awards');
-  const { deliberation, startDeliberation, awards, awardCounts, advanceStage } =
+  const { deliberation, startDeliberation, awards, awardCounts, advanceStage, manualOptionalAwards } =
     useFinalDeliberation();
   const currentTime = useTime({ interval: 1000 });
   const [isLoading, setIsLoading] = useState(false);
@@ -62,17 +62,13 @@ export const OptionalAwardsControlsPanel: React.FC = () => {
   const isOptionalAwardsComplete = useMemo(
     () =>
       deliberation
-        ? OPTIONAL_AWARDS.filter(
-            award =>
-              award !== 'excellence-in-engineering' &&
-              !(PERSONAL_AWARDS as readonly string[]).includes(award)
-          ).every(award => {
-            const selectedCount = getAwardArray(awards, award as Award).length;
-            const maxCount = awardCounts[award as Award] ?? 0;
+        ? manualOptionalAwards.every(award => {
+            const selectedCount = getAwardArray(awards, award).length;
+            const maxCount = awardCounts[award] ?? 0;
             return selectedCount === maxCount;
           })
         : false,
-    [deliberation, awards, awardCounts]
+    [deliberation, awards, awardCounts, manualOptionalAwards]
   );
 
   // Calculate timer values
@@ -146,10 +142,15 @@ export const OptionalAwardsControlsPanel: React.FC = () => {
           </Typography>
         </Box>
       )}
-
       {isInProgress && (
         <Stack spacing={1.25}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Stack
+            direction="row"
+            sx={{
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}
+          >
             <Typography
               variant="caption"
               sx={{
@@ -165,10 +166,10 @@ export const OptionalAwardsControlsPanel: React.FC = () => {
             <Countdown
               variant="subtitle2"
               targetDate={timerValues.endTime || new Date()}
-              fontFamily="monospace"
-              fontWeight={700}
-              fontSize="1.1rem"
               sx={{
+                fontFamily: 'monospace',
+                fontWeight: 700,
+                fontSize: '1.1rem',
                 color:
                   timerValues.progressPercent >= 20
                     ? theme.palette.primary.main
@@ -194,17 +195,20 @@ export const OptionalAwardsControlsPanel: React.FC = () => {
           />
         </Stack>
       )}
-
       {isNotStarted && (
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+              textAlign: 'center'
+            }}
+          >
             {t('not-started')}
           </Typography>
         </Box>
       )}
-
       <ManualEligibilityControl stage="optional-awards" />
-
       <Box sx={{ display: 'flex', gap: 1, flexDirection: 'column' }}>
         {isNotStarted ? (
           <Button

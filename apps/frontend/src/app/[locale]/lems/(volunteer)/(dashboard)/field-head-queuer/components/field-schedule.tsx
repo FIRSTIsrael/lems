@@ -22,6 +22,8 @@ import {
   Typography,
   Skeleton
 } from '@mui/material';
+import { getPairStartIds, orderTablesByPair } from '@lems/shared/utils';
+import { pairDividerSx } from '@lems/shared/components';
 import { useTime } from '../../../../../../../lib/time/hooks/use-time';
 import { UPDATE_MATCH_MUTATION, UPDATE_PARTICIPANT_STATUS_MUTATION } from '../graphql';
 import { GET_HEAD_QUEUER_DATA } from '../graphql/query';
@@ -55,7 +57,15 @@ function getStatusChipVariant(
 
 export function FieldSchedule() {
   const t = useTranslations('pages.field-head-queuer.field-schedule');
-  const { divisionId, matches, tables, loadedMatch, loading } = useFieldHeadQueuer();
+  const {
+    divisionId,
+    matches,
+    tables: unorderedTables,
+    loadedMatch,
+    loading
+  } = useFieldHeadQueuer();
+  const tables = useMemo(() => orderTablesByPair(unorderedTables), [unorderedTables]);
+  const pairStarts = useMemo(() => getPairStartIds(tables), [tables]);
   const loadedMatchId = loadedMatch?.id;
   const currentTime = useTime({ interval: 1000 });
 
@@ -112,10 +122,21 @@ export function FieldSchedule() {
   if (availableMatches.length === 0) {
     return (
       <Paper sx={{ p: 4, textAlign: 'center' }}>
-        <Typography variant="h6" color="text.secondary">
+        <Typography
+          variant="h6"
+          sx={{
+            color: 'text.secondary'
+          }}
+        >
           {t('no-matches')}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary',
+            mt: 1
+          }}
+        >
           {t('no-matches-description')}
         </Typography>
       </Paper>
@@ -126,7 +147,12 @@ export function FieldSchedule() {
     <TableContainer component={Paper}>
       <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
         <Typography variant="h6">{t('title')}</Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary'
+          }}
+        >
           {t('subtitle')}
         </Typography>
       </Box>
@@ -161,13 +187,16 @@ export function FieldSchedule() {
               <TableCell
                 key={table.id}
                 align="center"
-                sx={{
-                  fontWeight: 600,
-                  position: 'sticky',
-                  top: 0,
-                  bgcolor: 'background.paper',
-                  zIndex: 10
-                }}
+                sx={[
+                  {
+                    fontWeight: 600,
+                    position: 'sticky',
+                    top: 0,
+                    bgcolor: 'background.paper',
+                    zIndex: 10
+                  },
+                  pairStarts.has(table.id) && pairDividerSx
+                ]}
               >
                 {table.name}
               </TableCell>
@@ -208,7 +237,12 @@ export function FieldSchedule() {
                 <Chip label={match.number} size="small" color="primary" />
               </TableCell>
               <TableCell>
-                <Typography variant="body2" fontWeight={500}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 500
+                  }}
+                >
                   {dayjs(match.scheduledTime).format('HH:mm')}
                 </Typography>
               </TableCell>
@@ -219,8 +253,18 @@ export function FieldSchedule() {
                 const statusKey = getStatusKey(!!team, isSignedIn, participant?.queued ?? false);
 
                 return (
-                  <TableCell key={table.id} align="center">
-                    <Stack spacing={1} alignItems="center" justifyContent="center">
+                  <TableCell
+                    key={table.id}
+                    align="center"
+                    sx={pairStarts.has(table.id) ? pairDividerSx : undefined}
+                  >
+                    <Stack
+                      spacing={1}
+                      sx={{
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
                       {team ? (
                         <Tooltip title={`${team.number} - ${team.name}`} arrow>
                           <Chip
@@ -231,13 +275,24 @@ export function FieldSchedule() {
                           />
                         </Tooltip>
                       ) : (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: 'text.secondary'
+                          }}
+                        >
                           —
                         </Typography>
                       )}
 
                       {match.called && team && participant && (
-                        <Stack direction="row" spacing={1} alignItems="center">
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          sx={{
+                            alignItems: 'center'
+                          }}
+                        >
                           <Chip
                             label={t(`status.${statusKey}`)}
                             size="small"

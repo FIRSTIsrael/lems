@@ -17,6 +17,11 @@ export const GET_FINAL_DELIBERATION: TypedDocumentNode<
       name
       color
 
+      field {
+        divisionId
+        rankingRoundCount
+      }
+
       teams {
         id
         number
@@ -40,6 +45,7 @@ export const GET_FINAL_DELIBERATION: TypedDocumentNode<
           id
           round
           slug
+          status
           data {
             score
             gp {
@@ -47,6 +53,7 @@ export const GET_FINAL_DELIBERATION: TypedDocumentNode<
               notes
             }
           }
+          isNoShow
         }
         rubrics {
           innovation_project {
@@ -139,10 +146,12 @@ export const GET_FINAL_DELIBERATION: TypedDocumentNode<
           coreValues
           optionalAwards
           robotPerformance
+          coopertition
           coreAwardsManualEligibility
           optionalAwardsManualEligibility
         }
         advancementPercentage
+        zeroGpForNoShows
       }
     }
   }

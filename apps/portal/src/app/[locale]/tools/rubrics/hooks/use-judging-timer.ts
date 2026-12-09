@@ -3,17 +3,23 @@
 import { useEffect, useCallback, useRef, useReducer, useMemo } from 'react';
 import { useLocale } from 'next-intl';
 import { useJudgingSounds } from '@lems/shared';
+import type { Edition } from '@lems/shared/edition';
+import { getJudgingStages, resolveJudgingStages, JUDGING_DEFAULTS } from '@lems/shared/judging';
 
-// Locale-aware judging stages
-// Hebrew: 6 min final stage, English: 8 min final stage
-export const getJudgingStages = (locale: string) => [
-  { id: 'setup', duration: 120 }, // 2 min
-  { id: 'innovation-presentation', duration: 300 }, // 5 min
-  { id: 'innovation-questions', duration: 300 }, // 5 min
-  { id: 'robot-presentation', duration: 300 }, // 5 min
-  { id: 'robot-questions', duration: 300 }, // 5 min
-  { id: 'final-thoughts', duration: locale === 'he' ? 360 : 480 } // 6 min (Hebrew) / 8 min (English)
-];
+export type PracticeJudgingStage = { id: string; duration: number };
+
+// Founders: 28-minute session in Hebrew (6 min final stage), 30 minutes in English (8 min).
+// Future: the official 24-minute flowchart, regardless of locale.
+const getPracticeSessionLength = (edition: Edition, locale: string): number => {
+  if (edition === 'founders' && locale === 'he') return 28 * 60;
+  return JUDGING_DEFAULTS[edition].sessionLengthSeconds;
+};
+
+export const getPracticeJudgingStages = (
+  edition: Edition,
+  locale: string
+): PracticeJudgingStage[] =>
+  resolveJudgingStages(getJudgingStages(edition), getPracticeSessionLength(edition, locale));
 
 export interface JudgingTimerState {
   currentStage: number;
@@ -48,9 +54,10 @@ type TimerAction =
   | 'TICK'
   | 'FORWARD'
   | 'BACK'
-  | { type: 'STAGE_COMPLETE'; nextStage: number };
+  | { type: 'STAGE_COMPLETE'; nextStage: number }
+  | { type: 'TICK_BY'; count: number };
 
-const createTimerReducer = (stages: ReturnType<typeof getJudgingStages>) => {
+const createTimerReducer = (stages: PracticeJudgingStage[]) => {
   return (state: TimerState, action: TimerAction): TimerState => {
     if (typeof action === 'object' && action.type === 'STAGE_COMPLETE') {
       return {
@@ -58,6 +65,27 @@ const createTimerReducer = (stages: ReturnType<typeof getJudgingStages>) => {
         stageTimeRemaining: stages[action.nextStage].duration,
         isRunning: false
       };
+    }
+
+    if (typeof action === 'object' && action.type === 'TICK_BY') {
+      const { count } = action;
+      let { currentStage, stageTimeRemaining } = state;
+      let remaining = count;
+
+      while (remaining > 0) {
+        if (stageTimeRemaining > remaining) {
+          stageTimeRemaining -= remaining;
+          remaining = 0;
+        } else if (currentStage < stages.length - 1) {
+          remaining -= stageTimeRemaining;
+          currentStage++;
+          stageTimeRemaining = stages[currentStage].duration;
+        } else {
+          return { currentStage, stageTimeRemaining: 0, isRunning: false };
+        }
+      }
+
+      return { ...state, currentStage, stageTimeRemaining };
     }
 
     switch (action) {
@@ -128,11 +156,14 @@ const createTimerReducer = (stages: ReturnType<typeof getJudgingStages>) => {
   };
 };
 
-export const useJudgingTimer = (): [JudgingTimerState, JudgingTimerControls] => {
+export const useJudgingTimer = (edition: Edition): [JudgingTimerState, JudgingTimerControls] => {
   const locale = useLocale();
   const { playSound } = useJudgingSounds();
-  
-  const JUDGING_STAGES = useMemo(() => getJudgingStages(locale), [locale]);
+
+  const JUDGING_STAGES = useMemo(
+    () => getPracticeJudgingStages(edition, locale),
+    [edition, locale]
+  );
   const timerReducer = useMemo(() => createTimerReducer(JUDGING_STAGES), [JUDGING_STAGES]);
 
   const [state, dispatch] = useReducer(timerReducer, {
@@ -143,6 +174,7 @@ export const useJudgingTimer = (): [JudgingTimerState, JudgingTimerControls] => 
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const previousStageRef = useRef(state.currentStage);
+  const lastTickAtRef = useRef<number | null>(null);
 
   const start = useCallback(() => {
     dispatch('START');
@@ -174,11 +206,20 @@ export const useJudgingTimer = (): [JudgingTimerState, JudgingTimerControls] => 
   }, []);
 
   useEffect(() => {
-    if (state.isRunning && state.stageTimeRemaining > 0) {
+    if (state.isRunning) {
+      lastTickAtRef.current = Date.now();
       intervalRef.current = setInterval(() => {
-        dispatch('TICK');
-      }, 1000);
+        if (lastTickAtRef.current === null) return;
+        const now = Date.now();
+        const elapsedMs = now - lastTickAtRef.current;
+        const elapsedTicks = Math.floor(elapsedMs / 1000);
+        if (elapsedTicks > 0) {
+          lastTickAtRef.current += elapsedTicks * 1000;
+          dispatch({ type: 'TICK_BY', count: elapsedTicks });
+        }
+      }, 500);
     } else {
+      lastTickAtRef.current = null;
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -190,7 +231,7 @@ export const useJudgingTimer = (): [JudgingTimerState, JudgingTimerControls] => 
         clearInterval(intervalRef.current);
       }
     };
-  }, [state.isRunning, state.stageTimeRemaining]);
+  }, [state.isRunning]);
 
   // Handle stage progression sound
   useEffect(() => {

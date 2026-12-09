@@ -1,7 +1,8 @@
 import { ObjectId } from 'mongodb';
 import { JudgingCategory, Rubric } from '@lems/database';
 import { MutationError, MutationErrorCode } from '@lems/types/api/lems';
-import { rubrics } from '@lems/shared/rubrics';
+import { getRubrics, RubricsSchema } from '@lems/shared/rubrics';
+import { Edition, getEdition } from '@lems/shared/edition';
 import type { GraphQLContext } from '../../../apollo-server';
 import db from '../../../../database';
 
@@ -15,7 +16,7 @@ export async function authorizeRubricAccess(
   context: GraphQLContext,
   divisionId: string,
   rubricId: string
-): Promise<{ rubric: Record<string, unknown>; rubricObjectId: ObjectId }> {
+): Promise<{ rubric: Record<string, unknown>; rubricObjectId: ObjectId; edition: Edition }> {
   if (!context.user) {
     throw new MutationError(MutationErrorCode.UNAUTHORIZED, 'Authentication required');
   }
@@ -76,8 +77,6 @@ export async function authorizeRubricAccess(
     );
   }
 
-  const sessionState = await db.judgingSessions.byId(session.id).state().get();
-
   const division = await db.divisions.byId(divisionId).get();
   if (!division) {
     throw new MutationError(MutationErrorCode.FORBIDDEN, 'Division not found');
@@ -86,8 +85,8 @@ export async function authorizeRubricAccess(
   const eventSettings = await db.events.byId(division.event_id).getSettings();
   const canOpenDuringSession = eventSettings?.open_rubrics_during_session === true;
 
-  const isSessionCompleted = sessionState?.status === 'completed';
-  const isSessionInProgress = sessionState?.status === 'in-progress';
+  const isSessionCompleted = session.status === 'completed';
+  const isSessionInProgress = session.status === 'in-progress';
   const canAccess = isSessionCompleted || (canOpenDuringSession && isSessionInProgress);
 
   if (!canAccess) {
@@ -115,7 +114,7 @@ export async function authorizeRubricAccess(
     }
   }
 
-  return { rubric, rubricObjectId };
+  return { rubric, rubricObjectId, edition: getEdition(division) };
 }
 
 /**
@@ -150,24 +149,25 @@ export function assertRubricEditable(status: string, userRole?: string): void {
  *
  * @param rubricData - The rubric's data object
  * @param rubricCategory - The category key (e.g., 'innovation-project')
+ * @param edition - The edition of the division the rubric belongs to
  * @returns The determined status ('empty', 'draft', or 'completed')
  */
 export function determineRubricCompletionStatus(
   rubricData: Record<string, unknown>,
-  rubricCategory: JudgingCategory
+  rubricCategory: JudgingCategory,
+  edition: Edition
 ): 'empty' | 'draft' | 'completed' {
   if (!rubricData || typeof rubricData !== 'object') {
     return 'empty';
   }
 
-  const schema = rubrics[rubricCategory as keyof typeof rubrics];
+  const schema = getRubrics(edition)[rubricCategory as keyof RubricsSchema];
   if (!schema || typeof schema === 'string') {
     return 'empty';
   }
 
   const fields = rubricData.fields as
-    | Record<string, { value: number | null; notes?: string }>
-    | undefined;
+    Record<string, { value: number | null; notes?: string }> | undefined;
   const feedback = rubricData.feedback as { greatJob?: string; thinkAbout?: string } | undefined;
 
   let hasAnyValue = false;
@@ -194,7 +194,7 @@ export function determineRubricCompletionStatus(
     return 'empty';
   }
 
-  const isComplete = isRubricComplete(rubricData, rubricCategory);
+  const isComplete = isRubricComplete(rubricData, rubricCategory, edition);
 
   return isComplete ? 'completed' : 'draft';
 }
@@ -209,24 +209,25 @@ export function determineRubricCompletionStatus(
  *
  * @param rubricData - The rubric's data object
  * @param rubricCategory - The category key (e.g., 'innovation-project')
+ * @param edition - The edition of the division the rubric belongs to
  * @returns true if all criteria are met, false otherwise
  */
 export function isRubricComplete(
   rubricData: Record<string, unknown> | undefined,
-  rubricCategory: string
+  rubricCategory: string,
+  edition: Edition
 ): boolean {
   if (!rubricData || typeof rubricData !== 'object') {
     return false;
   }
 
-  const schema = rubrics[rubricCategory as keyof typeof rubrics];
+  const schema = getRubrics(edition)[rubricCategory as keyof RubricsSchema];
   if (!schema || typeof schema === 'string') {
     return false;
   }
 
   const fields = rubricData.fields as
-    | Record<string, { value: number | null; notes?: string }>
-    | undefined;
+    Record<string, { value: number | null; notes?: string }> | undefined;
   const feedback = rubricData.feedback as { greatJob?: string; thinkAbout?: string } | undefined;
 
   // Criterion 1: All fields must have non-null values

@@ -1,4 +1,9 @@
-import { ScoresheetClauseValue, scoresheet, ScoresheetError } from '@lems/shared/scoresheet';
+import {
+  ScoresheetClauseValue,
+  calculateScoresheetScore,
+  ScoresheetError,
+  type ScoresheetSchema
+} from '@lems/shared/scoresheet';
 import type { ScoresheetData } from './graphql/types';
 
 interface MissionValidationResult {
@@ -10,34 +15,16 @@ interface MissionValidationResult {
 export interface ScoresheetValidationResult {
   isComplete: boolean;
   score: number;
+  scoreOverridden: boolean;
+  rawTotal?: number;
   missionErrors: Map<string, MissionValidationResult>;
   validatorErrors: string[];
   firstIncompleteMissionId?: string;
   firstErrorMissionId?: string;
 }
 
-function calculateScore(missions: Record<string, Record<number, ScoresheetClauseValue>>): number {
-  let points = 0;
-
-  scoresheet.missions.forEach(mission => {
-    const missionData = missions[mission.id];
-    if (!missionData) {
-      return; // Skip if no data for this mission
-    }
-    const clauseValues = mission.clauses.map(
-      (_, index) => (missionData[index] ?? null) as ScoresheetClauseValue
-    );
-    try {
-      points += mission.calculation(...clauseValues);
-    } catch {
-      // Silently handle calculation errors, score will be partial
-    }
-  });
-
-  return points;
-}
-
 function validateMission(
+  scoresheet: ScoresheetSchema,
   missionId: string,
   missionData: Record<number, ScoresheetClauseValue>
 ): MissionValidationResult {
@@ -87,7 +74,10 @@ function validateMission(
   };
 }
 
-export function validateScoresheet(data: ScoresheetData): ScoresheetValidationResult {
+export function validateScoresheet(
+  scoresheet: ScoresheetSchema,
+  data: ScoresheetData
+): ScoresheetValidationResult {
   const missionsData = data.missions || {};
   const missionErrors = new Map<string, MissionValidationResult>();
   let firstIncompleteMissionId: string | undefined;
@@ -96,7 +86,7 @@ export function validateScoresheet(data: ScoresheetData): ScoresheetValidationRe
   // Validate each mission
   scoresheet.missions.forEach(mission => {
     const missionData = missionsData[mission.id] || {};
-    const result = validateMission(mission.id, missionData);
+    const result = validateMission(scoresheet, mission.id, missionData);
     missionErrors.set(mission.id, result);
 
     // Track first incomplete mission
@@ -131,7 +121,11 @@ export function validateScoresheet(data: ScoresheetData): ScoresheetValidationRe
     }
   }
 
-  const score = calculateScore(missionsData);
+  const {
+    total: score,
+    scoreOverridden,
+    rawTotal
+  } = calculateScoresheetScore(scoresheet, missionsData);
 
   const allMissionsComplete = Array.from(missionErrors.values()).every(m => m.isComplete);
   const hasErrors =
@@ -141,6 +135,8 @@ export function validateScoresheet(data: ScoresheetData): ScoresheetValidationRe
   return {
     isComplete,
     score,
+    scoreOverridden,
+    rawTotal,
     missionErrors,
     validatorErrors,
     firstIncompleteMissionId,

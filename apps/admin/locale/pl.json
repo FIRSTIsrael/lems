@@ -15,7 +15,8 @@
       "form-status": {
         "server-error": "Błąd serwera, spróbuj ponownie.",
         "invalid-credentials": "Nieprawidłowa nazwa użytkownika lub hasło.",
-        "too-many-requests": "Odmowa dostępu, spróbuj ponownie później."
+        "too-many-requests": "Odmowa dostępu, spróbuj ponownie później.",
+        "Network error: Failed to fetch": "Błąd sieci. Sprawdź połączenie i spróbuj ponownie."
       }
     },
     "seasons": {
@@ -241,6 +242,10 @@
       }
     },
     "events": {
+      "practice-tables": {
+        "teams-per-slot": "Drużyn w jednym terminie",
+        "teams-per-slot-count": "Drużyn w jednym terminie: {count}"
+      },
       "title": "Wydarzenia",
       "layout": {
         "event-page-title": {
@@ -304,6 +309,7 @@
             },
             "division": {
               "title": "Dywizja {number}",
+              "future-edition": "Edycja przyszłości",
               "name": {
                 "label": "Nazwa dywizji",
                 "placeholder": "Wprowadź nazwę dywizji..."
@@ -361,6 +367,31 @@
       },
       "edit": {
         "location": "Lokalizacja",
+        "location-editor": {
+          "title": "Lokalizacja wydarzenia",
+          "description": "Ustaw współrzędne miejsca wydarzenia, aby drużyny mogły zobaczyć je na mapie i nawigować do niego z portalu.",
+          "hint": "Wyszukaj, aby zobaczyć miejsce, otwórz je w Google Maps, kliknij prawym przyciskiem dokładny punkt, skopiuj współrzędne (lub link) i wklej je w jedno z pól.",
+          "fields": {
+            "search": {
+              "label": "Szukaj w Google Maps",
+              "placeholder": "Miejsce lub adres"
+            },
+            "latitude": "Szerokość geograficzna",
+            "longitude": "Długość geograficzna"
+          },
+          "actions": {
+            "clear": "Wyczyść",
+            "save": "Zapisz lokalizację",
+            "saving": "Zapisywanie...",
+            "open-google-maps": "Otwórz w Google Maps"
+          },
+          "messages": {
+            "no-results": "Nie znaleziono współrzędnych dla tego wyszukiwania. Otwórz je w Google Maps, skopiuj współrzędne i wklej je tutaj.",
+            "search-error": "Wyszukiwanie nie powiodło się. Spróbuj ponownie.",
+            "save-success": "Lokalizacja wydarzenia została zapisana.",
+            "save-error": "Nie udało się zapisać lokalizacji wydarzenia."
+          }
+        },
         "date": "Data",
         "cards": {
           "awards": "Nagrody",
@@ -370,7 +401,8 @@
           "integrations": "Integracje",
           "settings": "Ustawienia",
           "users": "Użytkownicy",
-          "divisions": "Dywizje"
+          "divisions": "Dywizje",
+          "practice-tables": "Stoły Treningowe"
         },
         "color": "Kolor"
       },
@@ -404,6 +436,10 @@
           "random": "Losowo",
           "available-teams": "Dostępne drużyny",
           "no-available-teams": "Brak dostępnych drużyn",
+          "no-matching-teams": "Brak drużyn pasujących do filtrów",
+          "search-placeholder": "Szukaj po numerze, nazwie, instytucji lub mieście",
+          "country": "Kraj",
+          "all-countries": "Wszystkie kraje",
           "registered-teams": "Drużyny do rejestracji ({count})",
           "actions": {
             "register": "Zarejestruj {count} {count, plural, =1 {drużynę} other {drużyny}}",
@@ -480,7 +516,10 @@
           }
         },
         "split": {
-          "placeholder": "Widok podzielony wkrótce dostępny"
+          "team-count": "{count, plural, =0 {Brak drużyn} one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}",
+          "empty": "Brak drużyn zarejestrowanych w tej dywizji",
+          "locked": "Dla tej dywizji ustawiono harmonogram",
+          "change-division": "Przenieś do innej dywizji"
         }
       },
       "divisions": {
@@ -503,6 +542,10 @@
             "confirm": "Usuń dywizję",
             "deleting": "Usuwanie..."
           },
+          "future-edition": "Edycja przyszłości",
+          "save-failed": "Nie udało się zapisać dywizji. Jeśli zmieniono edycję, najpierw usuń nagrody nieobsługiwane w nowej edycji.",
+          "edition-locked-tooltip": "Nie można zmienić edycji po wygenerowaniu harmonogramu",
+          "edition-has-practice-tables": "Przed zmianą edycji usuń stoły treningowe tej dywizji.",
           "alerts": {
             "not-enough-divisions": "To wydarzenie nie jest podzielone na dywizje. Utwórz nową dywizję, aby je podzielić."
           }
@@ -515,6 +558,7 @@
           },
           "form": {
             "fields": {
+              "future-edition": "Edycja przyszłości",
               "name": {
                 "label": "Nazwa dywizji",
                 "placeholder": "np. House A"
@@ -559,14 +603,23 @@
         },
         "tables": {
           "title": "Stoły do Robot Game",
-          "add-button": "Dodaj stół",
-          "name-placeholder": "Nazwa stołu",
           "save-button": "Zapisz",
-          "delete-button": "Usuń",
           "empty-state": "Nie dodano jeszcze żadnych stołów",
-          "validation": {
-            "name-required": "Nazwa stołu jest wymagana"
-          }
+          "pair-label": "Para {index}",
+          "summary": "{pairs, plural, one {# para} few {# pary} many {# par} other {# pary}} · {tables, plural, one {# stół} few {# stoły} many {# stołów} other {# stołu}}",
+          "add-pair": "Dodaj parę",
+          "side-a": "Strona A",
+          "side-b": "Strona B",
+          "delete-pair": "Usuń parę",
+          "delete-pair-confirm": "Usunąć oba stoły tej pary i ich sędziów?",
+          "swap": "Zamień…",
+          "swap-title": "Zamień {name} z",
+          "position": "Para {index} · {side}: {name}",
+          "cancel": "Anuluj",
+          "physical-table-label": "Stół {index}",
+          "summary-future": "{pairs, plural, one {# stół} few {# stoły} many {# stołów} other {# stołu}} · strony: {tables}",
+          "add-physical-table": "Dodaj stół",
+          "future-hint": "W Edycji przyszłości przy każdym stole grają dwie drużyny, a każda strona ma jednego sędziego."
         },
         "pit-map": {
           "title": "Mapa Pit",
@@ -599,6 +652,62 @@
           },
           "upload-placeholder": "Wybierz plik"
         },
+        "practice-tables": {
+          "title": "Konfiguracja Stołów Treningowych",
+          "description": "Skonfiguruj ustawienia stołów treningowych dla każdej dywizji",
+          "fields": {
+            "division": "Dywizja",
+            "table-count": "Liczba Stołów Treningowych",
+            "table-count-helper": "Ile stołów treningowych jest dostępnych",
+            "slot-duration": "Czas Trwania Slotu (minuty)",
+            "slot-duration-helper": "Czas trwania każdego slotu treningowego",
+            "minutes": "minut",
+            "start-time": "Godzina Rozpoczęcia",
+            "start-time-helper": "Kiedy stoły treningowe stają się dostępne",
+            "end-time": "Godzina Zakończenia",
+            "end-time-helper": "Kiedy stoły treningowe są zamykane"
+          },
+          "blocked-times": {
+            "title": "Zablokowane Przedziały Czasowe",
+            "description": "Określ czasy, kiedy stoły treningowe nie są dostępne (np. przerwy obiadowe)",
+            "start-time": "Godzina Rozpoczęcia",
+            "end-time": "Godzina Zakończenia",
+            "reason": "Powód (opcjonalnie)",
+            "reason-placeholder": "np. Przerwa obiadowa",
+            "add": "Dodaj Zablokowany Czas",
+            "none": "Brak zablokowanych czasów",
+            "details": "Zablokowane Przedziały Czasowe",
+            "start": "Godzina Rozpoczęcia",
+            "end": "Godzina Zakończenia"
+          },
+          "actions": {
+            "edit-config": "Edytuj Konfigurację",
+            "delete-config": "Usuń Konfigurację",
+            "confirm-delete": "Czy na pewno chcesz usunąć tę konfigurację? Tej operacji nie można cofnąć.",
+            "cancel": "Anuluj",
+            "save": "Zapisz Konfigurację",
+            "saving": "Zapisywanie..."
+          },
+          "messages": {
+            "save-success": "Konfiguracja zapisana pomyślnie!"
+          },
+          "errors": {
+            "select-division": "Proszę wybrać dywizję",
+            "save-failed": "Nie udało się zapisać konfiguracji",
+            "delete-failed": "Nie udało się usunąć konfiguracji",
+            "load-failed": "Nie udało się wczytać konfiguracji"
+          },
+          "status": {
+            "current-config": "Aktualna konfiguracja: {tables} stołów, {duration} minutowe sloty, {blockedSlots} zablokowanych przedziałów czasowych",
+            "title": "Aktualna Konfiguracja",
+            "deleted": "Konfiguracja usunięta pomyślnie"
+          },
+          "no-config": {
+            "title": "Nie Znaleziono Konfiguracji",
+            "description": "Ta dywizja nie ma jeszcze skonfigurowanych stołów treningowych. Kliknij poniżej, aby utworzyć nową konfigurację.",
+            "create-button": "Utwórz Konfigurację"
+          }
+        },
         "messages": {
           "save-success": "Zmiany zapisano pomyślnie",
           "save-error": "Nie udało się zapisać zmian",
@@ -624,7 +733,9 @@
           "official": "Wydarzenie oficjalne",
           "official-description": "Czy wydarzenie ma status oficjalny",
           "open-rubrics-during-session": "Otwórz rubryki podczas sesji",
-          "open-rubrics-during-session-description": "Pozwól sędziom otwierać rubryki podczas trwającej sesji"
+          "open-rubrics-during-session-description": "Pozwól sędziom otwierać rubryki podczas trwającej sesji",
+          "zero-gp-for-no-shows": "Zeruj GP dla nieobecnych",
+          "zero-gp-for-no-shows-description": "Automatycznie ustaw GP (Gracious Professionalism) na 0 dla zespołów oznaczonych jako nieobecne podczas rankingu"
         },
         "event-actions": {
           "title": "Akcje wydarzenia",
@@ -657,6 +768,8 @@
             "title": "Opublikuj wydarzenie",
             "message": "Czy na pewno chcesz opublikować to wydarzenie? Wyniki będą widoczne dla wszystkich.",
             "event-name": "Wydarzenie: {eventName}",
+            "info": "Jeśli integracja SendGrid jest włączona, wiadomości e-mail z wynikami będą wysłane do kontaktów drużyn.",
+            "publishing-progress": "Publikowanie wydarzenia...",
             "confirm": "Opublikuj wydarzenie",
             "cancel": "Anuluj",
             "publishing": "Publikowanie..."
@@ -666,6 +779,7 @@
             "message": "Pobrać wyniki jako plik ZIP? Będzie zawierać rubryki i karty oceny dla wszystkich drużyn zarejestrowanych w tym wydarzeniu.",
             "event-name": "Wydarzenie: {eventName}",
             "info": "Plik ZIP będzie zorganizowany według identyfikatora drużyny (np. 9999-IL) z plikami PDF w każdym folderze.",
+            "generating": "Generowanie wyników...",
             "confirm": "Pobierz",
             "cancel": "Anuluj",
             "downloading": "Pobieranie..."
@@ -676,7 +790,9 @@
           "save-error": "Nie udało się zapisać ustawień",
           "complete-success": "Wydarzenie zakończono pomyślnie",
           "complete-error": "Nie udało się zakończyć wydarzenia",
+          "complete-error-awards-not-assigned": "Nie można zakończyć wydarzenia: nie wszystkie nagrody zostały przyznane.",
           "publish-success": "Wydarzenie opublikowano pomyślnie",
+          "publish-success-with-emails": "Wydarzenie opublikowano pomyślnie! Wysłano {emailsSent} wiadomości e-mail ({emailsFailed} nie powiodło się).",
           "publish-error": "Nie udało się opublikować wydarzenia",
           "download-success": "Wyniki wydarzenia pobrano pomyślnie",
           "download-error": "Nie udało się pobrać wyników wydarzenia",
@@ -720,7 +836,9 @@
             "ranking-rounds": "Rundy rankingowe",
             "judging-start": "Czas rozpoczęcia sesji sędziowskich",
             "field-start": "Czas rozpoczęcia meczów na polu",
-            "matches-per-round": "Liczba meczów na rundę"
+            "matches-per-round": "Liczba meczów na rundę",
+            "tables-pairs": "{pairs, plural, one {# para} few {# pary} many {# par} other {# pary}} ({tables, plural, one {# stół} few {# stoły} many {# stołów} other {# stołu}})",
+            "tables-pairs-future": "{pairs, plural, one {# stół} few {# stoły} many {# stołów} other {# stołu}} (strony: {tables})"
           },
           "settings": {
             "title": "Ustawienia",
@@ -786,6 +904,10 @@
             "success": "Harmonogram wygenerowano pomyślnie!",
             "error": "Nie udało się wygenerować harmonogramu: {error}",
             "generating": "Generowanie..."
+          },
+          "draft": {
+            "restored": "Przywrócono niezapisany szkic harmonogramu z tej przeglądarki.",
+            "discard": "Odrzuć szkic"
           }
         },
         "team-swap": {
@@ -828,6 +950,7 @@
           "awards-list": "Lista nagród ({count})",
           "no-awards": "Brak skonfigurowanych nagród",
           "no-awards-help": "Użyj przycisku „Dodaj nagrodę opcjonalną”, aby dodać nagrody",
+          "co-winners-hint": "Każde miejsce przyznawane jest dwóm drużynom",
           "add-dialog": {
             "title": "Dodaj nagrodę opcjonalną",
             "select-award": "Wybierz nagrodę",
@@ -862,11 +985,11 @@
           },
           "minimum": {
             "title": "Minimalna liczba nagród",
-            "description": "Nagrody nieosobiste, bez nagród za robot performance i awans"
+            "description": "Nagrody nieosobiste, bez nagród „{award}” i awansu"
           },
           "maximum": {
             "title": "Maksymalna liczba nagród",
-            "description": "Minimalna liczba nagród plus nagrody za robot performance"
+            "description": "Minimalna liczba nagród plus nagrody „{award}”"
           },
           "rules": {
             "title": "Zasady walidacji",
@@ -878,7 +1001,8 @@
             "title": "Problemy z konfiguracją",
             "no-teams": "Brak zarejestrowanych drużyn",
             "not-enough-awards": "Skonfigurowano zbyt mało nagród ({count}%)",
-            "too-many-awards": "Skonfigurowano zbyt wiele nagród ({count}%)"
+            "too-many-awards": "Skonfigurowano zbyt wiele nagród ({count}%)",
+            "unavailable-awards": "{count, plural, one {# skonfigurowana nagroda nie jest dostępna} few {# skonfigurowane nagrody nie są dostępne} other {# skonfigurowanych nagród nie jest dostępnych}} w edycji tej dywizji"
           },
           "success": {
             "title": "Konfiguracja nagród poprawna",

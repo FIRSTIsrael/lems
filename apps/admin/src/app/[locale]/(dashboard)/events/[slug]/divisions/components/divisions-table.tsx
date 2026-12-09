@@ -14,7 +14,11 @@ import {
   TextField,
   Stack,
   Box,
-  Typography
+  Typography,
+  FormControlLabel,
+  FormHelperText,
+  Switch,
+  Tooltip
 } from '@mui/material';
 import {
   Edit as EditIcon,
@@ -22,7 +26,7 @@ import {
   Check as CheckIcon,
   Close as CloseIcon
 } from '@mui/icons-material';
-import { ColorPicker, apiFetch } from '@lems/shared';
+import { ColorPicker, EditionBadge, apiFetch } from '@lems/shared';
 import { hsvaToHex, hexToHsva, HsvaColor } from '@uiw/react-color';
 import { Division } from '@lems/types/api/admin';
 import { defaultColor } from '../../../../../../../theme';
@@ -38,11 +42,17 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
   const hasMultipleDivisions = divisions.length > 1;
 
   const [editingDivision, setEditingDivision] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<{ name: string; color: HsvaColor }>({
+  const [editForm, setEditForm] = useState<{
+    name: string;
+    color: HsvaColor;
+    futureEdition: boolean;
+  }>({
     name: '',
-    color: hexToHsva(defaultColor)
+    color: hexToHsva(defaultColor),
+    futureEdition: false
   });
   const [nameError, setNameError] = useState<string>('');
+  const [saveError, setSaveError] = useState<string>('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [divisionToDelete, setDivisionToDelete] = useState<Division | null>(null);
 
@@ -50,15 +60,18 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
     setEditingDivision(division.id);
     setEditForm({
       name: division.name,
-      color: hexToHsva(division.color)
+      color: hexToHsva(division.color),
+      futureEdition: division.futureEdition
     });
     setNameError('');
+    setSaveError('');
   };
 
   const handleEditCancel = () => {
     setEditingDivision(null);
-    setEditForm({ name: '', color: hexToHsva(defaultColor) });
+    setEditForm({ name: '', color: hexToHsva(defaultColor), futureEdition: false });
     setNameError('');
+    setSaveError('');
   };
 
   const handleNameChange = (value: string) => {
@@ -83,15 +96,26 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
       },
       body: JSON.stringify({
         name: editForm.name.trim(),
-        color: hsvaToHex(editForm.color)
+        color: hsvaToHex(editForm.color),
+        ...(editForm.futureEdition !== division.futureEdition
+          ? { futureEdition: editForm.futureEdition }
+          : {})
       })
     });
 
-    if (result.ok) {
-      setEditingDivision(null);
-      setEditForm({ name: '', color: hexToHsva(defaultColor) });
-      await onEditDivision();
+    if (!result.ok) {
+      if ((result.error as { error?: string } | null)?.error === 'DIVISION_HAS_PRACTICE_TABLES') {
+        setSaveError(t('list.edition-has-practice-tables'));
+      } else {
+        setSaveError(t('list.save-failed'));
+      }
+      return;
     }
+
+    setSaveError('');
+    setEditingDivision(null);
+    setEditForm({ name: '', color: hexToHsva(defaultColor), futureEdition: false });
+    await onEditDivision();
   };
 
   const handleDelete = async (division: Division) => {
@@ -126,22 +150,54 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
               <TableRow key={division.id}>
                 <TableCell>
                   {editingDivision === division.id ? (
-                    <TextField
-                      value={editForm.name}
-                      onChange={e => handleNameChange(e.target.value)}
-                      variant="outlined"
-                      size="small"
-                      fullWidth
-                      error={!!nameError}
-                      helperText={nameError}
-                    />
+                    <>
+                      <TextField
+                        value={editForm.name}
+                        onChange={e => handleNameChange(e.target.value)}
+                        variant="outlined"
+                        size="small"
+                        fullWidth
+                        error={!!nameError}
+                        helperText={nameError}
+                      />
+                      <Tooltip title={division.hasSchedule ? t('list.edition-locked-tooltip') : ''}>
+                        <span>
+                          <FormControlLabel
+                            control={
+                              <Switch
+                                size="small"
+                                checked={editForm.futureEdition}
+                                disabled={division.hasSchedule}
+                                onChange={e =>
+                                  setEditForm(prev => ({
+                                    ...prev,
+                                    futureEdition: e.target.checked
+                                  }))
+                                }
+                              />
+                            }
+                            label={t('list.future-edition')}
+                          />
+                        </span>
+                      </Tooltip>
+                      {saveError && <FormHelperText error>{saveError}</FormHelperText>}
+                    </>
                   ) : (
-                    division.name
+                    <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
+                      <span>{division.name}</span>
+                      <EditionBadge isFuture={division.futureEdition} />
+                    </Stack>
                   )}
                 </TableCell>
                 <TableCell>
                   {editingDivision === division.id ? (
-                    <Box display="flex" alignItems="center" gap={2}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2
+                      }}
+                    >
                       <ColorPicker
                         value={editForm.color}
                         onChange={color => setEditForm(prev => ({ ...prev, color }))}
@@ -167,7 +223,13 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
                       </Typography>
                     </Box>
                   ) : (
-                    <Stack direction="row" alignItems="center" gap={2}>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        alignItems: 'center',
+                        gap: 2
+                      }}
+                    >
                       <Box
                         sx={{
                           width: 32,
@@ -186,7 +248,13 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
                 </TableCell>
                 <TableCell align="right">
                   {editingDivision === division.id ? (
-                    <Stack direction="row" spacing={1} justifyContent="flex-end">
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        justifyContent: 'flex-end'
+                      }}
+                    >
                       <IconButton
                         onClick={() => handleEditSave(division)}
                         color="primary"
@@ -199,7 +267,13 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
                       </IconButton>
                     </Stack>
                   ) : (
-                    <Stack direction="row" spacing={1} justifyContent="flex-end">
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        justifyContent: 'flex-end'
+                      }}
+                    >
                       <IconButton
                         onClick={() => handleEditStart(division)}
                         color="primary"
@@ -218,7 +292,12 @@ export const DivisionsTable: React.FC<DivisionsTableProps> = ({ divisions, onEdi
           {!hasMultipleDivisions && (
             <TableRow>
               <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary'
+                  }}
+                >
                   {t('list.alerts.not-enough-divisions')}
                 </Typography>
               </TableCell>

@@ -8,6 +8,8 @@ import dayjs from 'dayjs';
 import { Paper, Stack, Typography, Chip, Skeleton, Checkbox, Tooltip, Button } from '@mui/material';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ScheduleIcon from '@mui/icons-material/Schedule';
+import { TablePairOutline } from '@lems/shared/components';
+import { groupFilledParticipantsByPair } from '@lems/shared/utils';
 import { UPDATE_PARTICIPANT_STATUS_MUTATION, UPDATE_MATCH_MUTATION } from '../graphql';
 import { GET_HEAD_QUEUER_DATA } from '../graphql/query';
 import { useFieldHeadQueuer } from './field-head-queuer-context';
@@ -30,6 +32,23 @@ function getStatusChipProps(
   if (statusKey === 'not_signed_in') return { color: 'error', variant: 'filled' };
   if (statusKey === 'not_at_match') return { color: 'warning', variant: 'filled' };
   return { color: 'default', variant: 'outlined' };
+}
+
+function ParticipantGroup({
+  outlined,
+  children
+}: {
+  outlined: boolean;
+  children: React.ReactNode;
+}) {
+  if (!outlined) return <Stack spacing={1}>{children}</Stack>;
+  return (
+    <TablePairOutline
+      sx={{ flexDirection: 'column', gap: 1, borderColor: 'rgba(255,255,255,0.4)' }}
+    >
+      {children}
+    </TablePairOutline>
+  );
 }
 
 export function ActiveMatchDisplay() {
@@ -66,6 +85,20 @@ export function ActiveMatchDisplay() {
     [divisionId, updateMatchMutation]
   );
 
+  const participants = loadedMatch?.participants ?? [];
+  const pairable = participants.filter(
+    (p): p is typeof p & { table: NonNullable<typeof p.table> } => !!p.table
+  );
+  // Participants without a table can't be paired; they are listed after the pairs.
+  const participantGroups: { key: string; outlined: boolean; participants: typeof participants }[] =
+    [
+      ...groupFilledParticipantsByPair(
+        pairable,
+        pairable.map(p => p.table)
+      ).map(group => ({ ...group, outlined: true })),
+      { key: 'no-table', outlined: false, participants: participants.filter(p => !p.table) }
+    ].filter(group => group.participants.length > 0);
+
   if (loading) {
     return (
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -86,9 +119,21 @@ export function ActiveMatchDisplay() {
         }}
       >
         {activeMatch ? (
-          <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: 'center',
+              flexWrap: 'wrap'
+            }}
+          >
             <PlayArrowIcon />
-            <Typography variant="h6" fontWeight={600}>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 600
+              }}
+            >
               {t('running-match')}
             </Typography>
             <Chip
@@ -110,9 +155,20 @@ export function ActiveMatchDisplay() {
           </Stack>
         ) : (
           <Stack spacing={2}>
-            <Stack direction="row" alignItems="center" spacing={1}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{
+                alignItems: 'center'
+              }}
+            >
               <PlayArrowIcon />
-              <Typography variant="h6" fontWeight={600}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 600
+                }}
+              >
                 {t('running-match')}
               </Typography>
             </Stack>
@@ -120,7 +176,6 @@ export function ActiveMatchDisplay() {
           </Stack>
         )}
       </Paper>
-
       <Paper
         sx={{
           flex: 1,
@@ -130,9 +185,20 @@ export function ActiveMatchDisplay() {
         }}
       >
         <Stack spacing={2}>
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: 'center'
+            }}
+          >
             <ScheduleIcon />
-            <Typography variant="h6" fontWeight={600}>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 600
+              }}
+            >
               {t('next-match')}
             </Typography>
           </Stack>
@@ -140,12 +206,21 @@ export function ActiveMatchDisplay() {
             <>
               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                flexWrap="wrap"
-                sx={{ justifyContent: 'space-between' }}
+                sx={{
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between'
+                }}
               >
-                <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{
+                    alignItems: 'center',
+                    flexWrap: 'wrap'
+                  }}
+                >
                   <Chip
                     label={`${t('match')} ${loadedMatch.number}`}
                     size="medium"
@@ -179,103 +254,103 @@ export function ActiveMatchDisplay() {
                   {t('teams')}
                 </Typography>
                 <Stack spacing={1}>
-                  {loadedMatch.participants
-                    .slice()
-                    .sort((a, b) => (a.table?.name || '').localeCompare(b.table?.name || ''))
-                    .map(participant => {
-                      const isMarkedPresent = participant.queued;
-                      const isSignedIn = participant.team?.arrived ?? false;
-                      const teamNumber = participant.team?.number ?? '—';
-                      const tableName = participant.table?.name ?? '—';
-                      const participantId = participant.id;
+                  {participantGroups.map(group => (
+                    <ParticipantGroup key={group.key} outlined={group.outlined}>
+                      {group.participants.map(participant => {
+                        const isMarkedPresent = participant.queued;
+                        const isSignedIn = participant.team?.arrived ?? false;
+                        const teamNumber = participant.team?.number ?? '—';
+                        const tableName = participant.table?.name ?? '—';
+                        const participantId = participant.id;
 
-                      const statusKey = getStatusKey(
-                        !!participant.team,
-                        isSignedIn,
-                        isMarkedPresent
-                      );
+                        const statusKey = getStatusKey(
+                          !!participant.team,
+                          isSignedIn,
+                          isMarkedPresent
+                        );
 
-                      const statusChip = getStatusChipProps(statusKey);
+                        const statusChip = getStatusChipProps(statusKey);
 
-                      return (
-                        <Stack
-                          key={participant.id}
-                          direction="row"
-                          spacing={1}
-                          alignItems="center"
-                          sx={{
-                            p: 1,
-                            borderRadius: 1,
-                            bgcolor: 'rgba(255,255,255,0.08)'
-                          }}
-                        >
-                          <Chip
-                            label={tableName}
-                            size="small"
+                        return (
+                          <Stack
+                            key={participant.id}
+                            direction="row"
+                            spacing={1}
                             sx={{
-                              bgcolor: 'rgba(255,255,255,0.14)',
-                              color: 'primary.contrastText'
+                              alignItems: 'center',
+                              p: 1,
+                              borderRadius: 1,
+                              bgcolor: 'rgba(255,255,255,0.08)'
                             }}
-                          />
-                          <Chip
-                            label={teamNumber}
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                              borderColor: 'rgba(255,255,255,0.6)',
-                              color: 'primary.contrastText',
-                              fontWeight: 600
-                            }}
-                          />
-                          <Chip
-                            label={t(`status.${statusKey}`)}
-                            size="small"
-                            color={statusChip.color}
-                            variant={statusChip.variant}
-                            sx={
-                              statusChip.variant === 'outlined'
-                                ? {
-                                    borderColor: 'rgba(255,255,255,0.6)',
-                                    color: 'primary.contrastText'
-                                  }
-                                : undefined
-                            }
-                          />
-
-                          {participant.team && (
-                            <Tooltip
-                              title={
-                                !isSignedIn
-                                  ? t('mark-disabled-not-signed-in')
-                                  : isMarkedPresent
-                                    ? t('unmark-arrived-to-match')
-                                    : t('mark-arrived-to-match')
+                          >
+                            <Chip
+                              label={tableName}
+                              size="small"
+                              sx={{
+                                bgcolor: 'rgba(255,255,255,0.14)',
+                                color: 'primary.contrastText'
+                              }}
+                            />
+                            <Chip
+                              label={teamNumber}
+                              size="small"
+                              variant="outlined"
+                              sx={{
+                                borderColor: 'rgba(255,255,255,0.6)',
+                                color: 'primary.contrastText',
+                                fontWeight: 600
+                              }}
+                            />
+                            <Chip
+                              label={t(`status.${statusKey}`)}
+                              size="small"
+                              color={statusChip.color}
+                              variant={statusChip.variant}
+                              sx={
+                                statusChip.variant === 'outlined'
+                                  ? {
+                                      borderColor: 'rgba(255,255,255,0.6)',
+                                      color: 'primary.contrastText'
+                                    }
+                                  : undefined
                               }
-                              arrow
-                            >
-                              <span>
-                                <Checkbox
-                                  checked={isMarkedPresent}
-                                  disabled={!isSignedIn}
-                                  onChange={() => {
-                                    if (!loadedMatch) return;
-                                    handleToggleArrivedToMatch(
-                                      loadedMatch.id,
-                                      participantId,
-                                      !isMarkedPresent
-                                    );
-                                  }}
-                                  sx={{
-                                    color: 'rgba(255,255,255,0.75)',
-                                    '&.Mui-checked': { color: 'success.light' }
-                                  }}
-                                />
-                              </span>
-                            </Tooltip>
-                          )}
-                        </Stack>
-                      );
-                    })}
+                            />
+                            {participant.team && (
+                              <Tooltip
+                                title={
+                                  !isSignedIn
+                                    ? t('mark-disabled-not-signed-in')
+                                    : isMarkedPresent
+                                      ? t('unmark-arrived-to-match')
+                                      : t('mark-arrived-to-match')
+                                }
+                                arrow
+                              >
+                                <span>
+                                  <Checkbox
+                                    checked={isMarkedPresent}
+                                    disabled={!isSignedIn}
+                                    onChange={() => {
+                                      if (!loadedMatch) return;
+                                      handleToggleArrivedToMatch(
+                                        loadedMatch.id,
+                                        participantId,
+                                        !isMarkedPresent
+                                      );
+                                    }}
+                                    sx={{
+                                      color: 'rgba(255,255,255,0.75)',
+                                      '&.Mui-checked': { color: 'success.light' }
+                                    }}
+                                  />
+                                </span>
+                              </Tooltip>
+                            )}
+                          </Stack>
+                        );
+                      })}
+                    </ParticipantGroup>
+                  ))}
                 </Stack>
               </Stack>
             </>

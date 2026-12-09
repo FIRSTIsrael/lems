@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { useJudgingCategoryTranslations } from '@lems/localization';
 import { JudgingCategory } from '@lems/types/judging';
+import { useEdition } from '../../../hooks/use-edition';
 
 interface CategoryFilterProps {
   currentCategory?: JudgingCategory;
@@ -15,7 +16,8 @@ const CATEGORIES: JudgingCategory[] = ['innovation-project', 'robot-design', 'co
 
 export function CategoryFilter({ currentCategory, compact = false }: CategoryFilterProps) {
   const tCompare = useTranslations('layouts.deliberation.compare');
-  const { getCategory } = useJudgingCategoryTranslations();
+  const edition = useEdition();
+  const { getCategory } = useJudgingCategoryTranslations(edition);
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -33,7 +35,15 @@ export function CategoryFilter({ currentCategory, compact = false }: CategoryFil
 
   if (compact) {
     return (
-      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+      <Stack
+        direction="row"
+        spacing={1}
+        useFlexGap
+        sx={{
+          flexWrap: 'wrap',
+          alignItems: 'center'
+        }}
+      >
         <Chip
           label={tCompare('all-categories')}
           variant={!currentCategory ? 'filled' : 'outlined'}
@@ -64,7 +74,14 @@ export function CategoryFilter({ currentCategory, compact = false }: CategoryFil
       <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
         {tCompare('filter-by-category')}
       </Typography>
-      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+      <Stack
+        direction="row"
+        spacing={1}
+        useFlexGap
+        sx={{
+          flexWrap: 'wrap'
+        }}
+      >
         <Chip
           label={tCompare('all-categories')}
           variant={!currentCategory ? 'filled' : 'outlined'}

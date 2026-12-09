@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Box, ListItem, ListItemButton, Stack, Typography } from '@mui/material';
 import { CalendarToday } from '@mui/icons-material';
 import { EventSummary } from '@lems/types/api/admin';
+import { EditionBadge } from '@lems/shared';
+
 interface EventListItemProps {
   event: EventSummary;
 }
@@ -26,23 +28,33 @@ export default function EventListItem({ event }: EventListItemProps) {
             }
           }}
         >
-          <Box display="flex" alignItems="center" width="100%" gap={2}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              width: '100%',
+              gap: 2
+            }}
+          >
             <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 600,
-                  lineHeight: 1.3,
-                  wordBreak: 'break-word',
-                  color: 'text.primary'
-                }}
-              >
-                {event.name}
-              </Typography>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 600,
+                    lineHeight: 1.3,
+                    wordBreak: 'break-word',
+                    color: 'text.primary'
+                  }}
+                >
+                  {event.name}
+                </Typography>
+                <EditionBadge isFuture={event.divisions.some(division => division.futureEdition)} />
+              </Stack>
               <Typography
                 variant="caption"
-                color="text.secondary"
                 sx={{
+                  color: 'text.secondary',
                   lineHeight: 1.2,
                   wordBreak: 'break-word',
                   fontSize: '0.8rem'
@@ -53,10 +65,10 @@ export default function EventListItem({ event }: EventListItemProps) {
             </Stack>
 
             <Box
-              display="flex"
-              alignItems="center"
-              gap={1}
               sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
                 bgcolor: 'action.hover',
                 borderRadius: 1.5,
                 px: 1.5,

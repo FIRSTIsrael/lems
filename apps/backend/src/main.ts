@@ -1,6 +1,6 @@
 import * as http from 'http';
 import * as path from 'path';
-import express from 'express';
+import express, { ErrorRequestHandler, NextFunction, Request, Response } from 'express';
 import morgan from 'morgan';
 import favicon from 'serve-favicon';
 import cookies from 'cookie-parser';
@@ -8,11 +8,12 @@ import cors from 'cors';
 import { expressMiddleware } from '@as-integrations/express5';
 import timesyncServer from 'timesync/server';
 import { WebSocketServer } from 'ws';
-import { useServer } from 'graphql-ws/use/ws';
+import { useServer as createGraphqlWsServer } from 'graphql-ws/use/ws';
 import './lib/dayjs';
 import './lib/database';
 import { logger } from './lib/logger';
 import { createApolloServer, type GraphQLContext, schema } from './lib/graphql/apollo-server';
+import { createNoShowCache } from './lib/graphql/utils/no-show-cache';
 import { authenticateHttp, authenticateWebsocket } from './lib/graphql/auth-context';
 import { getRedisClient, closeRedisClient } from './lib/redis/redis-client';
 import { shutdownRedisPubSub } from './lib/redis/redis-pubsub';
@@ -58,7 +59,7 @@ try {
     { component: 'redis', error: error instanceof Error ? error.message : String(error) },
     'Failed to initialize Redis'
   );
-  throw new Error('Redis initialization failed');
+  throw new Error('Redis initialization failed', { cause: error });
 }
 
 // Worker Manager: Initialize and register event handlers
@@ -88,7 +89,7 @@ try {
     { component: 'worker-manager', error: error instanceof Error ? error.message : String(error) },
     'Failed to initialize worker manager'
   );
-  throw new Error('Worker manager initialization failed');
+  throw new Error('Worker manager initialization failed', { cause: error });
 }
 
 // WebSocket: Create WebSocket server for subscriptions
@@ -98,12 +99,12 @@ const wsServer = new WebSocketServer({
   path: '/lems/graphql'
 });
 
-const serverCleanup = useServer(
+const serverCleanup = createGraphqlWsServer(
   {
     schema,
     context: async (ctx): Promise<GraphQLContext> => {
       const user = await authenticateWebsocket(ctx.connectionParams);
-      return { user };
+      return { user, noShowCache: createNoShowCache() };
     },
     onConnect: async () => {
       logger.info({ component: 'websocket' }, 'Client connected');
@@ -133,7 +134,7 @@ app.use(
   expressMiddleware(apolloServer, {
     context: async ({ req }): Promise<GraphQLContext> => {
       const user = await authenticateHttp(req);
-      return { user };
+      return { user, noShowCache: createNoShowCache() };
     }
   })
 );
@@ -156,7 +157,7 @@ app.use((req, res) => {
 
 // Error handler
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-app.use((err, req, res, next) => {
+app.use(((err: Error, req: Request, res: Response, _next: NextFunction) => {
   logger.error(
     {
       component: 'http',
@@ -168,7 +169,7 @@ app.use((err, req, res, next) => {
     'Unhandled error'
   );
   res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
-});
+}) as ErrorRequestHandler);
 
 logger.info('Starting server...');
 const port = 3333;

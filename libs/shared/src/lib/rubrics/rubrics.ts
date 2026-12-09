@@ -1,8 +1,10 @@
+import type { Edition } from '../edition';
 import { RubricsSchema } from './types';
+import { futureRubrics } from './future';
 
 export const rubricColumns = ['beginning', 'developing', 'accomplished', 'exceeds'] as const;
 
-export const rubrics: RubricsSchema = {
+const rubrics: RubricsSchema = {
   _version: '2025-11-23',
   'core-values': {
     awards: true,
@@ -64,5 +66,14 @@ export const rubrics: RubricsSchema = {
       }
     ],
     feedback: true
+  }
+};
+
+export const getRubrics = (edition: Edition): RubricsSchema => {
+  switch (edition) {
+    case 'future':
+      return futureRubrics;
+    case 'founders':
+      return rubrics;
   }
 };

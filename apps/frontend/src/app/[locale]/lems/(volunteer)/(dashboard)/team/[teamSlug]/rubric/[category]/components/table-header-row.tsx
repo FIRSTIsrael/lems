@@ -2,23 +2,19 @@
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 import { JudgingCategory } from '@lems/types/judging';
-import { rubricColumns } from '@lems/shared/rubrics';
+import { getRubricColors, rubricColumns } from '@lems/shared/rubrics';
 import { useRubricsGeneralTranslations } from '@lems/localization';
+import { useEdition } from '../../../../../../hooks/use-edition';
 
 interface TableHeaderRowProps {
   category: JudgingCategory;
 }
 
-const categoryColors: { [K in JudgingCategory]: string[] } = {
-  'core-values': ['#FAECEA', '#F3D0C9', '#EBB3AA', '#E4928B'],
-  'innovation-project': ['#E9ECF7', '#BDC6E4', '#90A3D2', '#5E82BF'],
-  'robot-design': ['#EDF4EC', '#C6DDC5', '#99C69C', '#64AF75']
-};
-
 export const TableHeaderRow: React.FC<TableHeaderRowProps> = ({ category }) => {
-  const { getColumnTitle } = useRubricsGeneralTranslations();
+  const edition = useEdition();
+  const { getColumnTitle } = useRubricsGeneralTranslations(edition);
 
-  const colors = categoryColors[category];
+  const colors = getRubricColors(edition, category).columns;
 
   return (
     <TableRow>
@@ -36,7 +32,12 @@ export const TableHeaderRow: React.FC<TableHeaderRowProps> = ({ category }) => {
             boxShadow: '0 2px 4px rgba(0, 0, 0, 0.05)'
           }}
         >
-          <Typography fontSize="1.4em" fontWeight={700}>
+          <Typography
+            sx={{
+              fontSize: '1.4em',
+              fontWeight: 700
+            }}
+          >
             {getColumnTitle(column)}
           </Typography>
         </TableCell>

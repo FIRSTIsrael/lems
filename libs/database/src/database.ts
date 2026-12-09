@@ -126,21 +126,34 @@ export class Database {
     this.seasons = new SeasonsRepository(this.kysely, this.space);
     this.teams = new TeamsRepository(this.kysely, this.space);
     this.events = new EventsRepository(this.kysely);
-    this.divisions = new DivisionsRepository(this.kysely, this.space, this.mongoDb);
+    this.divisions = new DivisionsRepository(this.kysely, this.space);
     this.eventUsers = new EventUsersRepository(this.kysely);
     this.integrations = new EventIntegrationsRepository(this.kysely);
 
     this.rooms = new RoomsRepository(this.kysely);
-    this.judgingSessions = new JudgingSessionsRepository(this.kysely, this.mongoDb);
+    this.judgingSessions = new JudgingSessionsRepository(this.kysely);
     this.judgingDeliberations = new JudgingDeliberationsRepository(this.kysely);
-    this.finalDeliberations = new FinalDeliberationsRepository(this.mongoDb);
+    this.finalDeliberations = new FinalDeliberationsRepository(this.kysely);
     this.rubrics = new RubricsRepository(this.kysely, this.mongoDb);
 
     this.tables = new TablesRepository(this.kysely);
-    this.robotGameMatches = new RobotGameMatchesRepository(this.kysely, this.mongoDb);
+    this.robotGameMatches = new RobotGameMatchesRepository(this.kysely);
     this.scoresheets = new ScoresheetsRepository(this.kysely, this.mongoDb);
 
     this.awards = new AwardsRepository(this.kysely);
+  }
+
+  /**
+   * Runs `fn` in a single PostgreSQL transaction with transaction-bound repositories.
+   */
+  async withTransaction<T>(
+    fn: (repos: { tables: TablesRepository; eventUsers: EventUsersRepository }) => Promise<T>
+  ): Promise<T> {
+    return await this.kysely
+      .transaction()
+      .execute(trx =>
+        fn({ tables: new TablesRepository(trx), eventUsers: new EventUsersRepository(trx) })
+      );
   }
 
   async connect(): Promise<void> {
@@ -154,7 +167,7 @@ export class Database {
       console.log(`🐘 PostgreSQL connected successfully with ${tables.length} tables.`);
     } catch (error) {
       console.error('❌ Failed to connect to PostgreSQL:', error);
-      throw new Error(`PostgreSQL connection failed: ${error}`);
+      throw new Error(`PostgreSQL connection failed: ${error}`, { cause: error });
     }
 
     try {
@@ -164,7 +177,7 @@ export class Database {
       console.log('🌲 MongoDB connected successfully');
     } catch (error) {
       console.error('❌ Failed to connect to MongoDB:', error);
-      throw new Error(`MongoDB connection failed: ${error}`);
+      throw new Error(`MongoDB connection failed: ${error}`, { cause: error });
     }
 
     console.log('🚀 Database connections established successfully');

@@ -6,9 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Box, Paper, Typography, Grid, Button, CircularProgress } from '@mui/material';
 import { useQuery } from '@apollo/client/react';
 import { useFinalDeliberation } from '../../final-deliberation-context';
-import { EnrichedTeam } from '../../types';
 import { GET_DIVISION_AWARDS } from '../../graphql';
-import { AwardSection } from './award-section';
+import { AwardSection, AwardSectionWinner } from './award-section';
 import { ApprovalModal } from './approval-modal';
 
 export const ReviewStage: React.FC = () => {
@@ -32,7 +31,7 @@ export const ReviewStage: React.FC = () => {
   }, [awardsError]);
 
   const mappedWinners = useMemo(() => {
-    const mapped: Record<string, EnrichedTeam[]> = {};
+    const mapped: Record<string, AwardSectionWinner[]> = {};
 
     if (!awardsData?.division?.judging?.awards) {
       return mapped;
@@ -53,7 +52,7 @@ export const ReviewStage: React.FC = () => {
         if (teamWinner.team) {
           const team = teams.find(t => t.id === teamWinner.team.id);
           if (team) {
-            mapped[award.name].push(team);
+            mapped[award.name].push({ awardId: award.id, place: award.place, team });
           }
         }
       }
@@ -79,11 +78,17 @@ export const ReviewStage: React.FC = () => {
       sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2.5, gap: 2.5, overflow: 'auto' }}
     >
       <Paper sx={{ p: 2.5, borderRadius: 1.5 }}>
-        <Typography variant="h2" textAlign="center" sx={{ fontWeight: 700, fontSize: '1.75rem' }}>
+        <Typography
+          variant="h2"
+          sx={{
+            textAlign: 'center',
+            fontWeight: 700,
+            fontSize: '1.75rem'
+          }}
+        >
           {t('title')}
         </Typography>
       </Paper>
-
       {awardsLoading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
           <CircularProgress />
@@ -99,7 +104,6 @@ export const ReviewStage: React.FC = () => {
           </Grid>
         </Box>
       )}
-
       <Box sx={{ display: 'flex', justifyContent: 'center', pt: 2.5 }}>
         <Button
           variant="contained"
@@ -118,7 +122,6 @@ export const ReviewStage: React.FC = () => {
           {t('approve-button')}
         </Button>
       </Box>
-
       <ApprovalModal
         open={openConfirmDialog}
         onClose={handleCloseConfirm}

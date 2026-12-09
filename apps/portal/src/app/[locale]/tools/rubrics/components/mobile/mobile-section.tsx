@@ -15,6 +15,7 @@ import { ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon } from '@mui
 import { JudgingCategory } from '@lems/types/judging';
 import { useRubricsTranslations } from '@lems/localization';
 import { getRubricColor } from '@lems/shared/rubrics/rubric-utils';
+import { useToolEdition } from '../../../hooks/use-tool-edition';
 import { MobileFieldSection } from './mobile-field-section';
 
 interface MobileSectionProps {
@@ -31,9 +32,10 @@ export const MobileSection: React.FC<MobileSectionProps> = ({
   disabled = false
 }) => {
   const [expanded, setExpanded] = useState(true);
-  const { getSectionTitle } = useRubricsTranslations(category);
+  const edition = useToolEdition();
+  const { getSectionTitle } = useRubricsTranslations(category, edition);
 
-  const color = getRubricColor(category);
+  const color = getRubricColor(category, edition);
   const background = lighten(color, 0.9);
 
   return (
@@ -48,7 +50,13 @@ export const MobileSection: React.FC<MobileSectionProps> = ({
     >
       <CardHeader
         title={
-          <Typography variant="h6" fontWeight={700} sx={{ color: color }}>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 700,
+              color: color
+            }}
+          >
             {getSectionTitle(sectionId)}
           </Typography>
         }

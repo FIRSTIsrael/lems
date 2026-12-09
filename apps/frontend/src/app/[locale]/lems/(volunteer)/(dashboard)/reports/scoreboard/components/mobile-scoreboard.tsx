@@ -4,21 +4,36 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Typography, Paper, Stack, Collapse, IconButton, Chip, Divider } from '@mui/material';
 import { ExpandMore, ExpandLess } from '@mui/icons-material';
+import { formatHeadlineScore, RankingStrategy } from '@lems/shared/utils';
 import type { ScoreboardTeam } from '../graphql/types';
 
 interface MobileScoreboardProps {
   data: ScoreboardTeam[];
   matchesPerTeam: number;
+  rankingStrategy: RankingStrategy;
 }
 
-export function MobileScoreboard({ data, matchesPerTeam }: MobileScoreboardProps) {
+export function MobileScoreboard({ data, matchesPerTeam, rankingStrategy }: MobileScoreboardProps) {
   const t = useTranslations('pages.reports.scoreboard');
+  const headlineScoreT = useTranslations('robot-game.headline-score');
   const [expandedTeams, setExpandedTeams] = useState<string[]>([]);
 
   if (data.length === 0) {
     return (
-      <Box display="flex" alignItems="center" justifyContent="center" py={8}>
-        <Typography variant="body1" color="text.secondary">
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          py: 8
+        }}
+      >
+        <Typography
+          variant="body1"
+          sx={{
+            color: 'text.secondary'
+          }}
+        >
           {t('no-data')}
         </Typography>
       </Box>
@@ -99,32 +114,65 @@ export function MobileScoreboard({ data, matchesPerTeam }: MobileScoreboardProps
                 >
                   {entry.name}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary'
+                  }}
+                >
                   #{entry.number}
                 </Typography>
               </Box>
 
               <Box sx={{ textAlign: 'right', mr: 1 }}>
-                <Typography variant="body2" color="text.secondary" fontSize="0.75rem">
-                  {t('best-score')}
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                    fontSize: '0.75rem'
+                  }}
+                >
+                  {headlineScoreT(rankingStrategy)}
                 </Typography>
-                <Typography variant="h6" fontWeight={600} color="primary.main">
-                  {entry.maxScore ?? '-'}
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 600,
+                    color: 'primary.main'
+                  }}
+                >
+                  {entry.maxScore !== null
+                    ? formatHeadlineScore(entry.maxScore, rankingStrategy)
+                    : '-'}
                 </Typography>
               </Box>
 
               <IconButton size="small">{isExpanded ? <ExpandLess /> : <ExpandMore />}</IconButton>
             </Box>
-
             <Collapse in={isExpanded}>
               <Divider />
               <Box sx={{ p: 2, pt: 1 }}>
-                <Typography variant="body2" color="text.secondary" mb={1}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                    mb: 1
+                  }}
+                >
                   {t('match-scores')}
                 </Typography>
-                <Box display="flex" flexWrap="wrap" gap={1}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 1
+                  }}
+                >
                   {Array.from({ length: matchesPerTeam }, (_, index) => {
                     const score = entry.scores[index];
+                    const hasScore = score !== null;
+                    const isBest =
+                      rankingStrategy === 'max' && hasScore && score === entry.maxScore;
                     return (
                       <Box
                         key={index}
@@ -132,20 +180,28 @@ export function MobileScoreboard({ data, matchesPerTeam }: MobileScoreboardProps
                           minWidth: 60,
                           p: 1,
                           textAlign: 'center',
-                          bgcolor: score !== null ? 'rgba(25, 118, 210, 0.3)' : 'grey.100',
-                          color: score !== null ? 'primary.main' : 'text.disabled',
+                          bgcolor: hasScore ? 'rgba(25, 118, 210, 0.3)' : 'grey.100',
+                          color: hasScore ? 'primary.main' : 'text.disabled',
                           borderRadius: 1,
-                          border: score !== null && score === entry.maxScore ? '2px solid' : 'none',
-                          borderColor:
-                            score !== null && score === entry.maxScore
-                              ? 'primary.main'
-                              : 'transparent'
+                          border: isBest ? '2px solid' : 'none',
+                          borderColor: isBest ? 'primary.main' : 'transparent'
                         }}
                       >
-                        <Typography variant="caption" display="block" fontSize="0.7rem">
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            display: 'block',
+                            fontSize: '0.7rem'
+                          }}
+                        >
                           {t('match')} {index + 1}
                         </Typography>
-                        <Typography variant="body2" fontWeight={600}>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontWeight: 600
+                          }}
+                        >
                           {score ?? '-'}
                         </Typography>
                       </Box>

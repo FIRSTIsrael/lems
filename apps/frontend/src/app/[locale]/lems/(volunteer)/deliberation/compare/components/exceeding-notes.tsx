@@ -3,9 +3,10 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRubricsTranslations, useJudgingCategoryTranslations } from '@lems/localization';
-import { rubrics } from '@lems/shared/rubrics';
+import { getRubrics } from '@lems/shared/rubrics';
 import { JudgingCategory } from '@lems/types/judging';
 import { Stack, Typography, Box, Grid, Paper } from '@mui/material';
+import { useEdition } from '../../../hooks/use-edition';
 import { useCompareContext } from '../compare-context';
 import type { Team } from '../graphql/types';
 import { getCategoryColor, getCategoryBgColor } from './rubric-scores-utils';
@@ -15,7 +16,9 @@ interface ExceedingNotesProps {
 }
 
 function SectionName({ category, fieldId }: { category: string; fieldId: string }) {
-  const { getSectionTitle } = useRubricsTranslations(category as JudgingCategory);
+  const edition = useEdition();
+  const { getSectionTitle } = useRubricsTranslations(category as JudgingCategory, edition);
+  const rubrics = getRubrics(edition);
 
   const sectionId = rubrics[category as JudgingCategory]?.sections?.find(section =>
     section.fields.some(field => field.id === fieldId)
@@ -33,7 +36,13 @@ function NoteItem({
 }) {
   return (
     <Box sx={{ p: 0.5 }}>
-      <Typography variant="caption" color="primary" fontWeight={600}>
+      <Typography
+        variant="caption"
+        color="primary"
+        sx={{
+          fontWeight: 600
+        }}
+      >
         <SectionName category={category} fieldId={note.fieldId} />
       </Typography>
       <Typography variant="body2" sx={{ mt: 0.5 }}>
@@ -45,7 +54,8 @@ function NoteItem({
 
 export function ExceedingNotes({ team }: ExceedingNotesProps) {
   const t = useTranslations('layouts.deliberation.compare');
-  const { getCategory } = useJudgingCategoryTranslations();
+  const edition = useEdition();
+  const { getCategory } = useJudgingCategoryTranslations(edition);
   const { category } = useCompareContext();
 
   const exceedingNotesByCategory = useMemo(() => {
@@ -78,7 +88,12 @@ export function ExceedingNotes({ team }: ExceedingNotesProps) {
 
   return (
     <Stack spacing={1}>
-      <Typography variant="subtitle2" fontWeight={600}>
+      <Typography
+        variant="subtitle2"
+        sx={{
+          fontWeight: 600
+        }}
+      >
         {t('exceeding-notes')}
       </Typography>
       {category ? (
@@ -97,8 +112,8 @@ export function ExceedingNotes({ team }: ExceedingNotesProps) {
                 <Paper
                   sx={{
                     p: 1.5,
-                    bgcolor: getCategoryBgColor(cat),
-                    border: `2px solid ${getCategoryColor(cat)}`,
+                    bgcolor: getCategoryBgColor(cat, edition),
+                    border: `2px solid ${getCategoryColor(cat, edition)}`,
                     borderRadius: 2,
                     height: '100%'
                   }}
@@ -108,7 +123,7 @@ export function ExceedingNotes({ team }: ExceedingNotesProps) {
                     sx={{
                       fontSize: '0.75rem',
                       fontWeight: 700,
-                      color: getCategoryColor(cat),
+                      color: getCategoryColor(cat, edition),
                       textAlign: 'center',
                       mb: 1,
                       display: 'block'

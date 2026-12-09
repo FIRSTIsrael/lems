@@ -6,12 +6,14 @@ import dayjs from 'dayjs';
 import { Paper, Stack, Typography, Chip, Tooltip } from '@mui/material';
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import { red, orange } from '@mui/material/colors';
+import { useMatchTranslations } from '@lems/localization';
 import { useTime } from '../../../../../../../lib/time/hooks/use-time';
 
 interface TeamQueueCardProps {
   teamNumber: number;
   teamName: string;
   tableName: string;
+  tablePartner?: { number: number; name: string } | null;
   matchNumber: number;
   scheduledTime: string;
   isInJudging: boolean;
@@ -22,6 +24,7 @@ export function TeamQueueCard({
   teamNumber,
   teamName,
   tableName,
+  tablePartner,
   matchNumber,
   scheduledTime,
   isInJudging,
@@ -30,6 +33,7 @@ export function TeamQueueCard({
   const t = useTranslations('pages.field-queuer.team-card');
   const tCommon = useTranslations('pages.field-head-queuer.active-match');
   const currentTime = useTime({ interval: 1000 });
+  const { getTablePartnerLabel } = useMatchTranslations();
 
   const timeInfo = useMemo(() => {
     const scheduled = dayjs(scheduledTime);
@@ -60,10 +64,33 @@ export function TeamQueueCard({
           })
       }}
     >
-      <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
-        <Stack spacing={0.5} flex={1}>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Typography variant="h6" fontWeight={600}>
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}
+      >
+        <Stack
+          spacing={0.5}
+          sx={{
+            flex: 1
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: 'center'
+            }}
+          >
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 600
+              }}
+            >
               #{teamNumber}
             </Typography>
             {isInJudging && (
@@ -72,18 +99,35 @@ export function TeamQueueCard({
               </Tooltip>
             )}
           </Stack>
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary'
+            }}
+          >
             {teamName}
           </Typography>
+          {tablePartner && (
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+              {getTablePartnerLabel(tablePartner)}
+            </Typography>
+          )}
         </Stack>
 
-        <Stack spacing={0.5} alignItems="flex-end">
+        <Stack
+          spacing={0.5}
+          sx={{
+            alignItems: 'flex-end'
+          }}
+        >
           <Stack
             direction="row"
             spacing={1}
-            alignItems="center"
-            flexWrap="wrap"
-            justifyContent="flex-end"
+            sx={{
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end'
+            }}
           >
             <Chip
               label={`${tCommon('match')} ${matchNumber}`}
@@ -99,7 +143,12 @@ export function TeamQueueCard({
               sx={{ fontWeight: 600, fontSize: '0.95rem' }}
             />
           </Stack>
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary'
+            }}
+          >
             {timeInfo.formattedTime} (
             {timeInfo.isPast
               ? t('time-ago', { minutes: timeInfo.diffMinutes })

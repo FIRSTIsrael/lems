@@ -3,26 +3,23 @@
 import { TableRow, TableCell, Typography, Box, Stack } from '@mui/material';
 import { JudgingCategory } from '@lems/types/judging';
 import { useRubricsTranslations } from '@lems/localization';
+import { getRubricColors } from '@lems/shared/rubrics';
+import { useEdition } from '../../../../../../hooks/use-edition';
 
 interface SectionTitleRowProps {
   sectionId: string;
   category: JudgingCategory;
 }
 
-const sectionColors: { [K in JudgingCategory]: string } = {
-  'core-values': '#F5DAD4',
-  'innovation-project': '#D3DAED',
-  'robot-design': '#DAE8D8'
-};
-
 export const SectionTitleRow: React.FC<SectionTitleRowProps> = ({ sectionId, category }) => {
-  const { getSectionTitle, getSectionDescription } = useRubricsTranslations(category);
+  const edition = useEdition();
+  const { getSectionTitle, getSectionDescription } = useRubricsTranslations(category, edition);
 
   return (
     <TableRow>
       <TableCell
         sx={{
-          bgcolor: sectionColors[category],
+          bgcolor: getRubricColors(edition, category).section,
           py: '0.75em',
           px: '1.5em',
           textAlign: 'start',
@@ -31,8 +28,21 @@ export const SectionTitleRow: React.FC<SectionTitleRowProps> = ({ sectionId, cat
         }}
         colSpan={4}
       >
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Typography fontSize="1em" fontWeight={700} component="span" flexShrink={0}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            alignItems: 'center'
+          }}
+        >
+          <Typography
+            component="span"
+            sx={{
+              fontSize: '1em',
+              fontWeight: 700,
+              flexShrink: 0
+            }}
+          >
             {getSectionTitle(sectionId)}
           </Typography>
           <Box sx={{ whiteSpace: 'pre' }}> - </Box>

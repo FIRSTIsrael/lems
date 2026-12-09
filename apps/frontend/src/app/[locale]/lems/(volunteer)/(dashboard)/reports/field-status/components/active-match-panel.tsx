@@ -3,13 +3,17 @@
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
 import { Paper, Stack, Typography, Chip, Box } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
-import PersonPinIcon from '@mui/icons-material/PersonPin';
-import PlayCircleFilledIcon from '@mui/icons-material/PlayCircleFilled';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import {
+  PlayCircleFilled,
+  HelpOutlined,
+  HourglassEmpty,
+  PersonPin,
+  CheckCircle
+} from '@mui/icons-material';
 import BlockIcon from '@mui/icons-material/Block';
 import { useMatchTranslations } from '@lems/localization';
+import { TablePairOutline } from '@lems/shared/components';
+import { groupFilledParticipantsByPair } from '@lems/shared/utils';
 
 type TeamReadinessStatus = 'ready' | 'present' | 'queued' | 'missing' | 'no-show';
 
@@ -24,6 +28,8 @@ interface Participant {
   table: {
     id: string;
     name: string;
+    pairKey: string;
+    side: string;
   };
   queued: boolean;
   present: boolean;
@@ -79,15 +85,15 @@ function getStatusIcon(status: TeamReadinessStatus) {
 
   switch (status) {
     case 'ready':
-      return <CheckCircleIcon {...iconProps} color="success" />;
+      return <CheckCircle {...iconProps} color="success" />;
     case 'present':
-      return <PersonPinIcon {...iconProps} color="warning" />;
+      return <PersonPin {...iconProps} color="warning" />;
     case 'queued':
-      return <HourglassEmptyIcon {...iconProps} color="info" />;
+      return <HourglassEmpty {...iconProps} color="info" />;
     case 'no-show':
       return <BlockIcon {...iconProps} color="error" />;
     case 'missing':
-      return <HelpOutlineIcon {...iconProps} color="disabled" />;
+      return <HelpOutlined {...iconProps} color="disabled" />;
     default:
       return null;
   }
@@ -100,19 +106,36 @@ function getStatusIcon(status: TeamReadinessStatus) {
 export function ActiveMatchPanel({ match }: ActiveMatchPanelProps) {
   const t = useTranslations('pages.reports.field-status');
   const { getStage } = useMatchTranslations();
+  const iconProps = { sx: { fontSize: '1.5rem' } };
 
   if (!match) {
     return (
       <Paper sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Stack spacing={2} sx={{ flex: 1 }}>
-          <Typography variant="h5" fontWeight={600}>
+          <Typography
+            variant="h5"
+            sx={{
+              fontWeight: 600
+            }}
+          >
             {t('active-match.title')}
           </Typography>
-          <Typography color="text.secondary">{t('active-match.no-match')}</Typography>
+          <Typography
+            sx={{
+              color: 'text.secondary'
+            }}
+          >
+            {t('active-match.no-match')}
+          </Typography>
         </Stack>
       </Paper>
     );
   }
+
+  const pairGroups = groupFilledParticipantsByPair(
+    match.participants.filter(p => p.team),
+    match.participants.map(p => p.table)
+  );
 
   const getStatusColor = () => {
     if (match.status === 'in-progress') return 'success';
@@ -136,31 +159,62 @@ export function ActiveMatchPanel({ match }: ActiveMatchPanelProps) {
   return (
     <Paper sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Stack spacing={2} sx={{ flex: 1 }}>
-        <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
-          <Typography variant="h5" fontWeight={700} sx={{ fontSize: '1.35rem' }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{
+            alignItems: 'center',
+            flexWrap: 'wrap'
+          }}
+        >
+          <Typography
+            variant="h5"
+            sx={{
+              fontWeight: 700,
+              fontSize: '1.35rem'
+            }}
+          >
             {getStage(match.stage)} #{match.number}
           </Typography>
           <Chip
             label={getStatusText()}
             color={getStatusColor()}
-            icon={match.status === 'in-progress' ? <PlayCircleFilledIcon /> : <CheckCircleIcon />}
+            icon={
+              match.status === 'in-progress' ? (
+                <PlayCircleFilled {...iconProps} />
+              ) : (
+                <CheckCircle {...iconProps} />
+              )
+            }
           />
         </Stack>
 
         {match.startTime && (
-          <Stack direction="row" spacing={3} flexWrap="wrap">
+          <Stack
+            direction="row"
+            spacing={3}
+            sx={{
+              flexWrap: 'wrap'
+            }}
+          >
             <Typography
               variant="body2"
-              color="text.secondary"
-              sx={{ fontSize: '1.05rem', fontWeight: 700 }}
+              sx={{
+                color: 'text.secondary',
+                fontSize: '1.05rem',
+                fontWeight: 700
+              }}
             >
               {t('active-match.started-at')}: {dayjs(match.startTime).format('HH:mm:ss')}
             </Typography>
             {match.scheduledTime && (
               <Typography
                 variant="body2"
-                color="text.secondary"
-                sx={{ fontSize: '1.05rem', fontWeight: 700 }}
+                sx={{
+                  color: 'text.secondary',
+                  fontSize: '1.05rem',
+                  fontWeight: 700
+                }}
               >
                 {t('active-match.scheduled-at')}: {dayjs(match.scheduledTime).format('HH:mm:ss')}
               </Typography>
@@ -180,9 +234,9 @@ export function ActiveMatchPanel({ match }: ActiveMatchPanelProps) {
         <Box>
           <Typography
             variant="subtitle2"
-            color="text.secondary"
             gutterBottom
             sx={{
+              color: 'text.secondary',
               fontSize: '0.95rem',
               fontWeight: 700,
               textTransform: 'uppercase',
@@ -198,56 +252,58 @@ export function ActiveMatchPanel({ match }: ActiveMatchPanelProps) {
               gap: 1
             }}
           >
-            {[...match.participants]
-              .filter(p => p.team)
-              .sort((a, b) =>
-                a.table.name.localeCompare(b.table.name, undefined, { numeric: true })
-              )
-              .map(participant => {
-                const status = getParticipantStatus(participant);
-                return (
-                  <Stack
-                    key={participant.id}
-                    direction="row"
-                    spacing={0.5}
-                    alignItems="center"
-                    sx={{
-                      py: 1,
-                      px: 2,
-                      borderRadius: 1,
-                      border: '2px solid',
-                      borderColor: getStatusBorderColor(status)
-                    }}
-                  >
-                    <Typography
-                      variant="body2"
-                      fontWeight={700}
-                      sx={{ minWidth: 80, fontSize: '1.05rem' }}
-                    >
-                      {participant.table.name}:
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ flex: 1, fontSize: '1.05rem', fontWeight: 700 }}
-                    >
-                      {t('active-match.team-label')} {participant.team?.number} -{' '}
-                      {participant.team?.name}
-                    </Typography>
-                    <Box
+            {pairGroups.map(group => (
+              <TablePairOutline key={group.key} sx={{ flexDirection: 'column' }}>
+                {group.participants.map(participant => {
+                  const status = getParticipantStatus(participant);
+                  return (
+                    <Stack
+                      key={participant.id}
+                      direction="row"
+                      spacing={0.5}
                       sx={{
-                        display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        minWidth: 32,
-                        width: 32,
-                        height: 32
+                        py: 1,
+                        px: 2,
+                        borderRadius: 1,
+                        border: '2px solid',
+                        borderColor: getStatusBorderColor(status)
                       }}
                     >
-                      {getStatusIcon(status)}
-                    </Box>
-                  </Stack>
-                );
-              })}
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontWeight: 700,
+                          minWidth: 80,
+                          fontSize: '1.05rem'
+                        }}
+                      >
+                        {participant.table.name}:
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{ flex: 1, fontSize: '1.05rem', fontWeight: 700 }}
+                      >
+                        {t('active-match.team-label')} {participant.team?.number} -{' '}
+                        {participant.team?.name}
+                      </Typography>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          minWidth: 32,
+                          width: 32,
+                          height: 32
+                        }}
+                      >
+                        {getStatusIcon(status)}
+                      </Box>
+                    </Stack>
+                  );
+                })}
+              </TablePairOutline>
+            ))}
           </Box>
         </Box>
       </Stack>

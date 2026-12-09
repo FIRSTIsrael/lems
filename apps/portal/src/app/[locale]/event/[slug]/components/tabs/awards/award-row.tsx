@@ -6,6 +6,8 @@ import { EmojiEvents } from '@mui/icons-material';
 import NextLink from 'next/link';
 import { Award, Team } from '@lems/types/api/portal';
 import { useAwardTranslations } from '@lems/localization';
+import { getEdition } from '@lems/shared/edition';
+import { useDivision } from '../../division-data-context';
 
 interface AwardRowProps {
   awardName: string;
@@ -17,7 +19,8 @@ export const AwardRow: React.FC<AwardRowProps> = ({ awardName, awardList, teams 
   const params = useParams();
   const eventSlug = params.slug as string;
 
-  const { getName } = useAwardTranslations();
+  const division = useDivision();
+  const { getName } = useAwardTranslations(getEdition(division));
 
   return (
     <Box>
@@ -32,7 +35,6 @@ export const AwardRow: React.FC<AwardRowProps> = ({ awardName, awardList, teams 
       >
         {getName(awardName)}
       </Typography>
-
       <Grid container spacing={2}>
         {awardList.map(award => {
           if (!award.winner) {
@@ -67,16 +69,16 @@ export const AwardRow: React.FC<AwardRowProps> = ({ awardName, awardList, teams 
                   }}
                 />
               )}
-
               {team ? (
                 <Typography
                   component={NextLink}
                   href={`/event/${eventSlug}/team/${team.slug}`}
                   variant="body1"
-                  fontWeight={600}
                   sx={{
+                    fontWeight: 600,
                     textDecoration: 'none',
                     color: 'text.primary',
+
                     '&:hover': {
                       textDecoration: 'underline',
                       color: 'primary.main'
@@ -88,8 +90,8 @@ export const AwardRow: React.FC<AwardRowProps> = ({ awardName, awardList, teams 
               ) : (
                 <Typography
                   variant="body1"
-                  fontWeight={600}
                   sx={{
+                    fontWeight: 600,
                     color: 'text.primary'
                   }}
                 >

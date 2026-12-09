@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import { EmojiEvents, ExpandMore } from '@mui/icons-material';
 import { useAwardTranslations } from '@lems/localization';
+import { useEdition } from '../../../../hooks/use-edition';
 import { Award } from '../graphql';
 
 interface AwardCardProps {
@@ -23,7 +24,9 @@ interface AwardCardProps {
 
 export function AwardCard({ name, awardList }: AwardCardProps) {
   const t = useTranslations('pages.reports.awards-list');
-  const { getName, getDescription } = useAwardTranslations();
+  const edition = useEdition();
+
+  const { getName, getDescription } = useAwardTranslations(edition);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const localizedName = getName(name);
@@ -61,7 +64,13 @@ export function AwardCard({ name, awardList }: AwardCardProps) {
         >
           <EmojiEvents sx={{ fontSize: 28, color: 'primary.main' }} />
 
-          <Typography variant="h6" fontWeight={600} sx={{ flexGrow: 1 }}>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 600,
+              flexGrow: 1
+            }}
+          >
             {localizedName}
           </Typography>
 
@@ -88,7 +97,13 @@ export function AwardCard({ name, awardList }: AwardCardProps) {
           <Box sx={{ px: 3, pb: 3 }}>
             <Divider sx={{ mb: 2 }} />
             {description && (
-              <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  lineHeight: 1.6
+                }}
+              >
                 {description}
               </Typography>
             )}

@@ -14,11 +14,6 @@
           "think-about": "Think About",
           "great-job-placeholder": "Note the things the team did excellently...",
           "think-about-placeholder": "Things the team should think about or improve...",
-          "categories": {
-            "core-values": "Core Values",
-            "innovation-project": "Innovation Project",
-            "robot-design": "Robot Design"
-          },
           "category-descriptions": {
             "core-values": "How did the team demonstrate teamwork, discovery, inclusion, innovation, impact, and fun in their work?",
             "innovation-project": "How did the team identify a problem related to the season's theme and approach solving it?",
@@ -112,7 +107,9 @@
         "arrived": "Arrived",
         "all-arrived": "All teams arrived! Great job 🎉",
         "waiting-for": "Waiting for {count, plural, one {# team} other {# teams}}",
-        "teams-pending": "{count, plural, one {# team pending} other {# teams pending}}"
+        "teams-pending": "{count, plural, one {# team pending} other {# teams pending}}",
+        "arrived-teams": "{count, plural, one {# Arrived Team} other {# Arrived Teams}}",
+        "mark-not-arrived": "Mark as not arrived"
       },
       "team-input": {
         "title": "Register Team Arrival",
@@ -328,11 +325,6 @@
         "session-completed": "Completed",
         "profile-document-tooltip": "View team profile document",
         "profile-document-button-label": "Profile",
-        "rubric-labels": {
-          "core-values": "Core Values",
-          "innovation-project": "Innovation Project",
-          "robot-design": "Robot Design"
-        },
         "status-glossary": {
           "title": "Rubric Status Guide",
           "aria-label": "Show rubric status guide",
@@ -403,8 +395,20 @@
         "field-timer": "Field Timer",
         "field-schedule": "Field Schedule",
         "judging-schedule": "Judging Schedule",
+        "practice-tables": "Practice Tables",
         "judging-status": "Judging Status",
         "scoreboard": "Scoreboard"
+      },
+      "practice-tables": {
+        "page-title": "Practice Tables Schedule",
+        "time": "Time",
+        "table": "Table {number}",
+        "side": "Side {side}",
+        "blocked": "Blocked",
+        "available": "Available",
+        "unavailable": "Unavailable",
+        "empty-state": "No practice tables configured",
+        "error-state": "Failed to load practice tables"
       },
       "field-status": {
         "countdown": {
@@ -707,7 +711,9 @@
           "session": "Session #",
           "sessions": "Sessions",
           "results": "Results",
-          "clear": "Clear Filters"
+          "clear": "Clear Filters",
+          "show-blocked": "Show Blocked",
+          "hide-blocked": "Hide Blocked"
         },
         "sort": {
           "room": "Sort by Room",
@@ -759,7 +765,8 @@
           "confirm-disqualify": "Disqualify",
           "cancel": "Cancel",
           "team-option-label": "Team #{number} - {name} ({affiliation}, {city})",
-          "error-disqualifying-team": "Error disqualifying team"
+          "error-disqualifying-team": "Error disqualifying team",
+          "blocked-after-deliberation": "Disqualification is no longer available once a deliberation has started."
         },
         "deliberation": {
           "final-deliberation": "Final Deliberation",
@@ -1177,8 +1184,13 @@
       "table": {
         "match": "Match",
         "scheduled-time": "Time",
+        "participant-queued": "Queued",
+        "participant-present": "Present",
         "participant-ready": "Ready",
-        "participant-not-ready": "Not Ready"
+        "participant-not-ready": "Not Ready",
+        "participant-no-show": "No Show",
+        "status-queued": "QUEUED",
+        "status-present": "PRESENT"
       }
     },
     "audience-display": {
@@ -1278,7 +1290,9 @@
           "session": "Session #",
           "sessions": "Sessions",
           "results": "Results",
-          "clear": "Clear Filters"
+          "clear": "Clear Filters",
+          "show-blocked": "Show Blocked",
+          "hide-blocked": "Hide Blocked"
         },
         "sort": {
           "room": "Sort by Room",
@@ -1342,9 +1356,6 @@
       "scores-chart": {
         "room-scores-distribution": "Room Scores Distribution",
         "no-data-available": "No data available",
-        "innovation-project": "Innovation Project",
-        "robot-design": "Robot Design",
-        "core-values": "Core Values",
         "aggregate-average": "Aggregate Average"
       },
       "compare": {
@@ -1436,9 +1447,7 @@
           "table-team": "Team",
           "table-room": "Room",
           "table-score": "Total Score",
-          "table-innovation-project-rank": "Innovation Project Rank",
-          "table-robot-design-rank": "Robot Design Rank",
-          "table-core-values-rank": "Core Values Rank",
+          "table-category-rank": "{category} Rank",
           "table-robot-game-rank": "Robot Game Rank",
           "save": "Save Champions",
           "advance": "Advance to Core Awards",
@@ -1510,14 +1519,72 @@
           }
         },
         "anomalies": {
-          "alert-title": "Ranking Anomalies Detected",
-          "alert-description": "Some teams have significant differences between their picklist position and calculated rank.",
-          "higher": "Team {teamNumber} was ranked {difference, plural, =1 {one place} other {# places}} higher in the {category} category",
-          "lower": "Team {teamNumber} was ranked {difference, plural, =1 {one place} other {# places}} lower in the {category} category",
-          "core-values": "Core Values",
-          "innovation-project": "Innovation Project",
-          "robot-design": "Robot Design"
+          "button": "View ranking anomalies",
+          "title": "Ranking Anomalies",
+          "count": "{count, plural, =1 {1 anomaly detected} other {# anomalies detected}}",
+          "description": "These teams were placed on the picklist 3 or more places away from their rubric score rank.",
+          "close": "Close",
+          "team": "Team",
+          "picklist": "Picklist",
+          "calculated": "Calculated",
+          "difference": "Difference",
+          "higher": "Placed {difference, plural, =1 {one place} other {# places}} higher than the calculated rank",
+          "lower": "Placed {difference, plural, =1 {one place} other {# places}} lower than the calculated rank"
         }
+      }
+    },
+    "practice-tables-manager": {
+      "page-title": "Practice Tables Manager",
+      "configuration": {
+        "page-title": "Practice Tables Manager",
+        "title": "Configuration",
+        "table-count": "Number of Tables",
+        "slot-duration": "Slot Duration (minutes)",
+        "slot-duration-helper": "Duration of each practice slot in minutes",
+        "blocked-times": "Blocked Times",
+        "blocked-times-description": "Define times when tables are not available (e.g., lunch break)",
+        "add-blocked-time": "Add Blocked Time",
+        "save": "Save Configuration",
+        "not-configured": "Practice Tables Not Configured",
+        "no-blocked-times": "No blocked times",
+        "not-configured-description": "Practice tables have not been set up for this division yet. Please contact an event administrator to configure the practice tables schedule."
+      },
+      "schedule": {
+        "title": "Schedule",
+        "description": "Click on a cell to assign a team to a table at a specific time. Teams can only be assigned once at any given time.",
+        "empty-state": "Load configuration to start managing the schedule",
+        "clear-all": "Clear All",
+        "coming-soon": "Coming Soon",
+        "grid-placeholder": "Schedule grid will be available here",
+        "side": "Side {side}",
+        "info": "Tables: {tables} | Slot Duration: {duration} minutes",
+        "time": "Time",
+        "table": "Table",
+        "blocked": "Blocked",
+        "unavailable": "Unavailable"
+      },
+      "team-selection": {
+        "title": "Select Team",
+        "search-placeholder": "Search by number, name, or affiliation...",
+        "no-teams": "No teams found",
+        "cancel": "Cancel"
+      },
+      "search": {
+        "placeholder": "Search teams by number, name, or affiliation...",
+        "assign": "Assign",
+        "selected-slot": "Selected: Table {table}, Time {time}",
+        "no-results": "No teams found",
+        "search-hint": "Select a time slot in the grid, then search for a team to assign",
+        "search-hint-with-selection": "Search for a team to assign to the selected slot"
+      },
+      "no-teams": {
+        "title": "No Teams Available",
+        "description": "There are no teams registered in this division yet. Teams must be registered before practice table assignments can be made."
+      },
+      "errors": {
+        "team-already-assigned": "This team already has a practice table assignment during this time slot. Please choose a different time or team.",
+        "assignment-failed": "Failed to create assignment",
+        "delete-failed": "Failed to delete assignment"
       }
     }
   },
@@ -1639,5 +1706,11 @@
     "no-events-description": "Try again later or contact support for more information",
     "go-home": "Back to Home",
     "back": "Back"
+  },
+  "robot-game": {
+    "headline-score": {
+      "max": "Highest Score",
+      "average": "Average Score"
+    }
   }
 }

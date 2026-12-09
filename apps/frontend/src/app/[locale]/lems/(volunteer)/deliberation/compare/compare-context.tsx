@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, ReactNode } from 'react';
 import { JudgingCategory } from '@lems/types/judging';
 import { inferCoreValuesFields } from '@lems/shared/rubrics';
+import { useEdition } from '../../hooks/use-edition';
 import type { Team, Rubric, RubricFieldValue, Award, DivisionTeam } from './graphql/types';
 import { getFieldComparisonColor } from './components/rubric-scores-utils';
 
@@ -27,6 +28,7 @@ export interface CompareContextType {
   fieldComparisons: Map<string, FieldComparison>;
   teamComparisons: Map<string, TeamComparison>;
   coreValuesFields: Map<string, RubricFieldValue>;
+  zeroGpForNoShows: boolean;
 }
 
 const CompareContext = createContext<CompareContextType | null>(null);
@@ -45,6 +47,7 @@ interface CompareProviderProps {
   awards: Award[];
   allTeams: DivisionTeam[];
   category?: JudgingCategory;
+  zeroGpForNoShows?: boolean;
 }
 
 export const CompareProvider = ({
@@ -52,8 +55,10 @@ export const CompareProvider = ({
   teams,
   awards,
   allTeams,
-  category
+  category,
+  zeroGpForNoShows = true
 }: CompareProviderProps) => {
+  const edition = useEdition();
   const value = useMemo(() => {
     const rubricsToCompare: Rubric[] = [];
     const categories: JudgingCategory[] = category
@@ -77,7 +82,7 @@ export const CompareProvider = ({
         const ipRubric = team.rubrics.innovation_project;
         const rdRubric = team.rubrics.robot_design;
         if (ipRubric?.data && rdRubric?.data) {
-          const cvFields = inferCoreValuesFields(ipRubric.data, rdRubric.data);
+          const cvFields = inferCoreValuesFields(edition, ipRubric.data, rdRubric.data);
           Object.entries(cvFields).forEach(([key, value]) => {
             coreValuesFields.set(`${team.id}-${key}`, value as RubricFieldValue);
           });
@@ -159,9 +164,10 @@ export const CompareProvider = ({
       category,
       fieldComparisons,
       teamComparisons,
-      coreValuesFields
+      coreValuesFields,
+      zeroGpForNoShows
     };
-  }, [teams, awards, allTeams, category]);
+  }, [teams, awards, allTeams, category, edition, zeroGpForNoShows]);
 
   return <CompareContext.Provider value={value}>{children}</CompareContext.Provider>;
 };

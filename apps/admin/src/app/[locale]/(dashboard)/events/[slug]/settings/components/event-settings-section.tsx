@@ -67,6 +67,9 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
   const [openRubricsDuringSession, setOpenRubricsDuringSession] = useState<boolean>(
     settings.openRubricsDuringSession || false
   );
+  const [zeroGpForNoShows, setZeroGpForNoShows] = useState<boolean>(
+    settings.zeroGpForNoShows ?? true
+  );
 
   const { advancingTeams, totalTeams } = useMemo(() => {
     const total = allTeams.length;
@@ -116,6 +119,7 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
       setVisible(settings.visible);
       setOfficial(settings.official);
       setOpenRubricsDuringSession(settings.openRubricsDuringSession);
+      setZeroGpForNoShows(settings.zeroGpForNoShows ?? true);
     }
   }, [settings]);
 
@@ -134,7 +138,8 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
           advancementPercent,
           visible,
           official,
-          openRubricsDuringSession
+          openRubricsDuringSession,
+          zeroGpForNoShows
         })
       });
 
@@ -171,7 +176,13 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
               }
               label={t('event-settings.visible')}
             />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                display: 'block'
+              }}
+            >
               {t('event-settings.visible-description')}
             </Typography>
             <FormControlLabel
@@ -185,7 +196,13 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
               sx={{ mt: 2 }}
               label={t('event-settings.official')}
             />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                display: 'block'
+              }}
+            >
               {t('event-settings.official-description')}
             </Typography>
             <FormControlLabel
@@ -199,13 +216,53 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
               sx={{ mt: 2 }}
               label={t('event-settings.open-rubrics-during-session')}
             />
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                display: 'block'
+              }}
+            >
               {t('event-settings.open-rubrics-during-session-description')}
+            </Typography>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={zeroGpForNoShows}
+                  onChange={(_, checked) => setZeroGpForNoShows(checked)}
+                  color="primary"
+                />
+              }
+              sx={{ mt: 2 }}
+              label={t('event-settings.zero-gp-for-no-shows')}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+                display: 'block'
+              }}
+            >
+              {t('event-settings.zero-gp-for-no-shows-description')}
             </Typography>
           </Grid>
 
-          <Grid size={4} spacing={3} sx={{ mt: 1, mb: 4 }} alignItems="center">
-            <Typography variant="body2" color="text.secondary" gutterBottom>
+          <Grid
+            size={4}
+            spacing={3}
+            sx={{
+              alignItems: 'center',
+              mt: 1,
+              mb: 4
+            }}
+          >
+            <Typography
+              variant="body2"
+              gutterBottom
+              sx={{
+                color: 'text.secondary'
+              }}
+            >
               {t('event-settings.advancement-percent')}
               {totalTeams > 0 && (
                 <Typography component="span" variant="body2" color="primary" sx={{ ml: 1 }}>
@@ -213,7 +270,12 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
                 </Typography>
               )}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary'
+              }}
+            >
               {t('event-settings.advancement-percent-description')}
             </Typography>
             <Box sx={{ px: 2, mt: 5 }}>
@@ -257,7 +319,8 @@ export const EventSettingsSection: React.FC<EventSettingsSectionProps> = ({
               (advancementPercent === settings.advancementPercent &&
                 visible === settings.visible &&
                 official === settings.official &&
-                openRubricsDuringSession === settings.openRubricsDuringSession)
+                openRubricsDuringSession === settings.openRubricsDuringSession &&
+                zeroGpForNoShows === settings.zeroGpForNoShows)
             }
             startIcon={isSaving ? <CircularProgress size={16} /> : undefined}
           >

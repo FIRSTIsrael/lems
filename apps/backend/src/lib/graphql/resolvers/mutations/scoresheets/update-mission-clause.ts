@@ -1,11 +1,16 @@
 import { GraphQLFieldResolver } from 'graphql';
 import { MutationError, MutationErrorCode } from '@lems/types/api/lems';
 import { RedisEventTypes } from '@lems/types/api/lems/redis';
-import { scoresheet, ScoresheetClauseValue } from '@lems/shared/scoresheet';
+import {
+  calculateScoresheetScore,
+  ScoresheetClauseValue,
+  ScoresheetSchema
+} from '@lems/shared/scoresheet';
 import { Scoresheet } from '@lems/database';
 import type { GraphQLContext } from '../../../apollo-server';
 import db from '../../../../database';
 import { getRedisPubSub } from '../../../../redis/redis-pubsub';
+import { getDivisionScoresheet } from '../../../utils/division-scoresheet';
 import { authorizeScoresheetAccess, assertScoresheetEditable } from './utils';
 
 type ScoresheetMissionClauseUpdatedEvent = {
@@ -24,6 +29,8 @@ interface UpdateScoresheetMissionClauseArgs {
   value: ScoresheetClauseValue;
 }
 
+type MissionData = Record<string, Record<number, ScoresheetClauseValue>>;
+
 /**
  * Resolver for Mutation.updateScoresheetMissionClause
  * Updates a single mission clause value in a scoresheet
@@ -41,6 +48,8 @@ export const updateScoresheetMissionClauseResolver: GraphQLFieldResolver<
   );
   const status = (dbScoresheet.status as string) || 'empty';
   assertScoresheetEditable(status, context.user?.role);
+
+  const scoresheet = await getDivisionScoresheet(divisionId);
 
   const mission = scoresheet.missions.find(m => m.id === missionId);
   if (!mission) {
@@ -62,17 +71,18 @@ export const updateScoresheetMissionClauseResolver: GraphQLFieldResolver<
   validateClauseValue(clause, value);
 
   // Calculate points
-  const { data = {} } = dbScoresheet;
-  data['missions'] ??= {};
-  data['missions'][missionId] ??= {};
-  data['missions'][missionId][clauseIndex] = value;
-  const points = calculateScore(data['missions']);
+  const data = (dbScoresheet.data ?? {}) as { missions?: MissionData };
+  data.missions ??= {};
+  data.missions[missionId] ??= {};
+  data.missions[missionId][clauseIndex] = value;
+  const points = calculateScoresheetScore(scoresheet, data.missions).total;
 
   // Determine new status based on completion criteria
   // Don't change status if already submitted or in gp status (locked states)
-  const newStatus = (status === 'submitted' || status === 'gp') 
-    ? status 
-    : determineScoresheetCompletionStatus(data);
+  const newStatus =
+    status === 'submitted' || status === 'gp'
+      ? status
+      : determineScoresheetCompletionStatus(scoresheet, data);
 
   const updateFields: Record<string, unknown> = {
     [`data.missions.${missionId}.${clauseIndex}`]: value,
@@ -134,7 +144,7 @@ export const updateScoresheetMissionClauseResolver: GraphQLFieldResolver<
  * Validates that the provided value matches the clause type requirements
  */
 function validateClauseValue(
-  clause: (typeof scoresheet.missions)[number]['clauses'][number],
+  clause: ScoresheetSchema['missions'][number]['clauses'][number],
   value: ScoresheetClauseValue
 ): void {
   if (value === null) {
@@ -221,37 +231,15 @@ function validateClauseValue(
 }
 
 /**
- * Calculates the total score based on mission values
- */
-function calculateScore(missions: Record<string, Record<number, ScoresheetClauseValue>>): number {
-  let points = 0;
-
-  scoresheet.missions.forEach(mission => {
-    const missionData = missions[mission.id];
-    if (!missionData) {
-      return; // Skip if no data for this mission
-    }
-    const clauseValues = mission.clauses.map(
-      (_, index) => (missionData[index] ?? null) as ScoresheetClauseValue
-    );
-    try {
-      points += mission.calculation(...clauseValues);
-    } catch {
-      // Silently handle calculation errors, score will be partial
-      console.error(`Error calculating score for mission ${mission.id}`);
-    }
-  });
-
-  return points;
-}
-
-/**
  * Determines the completion status of a scoresheet based on whether all missions are complete
  * and if there are no validation or calculation errors
  * Returns 'completed' only if all missions have all clauses filled AND no errors exist
  * Otherwise returns 'draft'
  */
-function determineScoresheetCompletionStatus(data: Record<string, unknown>): 'draft' | 'completed' {
+function determineScoresheetCompletionStatus(
+  scoresheet: ScoresheetSchema,
+  data: Record<string, unknown>
+): 'draft' | 'completed' {
   const missionsData = (data['missions'] as Record<string, Record<number, unknown>>) || {};
 
   // Check if all missions have all their clauses filled

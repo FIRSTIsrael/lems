@@ -11,6 +11,9 @@ import {
   useTheme
 } from '@mui/material';
 import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import { getPairStartIds, orderTablesByPair } from '@lems/shared/utils';
+import { pairDividerSx } from '@lems/shared/components';
 import type { AgendaEvent, RobotGameMatch, RobotGameTable, Team } from '../graphql/types';
 import { MatchRow } from './match-row';
 import { AgendaEventRow } from './agenda-event-row';
@@ -22,10 +25,17 @@ interface RoundScheduleProps {
   rows: Array<{ type: 'match'; data: RobotGameMatch } | { type: 'event'; data: AgendaEvent }>;
 }
 
-export const RoundSchedule: React.FC<RoundScheduleProps> = ({ matches, tables, teams, rows }) => {
+export const RoundSchedule: React.FC<RoundScheduleProps> = ({
+  matches,
+  tables: unorderedTables,
+  teams,
+  rows
+}) => {
   const t = useTranslations('pages.reports.field-schedule');
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const tables = useMemo(() => orderTablesByPair(unorderedTables), [unorderedTables]);
+  const pairStarts = useMemo(() => getPairStartIds(tables), [tables]);
 
   if (matches.length === 0) return null;
 
@@ -46,30 +56,60 @@ export const RoundSchedule: React.FC<RoundScheduleProps> = ({ matches, tables, t
         <TableHead>
           <TableRow sx={{ bgcolor: 'grey.100' }}>
             <TableCell colSpan={tables.length + 3}>
-              <Typography variant="h6" fontWeight={600} fontSize={isMobile ? '0.875rem' : '1rem'}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 600,
+                  fontSize: isMobile ? '0.875rem' : '1rem'
+                }}
+              >
                 {roundTitle}
               </Typography>
             </TableCell>
           </TableRow>
           <TableRow sx={{ bgcolor: 'grey.100' }}>
             <TableCell align="center">
-              <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: isMobile ? '0.75rem' : '1rem'
+                }}
+              >
                 {t('columns.match')}
               </Typography>
             </TableCell>
             <TableCell align="center">
-              <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: isMobile ? '0.75rem' : '1rem'
+                }}
+              >
                 {t('columns.start-time')}
               </Typography>
             </TableCell>
             <TableCell align="center">
-              <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: isMobile ? '0.75rem' : '1rem'
+                }}
+              >
                 {t('columns.end-time')}
               </Typography>
             </TableCell>
             {tables.map(table => (
-              <TableCell key={table.id} align="center">
-                <Typography fontWeight={600} fontSize={isMobile ? '0.75rem' : '1rem'}>
+              <TableCell
+                key={table.id}
+                align="center"
+                sx={pairStarts.has(table.id) ? pairDividerSx : undefined}
+              >
+                <Typography
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: isMobile ? '0.75rem' : '1rem'
+                  }}
+                >
                   {table.name}
                 </Typography>
               </TableCell>
@@ -79,7 +119,13 @@ export const RoundSchedule: React.FC<RoundScheduleProps> = ({ matches, tables, t
         <TableBody>
           {rows.map((row, index) =>
             row.type === 'match' ? (
-              <MatchRow key={row.data.id} match={row.data} tables={tables} teams={teams} />
+              <MatchRow
+                key={row.data.id}
+                match={row.data}
+                tables={tables}
+                pairStarts={pairStarts}
+                teams={teams}
+              />
             ) : (
               <AgendaEventRow
                 key={`event-${row.data.id}-${index}`}

@@ -64,10 +64,12 @@ export function TeamComparisonDialog({
       onClose={onClose}
       maxWidth="lg"
       fullWidth
-      PaperProps={{
-        sx: {
-          height: '90vh',
-          maxHeight: '90vh'
+      slotProps={{
+        paper: {
+          sx: {
+            height: '90vh',
+            maxHeight: '90vh'
+          }
         }
       }}
     >
@@ -93,7 +95,6 @@ export function TeamComparisonDialog({
           </IconButton>
         </Box>
       </DialogTitle>
-
       <DialogContent sx={{ p: 3, overflow: 'auto' }}>
         {loading && (
           <Box
@@ -116,6 +117,7 @@ export function TeamComparisonDialog({
             awards={data.division.judging?.awards ?? []}
             allTeams={(data.division.allTeams ?? []) as DivisionTeam[]}
             category={category}
+            zeroGpForNoShows={data.division.judging?.zeroGpForNoShows ?? true}
           >
             <Grid container spacing={3}>
               {data.division.selectedTeams.map(team => (

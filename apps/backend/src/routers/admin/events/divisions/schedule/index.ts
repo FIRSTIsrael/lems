@@ -1,8 +1,11 @@
 import express from 'express';
 import { SchedulerRequest } from '@lems/types/api/scheduler';
+import { getEdition } from '@lems/shared/edition';
+import { getMinimumJudgingSessionLength } from '@lems/shared/judging';
 import db from '../../../../../lib/database';
 import { AdminDivisionRequest } from '../../../../../types/express';
 import { requirePermission } from '../../../middleware/require-permission';
+import { asHandler } from '../../../../../types/express-handlers';
 import {
   makeAdminJudgingSessionResponse,
   makeAdminJudgingRoomResponse,
@@ -17,15 +20,35 @@ if (!SCHEDULER_DOMAIN) throw new Error('SCHEDULER_URL is not configured');
 
 router.use('/agenda', agendaRouter);
 
+/** Returns an error message if the judging session cannot fit the edition's fixed stages. */
+const validateJudgingSessionLength = async (
+  divisionId: string,
+  settings: SchedulerRequest
+): Promise<string | null> => {
+  const division = await db.divisions.byId(divisionId).get();
+  if (!division) return 'Division not found';
+  const minimum = getMinimumJudgingSessionLength(getEdition(division));
+  if (settings.judging_session_length_seconds < minimum) {
+    return `Judging session length must be at least ${minimum / 60} minutes for this edition`;
+  }
+  return null;
+};
+
 router.post(
   '/validate',
   requirePermission('MANAGE_EVENT_DETAILS'),
-  async (req: AdminDivisionRequest, res) => {
+  asHandler<AdminDivisionRequest>(async (req, res) => {
     try {
       const settings: SchedulerRequest = req.body;
 
       if (!settings) {
         res.status(400).json({ error: 'Settings are required' });
+        return;
+      }
+
+      const sessionLengthError = await validateJudgingSessionLength(req.divisionId, settings);
+      if (sessionLengthError) {
+        res.status(400).json({ error: sessionLengthError });
         return;
       }
 
@@ -47,18 +70,24 @@ router.post(
       console.debug(error);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
     }
-  }
+  })
 );
 
 router.post(
   '/generate',
   requirePermission('MANAGE_EVENT_DETAILS'),
-  async (req: AdminDivisionRequest, res) => {
+  asHandler<AdminDivisionRequest>(async (req, res) => {
     try {
       const settings: SchedulerRequest = req.body;
 
       if (!settings) {
         res.status(400).json({ error: 'Settings are required' });
+        return;
+      }
+
+      const sessionLengthError = await validateJudgingSessionLength(req.divisionId, settings);
+      if (sessionLengthError) {
+        res.status(400).json({ error: sessionLengthError });
         return;
       }
 
@@ -80,13 +109,13 @@ router.post(
       console.debug(error);
       res.status(500).json({ error: 'INTERNAL_SERVER_ERROR' });
     }
-  }
+  })
 );
 
 router.delete(
   '/',
   requirePermission('MANAGE_EVENT_DETAILS'),
-  async (req: AdminDivisionRequest, res) => {
+  asHandler<AdminDivisionRequest>(async (req, res) => {
     try {
       await Promise.all([
         db.judgingSessions.byDivision(req.divisionId).deleteAll(),
@@ -107,13 +136,13 @@ router.delete(
       console.error('Error deleting division schedule:', error);
       res.status(500).json({ error: 'Failed to delete division schedule' });
     }
-  }
+  })
 );
 
 router.get(
   '/teams/:teamId',
   requirePermission('MANAGE_EVENT_DETAILS'),
-  async (req: AdminDivisionRequest, res) => {
+  asHandler<AdminDivisionRequest>(async (req, res) => {
     try {
       const { teamId } = req.params;
       if (!teamId || typeof teamId !== 'string') {
@@ -146,13 +175,13 @@ router.get(
       console.error('Error fetching team schedule:', error);
       res.status(500).json({ error: 'Failed to fetch team schedule' });
     }
-  }
+  })
 );
 
 router.get(
   '/judging-sessions',
   requirePermission('MANAGE_EVENT_DETAILS'),
-  async (req: AdminDivisionRequest, res) => {
+  asHandler<AdminDivisionRequest>(async (req, res) => {
     try {
       const sessions = await db.judgingSessions.byDivision(req.divisionId).getAll();
       const rooms = await db.rooms.byDivisionId(req.divisionId).getAll();
@@ -165,13 +194,13 @@ router.get(
       console.error('Error fetching judging sessions:', error);
       res.status(500).json({ error: 'Failed to fetch judging sessions' });
     }
-  }
+  })
 );
 
 router.put(
   '/swap',
   requirePermission('MANAGE_EVENT_DETAILS'),
-  async (req: AdminDivisionRequest, res) => {
+  asHandler<AdminDivisionRequest>(async (req, res) => {
     try {
       const { teamId1, teamId2 } = req.body;
 
@@ -208,7 +237,7 @@ router.put(
       console.error('Error swapping team schedules:', error);
       res.status(500).json({ error: 'Failed to swap team schedules' });
     }
-  }
+  })
 );
 
 export default router;

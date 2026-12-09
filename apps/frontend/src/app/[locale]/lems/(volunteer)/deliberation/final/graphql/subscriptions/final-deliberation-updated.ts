@@ -60,6 +60,7 @@ const finalDeliberationUpdatedReconciler: Reconciler<FinalDeliberationData, Subs
           } as Record<string, string[]>;
         const camelCaseKey = kebabCaseToCamelCase(key) as
           | 'robot-performance'
+          | 'coopertition'
           | 'innovation-project'
           | 'robot-design'
           | 'core-values';

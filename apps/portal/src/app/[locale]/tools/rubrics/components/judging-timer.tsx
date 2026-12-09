@@ -24,8 +24,10 @@ import {
   DragIndicator as DragIndicatorIcon
 } from '@mui/icons-material';
 import { DirectionalIcon, useJudgingSessionStageTranslations } from '@lems/localization';
+import type { Edition } from '@lems/shared/edition';
 import { useLocale } from 'next-intl';
-import { useJudgingTimer, formatTime, getJudgingStages } from '../hooks/use-judging-timer';
+import { useToolEdition } from '../../hooks/use-tool-edition';
+import { useJudgingTimer, formatTime, getPracticeJudgingStages } from '../hooks/use-judging-timer';
 
 interface DragState {
   isDragging: boolean;
@@ -35,9 +37,9 @@ interface DragState {
   offsetY: number;
 }
 
-export const JudgingTimer = () => {
+const JudgingTimerContent = ({ edition }: { edition: Edition }) => {
   const locale = useLocale();
-  const JUDGING_STAGES = getJudgingStages(locale);
+  const JUDGING_STAGES = getPracticeJudgingStages(edition, locale);
 
   const [isOpen, setIsOpen] = useState(false);
   const [dragState, setDragState] = useState<DragState>({
@@ -48,12 +50,12 @@ export const JudgingTimer = () => {
     offsetY: 0
   });
   const paperRef = useRef<HTMLDivElement>(null);
-  const { getStage } = useJudgingSessionStageTranslations();
+  const { getStage } = useJudgingSessionStageTranslations(edition);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
-  const [timerState, timerControls] = useJudgingTimer();
+  const [timerState, timerControls] = useJudgingTimer(edition);
   const { currentStage, stageTimeRemaining, totalTimeRemaining, isRunning, isFinished } =
     timerState;
   const { start, pause, resume, stop, reset, forward, back } = timerControls;
@@ -145,7 +147,6 @@ export const JudgingTimer = () => {
           <TimerIcon />
         </Fab>
       )}
-
       <Slide direction="up" in={isOpen} unmountOnExit>
         <Paper
           ref={paperRef}
@@ -215,8 +216,8 @@ export const JudgingTimer = () => {
 
             <Typography
               variant="h6"
-              color="text.secondary"
               sx={{
+                color: 'text.secondary',
                 fontFamily: 'monospace',
                 fontSize: { xs: '1rem', sm: '1.2rem' }
               }}
@@ -225,20 +226,28 @@ export const JudgingTimer = () => {
             </Typography>
           </Box>
 
-          <Box width="100%" px="15%" mb={2}>
+          <Box
+            sx={{
+              width: '100%',
+              px: '15%',
+              mb: 2
+            }}
+          >
             <Box sx={{ px: 2, pb: 1 }}>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: 'center'
+                }}
+              >
                 {JUDGING_STAGES.map((stage: { id: string; duration: number }, index: number) => {
-                  let progressPercentage = 0;
-
-                  if (index < currentStage) {
-                    progressPercentage = 100;
-                  } else if (index === currentStage) {
-                    const timeElapsed = stage.duration - stageTimeRemaining;
-                    progressPercentage = (timeElapsed / stage.duration) * 100;
-                  } else {
-                    progressPercentage = 0;
-                  }
+                  const progressPercentage =
+                    index < currentStage
+                      ? 100
+                      : index === currentStage
+                        ? ((stage.duration - stageTimeRemaining) / stage.duration) * 100
+                        : 0;
 
                   return (
                     <Box
@@ -275,8 +284,11 @@ export const JudgingTimer = () => {
               </Stack>
               <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{ mt: 0.5, display: 'block' }}
+                sx={{
+                  color: 'text.secondary',
+                  mt: 0.5,
+                  display: 'block'
+                }}
               >
                 {getStage(JUDGING_STAGES[currentStage].id)}
               </Typography>
@@ -285,9 +297,17 @@ export const JudgingTimer = () => {
             <Stack
               direction={{ xs: 'column', md: 'row' }}
               spacing={1}
-              justifyContent="space-between"
+              sx={{
+                justifyContent: 'space-between'
+              }}
             >
-              <Stack direction="row" spacing={1} justifyContent="center">
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  justifyContent: 'center'
+                }}
+              >
                 <IconButton
                   disabled={currentStage === 0}
                   onClick={() => back()}
@@ -328,7 +348,13 @@ export const JudgingTimer = () => {
                 </IconButton>
               </Stack>
 
-              <Stack direction="row" spacing={1} justifyContent="center">
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  justifyContent: 'center'
+                }}
+              >
                 <IconButton
                   onClick={stop}
                   disabled={isFinished || !isRunning}
@@ -361,4 +387,9 @@ export const JudgingTimer = () => {
       </Slide>
     </>
   );
+};
+
+export const JudgingTimer: React.FC = () => {
+  const edition = useToolEdition();
+  return <JudgingTimerContent key={edition} edition={edition} />;
 };

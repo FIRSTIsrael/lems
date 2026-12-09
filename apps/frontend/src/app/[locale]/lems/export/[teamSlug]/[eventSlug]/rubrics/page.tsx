@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useRubricsGeneralTranslations, useAwardTranslations } from '@lems/localization';
 import { JudgingCategory } from '@lems/types/judging';
-import { rubrics as rubricSchemas } from '@lems/shared/rubrics';
+import { getRubrics } from '@lems/shared/rubrics';
+import { getEdition } from '@lems/shared/edition';
 import Image from 'next/image';
 import { Box, Alert, Typography, Paper, Stack, Checkbox, FormControlLabel } from '@mui/material';
 import useSWR from 'swr';
@@ -28,6 +29,7 @@ interface RubricsPageData {
   eventName: string;
   divisionName: string;
   seasonName: string;
+  futureEdition: boolean;
   rubrics: RubricData[];
   awards: Record<string, boolean>;
 }
@@ -35,16 +37,19 @@ interface RubricsPageData {
 export default function RubricsExportPage() {
   const params = useParams();
   const t = useTranslations('pages.exports.rubrics');
-  const { getTerm } = useRubricsGeneralTranslations();
-  const { getName: getAwardName, getDescription: getAwardDescription } = useAwardTranslations();
-
   const { data: rubricsData } = useSWR<RubricsPageData>(
     `/lems/export/${params.teamSlug}/${params.eventSlug}/rubrics`
   );
+  const edition = getEdition(rubricsData ?? {});
+  const { getTerm } = useRubricsGeneralTranslations(edition);
+  const { getName: getAwardName, getDescription: getAwardDescription } =
+    useAwardTranslations(edition);
 
   if (!rubricsData) {
     return null;
   }
+
+  const rubricSchemas = getRubrics(edition);
 
   const rubrics = rubricsData.rubrics.map(rubric => {
     const categoryKey = rubric.category.replace(/_/g, '-') as JudgingCategory;
@@ -156,6 +161,7 @@ export default function RubricsExportPage() {
                     scores={rubric.scores}
                     notes={rubric.notes}
                     feedback={rubric.feedback}
+                    edition={edition}
                   />
                 ) : (
                   <Alert severity="info">{t('no-rubric-data')}</Alert>
@@ -224,7 +230,7 @@ export default function RubricsExportPage() {
             </Box>
 
             <Box sx={{ width: '90%', ml: 5 }}>
-              <CombinedFeedbackTable rubrics={rubrics} />
+              <CombinedFeedbackTable rubrics={rubrics} edition={edition} />
 
               <Paper
                 sx={{
@@ -241,7 +247,13 @@ export default function RubricsExportPage() {
                 }}
               >
                 <Stack spacing={1}>
-                  <Typography variant="h4" fontSize="1rem" fontWeight={600}>
+                  <Typography
+                    variant="h4"
+                    sx={{
+                      fontSize: '1rem',
+                      fontWeight: 600
+                    }}
+                  >
                     {t('feedback.awards.title')}
                   </Typography>
 
@@ -264,8 +276,10 @@ export default function RubricsExportPage() {
                               label={
                                 <Typography
                                   variant="body2"
-                                  fontWeight={500}
-                                  sx={{ fontSize: '0.875rem' }}
+                                  sx={{
+                                    fontWeight: 500,
+                                    fontSize: '0.875rem'
+                                  }}
                                 >
                                   {getAwardName(awardName)}
                                 </Typography>

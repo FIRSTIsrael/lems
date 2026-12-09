@@ -9,7 +9,8 @@
       "not-started": "Nie rozpoczęto",
       "in-progress": "W toku",
       "completed": "Zakończono"
-    }
+    },
+    "with-team": "z #{number}"
   },
   "judging-sessions": {
     "status": {
@@ -34,7 +35,11 @@
   "judging-categories": {
     "core-values": "Wartości Podstawowe",
     "innovation-project": "Projekt Innowacyjny",
-    "robot-design": "Robot Design"
+    "robot-design": "Robot Design",
+    "future": {
+      "innovation-project": "Projekt",
+      "robot-design": "Engineering Design"
+    }
   },
   "judging-session-stages": {
     "setup": "Przygotowanie",
@@ -42,7 +47,16 @@
     "innovation-questions": "Pytania – Projekt Innowacyjny",
     "robot-presentation": "Prezentacja – Robot Design",
     "robot-questions": "Pytania – Robot Design",
-    "final-thoughts": "Podsumowanie"
+    "final-thoughts": "Podsumowanie",
+    "core-values-questions": "Pytania – Wartości Podstawowe",
+    "judging-feedback": "Informacja zwrotna od sędziów",
+    "future": {
+      "setup": "Powitanie",
+      "innovation-presentation": "Prezentacja – Projekt",
+      "innovation-questions": "Pytania – Projekt",
+      "robot-presentation": "Prezentacja – Engineering Design",
+      "robot-questions": "Pytania – Engineering Design"
+    }
   },
   "awards": {
     "core-values": {
@@ -68,6 +82,18 @@
     "impact": {
       "name": "Wpływ",
       "description": "Ta nagroda wyróżnia drużynę, która wywarła trwały, pozytywny wpływ na swoją społeczność — rozumie znaczenie dzielenia się wiedzą i inspirowania innych."
+    },
+    "inspiration": {
+      "name": "Inspiracja",
+      "description": "Ta nagroda wyróżnia drużynę, która przyjmuje kulturę <i>FIRST</i> LEGO League poprzez ponadprzeciętną innowacyjność, wpływ lub działania na rzecz społeczności."
+    },
+    "peer": {
+      "name": "Nagroda Rówieśników",
+      "description": "Ta nagroda wyróżnia drużynę nominowaną przez inne drużyny za to, jak prezentuje Wartości Podstawowe <i>FIRST</i> i Gracious Professionalism."
+    },
+    "coopertition": {
+      "name": "Coopertition",
+      "description": "Ta nagroda wyróżnia dwie drużyny, które uzyskały najwyższy łączny wynik meczów podczas wydarzenia, pokazując, że drużyny <i>FIRST</i> LEGO League są silniejsze, gdy współpracują."
     },
     "lead-mentor": {
       "name": "Trener/Mentor",
@@ -100,226 +126,634 @@
     "advancement": {
       "name": "Awans",
       "description": "Drużyny awansujące do kolejnego etapu rywalizacji"
+    },
+    "future": {
+      "champions": {
+        "name": "Nagroda Champion",
+        "description": "Ta nagroda wyróżnia drużynę, która uosabia doświadczenie <i>FIRST</i>® LEGO® League, w pełni realizując Wartości Podstawowe i osiągając najlepsze wyniki w projekcie, Engineering Design oraz meczach."
+      },
+      "core-values": {
+        "name": "Wartości Podstawowe",
+        "description": "Ta nagroda wyróżnia drużynę, która w swojej pracy i podczas wydarzenia jest przykładem pracy zespołowej, odkrywania, integracji, innowacyjności, wpływu i dobrej zabawy."
+      },
+      "innovation-project": {
+        "name": "Projekt",
+        "description": "Ta nagroda wyróżnia drużynę, która wykazuje się doskonałością w badaniach, kreatywnością i pracą zespołową, tworząc znakomity projekt."
+      },
+      "robot-design": {
+        "name": "Engineering Design",
+        "description": "Ta nagroda wyróżnia drużynę, która stosuje solidne zasady inżynierskie, aby budować i programować rozwiązania realizujące misje gry."
+      },
+      "robot-performance": {
+        "name": "Występ w Grze",
+        "description": "Ta nagroda wyróżnia drużynę, która zdobyła najwyższą średnią punktów w meczach, wykazując się doskonałością inżynierską i strategią współpracy w grze."
+      },
+      "rising-all-star": {
+        "name": "Wschodząca Gwiazda",
+        "description": "Ta nagroda wyróżnia drużynę, która poczyniła znaczne postępy w pewności siebie i umiejętnościach i od której sędziowie oczekują w przyszłości wielkich osiągnięć."
+      },
+      "lead-mentor": {
+        "name": "Mentor",
+        "description": "Mentorzy prowadzą i inspirują swoje drużyny do rozwoju, zarówno indywidualnie, jak i wspólnie. Ta nagroda wyróżnia nauczyciela, trenera lub mentora, który wykazuje się wyjątkowym przywództwem i jest wzorem Wartości Podstawowych <i>FIRST</i>."
+      }
     }
   },
+  "edition": {
+    "future": "Edycja przyszłości"
+  },
   "scoresheet": {
-    "missions": {
-      "eib": {
-        "title": "KONTROLA SPRZĘTU",
-        "clauses": {
-          "0": {
-            "description": "(Przed meczem) Robot i cały sprzęt mieszczą się całkowicie w jednej strefie startowej i pod limitem wysokości:"
+    "seasons": {
+      "bioglow": {
+        "missions": {
+          "eib": {
+            "title": "KONTROLA SPRZĘTU",
+            "clauses": {
+              "0": {
+                "description": "(Przed meczem) Robot i cały sprzęt mieszczą się całkowicie w jednej strefie startowej i pod limitem wysokości:"
+              }
+            }
+          },
+          "m01": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": ""
+              }
+            },
+            "errors": {
+              "m01-e1": {
+                "description": ""
+              }
+            }
+          },
+          "m02": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": "",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3"
+                }
+              }
+            }
+          },
+          "m03": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": ""
+              }
+            },
+            "errors": {
+              "m03-e1": {
+                "description": ""
+              }
+            }
+          },
+          "m04": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": "",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2"
+                }
+              },
+              "1": {
+                "description": ""
+              },
+              "2": {
+                "description": ""
+              }
+            },
+            "errors": {
+              "m04-e1": {
+                "description": ""
+              }
+            },
+            "remarks": {
+              "0": "",
+              "1": "",
+              "2": "",
+              "3": ""
+            }
+          },
+          "m05": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": "",
+                "labels": {
+                  "none": "",
+                  "partially-extended": "",
+                  "fully-extended": ""
+                }
+              }
+            }
+          },
+          "m06": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": "",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3",
+                  "4": "4"
+                }
+              }
+            }
+          },
+          "m07": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": "",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2"
+                }
+              }
+            },
+            "errors": {
+              "m07-e1": {
+                "description": ""
+              }
+            },
+            "remarks": {
+              "0": "",
+              "1": ""
+            }
+          },
+          "m08": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              }
+            }
+          },
+          "m09": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": ""
+              },
+              "2": {
+                "description": ""
+              }
+            }
+          },
+          "m10": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": ""
+              }
+            }
+          },
+          "m11": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              }
+            }
+          },
+          "m12": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": ""
+              }
+            }
+          },
+          "m13": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              }
+            }
+          },
+          "m14": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": "",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3",
+                  "4": "4"
+                }
+              },
+              "1": {
+                "description": "",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3",
+                  "4": "4"
+                }
+              }
+            },
+            "errors": {
+              "m14-e1": {
+                "description": ""
+              }
+            }
+          },
+          "m15": {
+            "title": "",
+            "clauses": {
+              "0": {
+                "description": ""
+              },
+              "1": {
+                "description": ""
+              },
+              "2": {
+                "description": ""
+              },
+              "3": {
+                "description": "",
+                "labels": {
+                  "mine": "",
+                  "city": "",
+                  "farm": ""
+                }
+              }
+            }
+          },
+          "pt": {
+            "title": "ŻETONY PRECYZJI",
+            "clauses": {
+              "0": {
+                "description": "Liczba pozostałych żetonów precyzji:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3",
+                  "4": "4",
+                  "5": "5",
+                  "6": "6"
+                }
+              }
+            }
+          }
+        },
+        "errors": {
+          "e1": {
+            "description": ""
           }
         }
       },
+      "unearthed": {
+        "missions": {
+          "eib": {
+            "title": "KONTROLA SPRZĘTU",
+            "clauses": {
+              "0": {
+                "description": "(Przed meczem) Robot i cały sprzęt mieszczą się całkowicie w jednej strefie startowej i pod limitem wysokości:"
+              }
+            }
+          },
+          "m01": {
+            "title": "SZCZOTKOWANIE POWIERZCHNI",
+            "clauses": {
+              "0": {
+                "description": "Osady ziemi całkowicie usunięte, dotykające maty:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2"
+                }
+              },
+              "1": {
+                "description": "Pędzel archeologa nie dotyka stanowiska pracy:"
+              }
+            }
+          },
+          "m02": {
+            "title": "ODSŁONIĘCIE MAPY",
+            "clauses": {
+              "0": {
+                "description": "Warstwy gleby całkowicie usunięte:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3"
+                }
+              }
+            }
+          },
+          "m03": {
+            "title": "EKSPEDYCJA DO SZYBU",
+            "clauses": {
+              "0": {
+                "description": "Wózek wydobywczy Waszej drużyny znajduje się na polu drużyny przeciwnej:"
+              },
+              "1": {
+                "description": "<b>Premia</b>: I wózek drużyny przeciwnej znajduje się na polu Waszej drużyny:"
+              }
+            },
+            "errors": {
+              "m03-e1": {
+                "description": "Premia jest możliwa tylko wtedy, gdy wózek Waszej drużyny znajduje się na polu drużyny przeciwnej."
+              }
+            },
+            "remarks": {
+              "0": "Wózek Waszej drużyny musi całkowicie przejechać przez wejście do szybu, aby zdobyć punkty za tę misję.",
+              "1": "Nie można zdobyć premii, jeśli nie ma drużyny przeciwnej lub w zawodach zdalnych."
+            }
+          },
+          "m04": {
+            "title": "OSTROŻNE WYDOBYCIE",
+            "clauses": {
+              "0": {
+                "description": "Cenny artefakt nie dotyka ścian szybu:"
+              },
+              "1": {
+                "description": "Obie konstrukcje wspierające stoją:"
+              }
+            }
+          },
+          "m05": {
+            "title": "KTO TU MIESZKAŁ?",
+            "clauses": {
+              "0": {
+                "description": "Podłoga konstrukcji jest całkowicie ustawiona pionowo:"
+              }
+            }
+          },
+          "m06": {
+            "title": "KUŹNIA",
+            "clauses": {
+              "0": {
+                "description": "Bloki rudy nie dotykają kuźni:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3"
+                }
+              }
+            }
+          },
+          "m07": {
+            "title": "CIĘŻKIE PODNOSZENIE",
+            "clauses": {
+              "0": {
+                "description": "Kamień młyński nie dotyka już swojej podstawy:"
+              }
+            }
+          },
+          "m08": {
+            "title": "SILOS",
+            "clauses": {
+              "0": {
+                "description": "Zachowane elementy znajdują się poza silosem:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3"
+                }
+              }
+            }
+          },
+          "m09": {
+            "title": "CO JEST NA SPRZEDAŻ?",
+            "clauses": {
+              "0": {
+                "description": "Dach jest całkowicie podniesiony:"
+              },
+              "1": {
+                "description": "Towary na rynku są podniesione:"
+              }
+            }
+          },
+          "m10": {
+            "title": "PRZECHYŁ WAGI",
+            "clauses": {
+              "0": {
+                "description": "Waga jest przechylona i dotyka maty:"
+              },
+              "1": {
+                "description": "Talerz wagi został całkowicie usunięty:"
+              }
+            }
+          },
+          "m11": {
+            "title": "ARTEFAKTY Z WĘDKI",
+            "clauses": {
+              "0": {
+                "description": "Artefakty są uniesione ponad warstwę gruntu:"
+              },
+              "1": {
+                "description": "<b>Premia</b>: I flaga żurawia jest co najmniej częściowo opuszczona:"
+              }
+            },
+            "errors": {
+              "m11-e1": {
+                "description": "Premia jest możliwa tylko wtedy, gdy artefakty są uniesione ponad warstwę gruntu."
+              }
+            }
+          },
+          "m12": {
+            "title": "OPERACJA RATUNKOWA",
+            "clauses": {
+              "0": {
+                "description": "Piasek całkowicie usunięty:"
+              },
+              "1": {
+                "description": "Statek całkowicie podniesiony:"
+              }
+            },
+            "remarks": {
+              "0": "Piasek uznaje się za całkowicie usunięty, gdy aktywator pociągowy znajduje się za linią na macie."
+            }
+          },
+          "m13": {
+            "title": "ODTWORZENIE POSĄGU",
+            "clauses": {
+              "0": {
+                "description": "Posąg jest całkowicie podniesiony:"
+              }
+            }
+          },
+          "m14": {
+            "title": "FORUM",
+            "clauses": {
+              "0": {
+                "description": "Zaznacz wszystkie artefakty dotykające maty i przynajmniej częściowo znajdujące się w forum:",
+                "labels": {
+                  "none": "Brak",
+                  "brush": "Pędzel",
+                  "minecart": "Wózek drużyny przeciwnej",
+                  "scale-pan": "Talerz wagi",
+                  "topsoil": "Warstwa gleby",
+                  "ore-with-fossilized-artifact": "Ruda z utrwalonym artefaktem",
+                  "precious-artifact": "Cenny artefakt",
+                  "millstone": "Kamień młyński"
+                }
+              }
+            },
+            "errors": {
+              "m14-e1": {
+                "description": "Nie można wybrać „Brak”, jeśli zaznaczono więcej niż jedną opcję."
+              }
+            }
+          },
+          "m15": {
+            "title": "OZNACZENIE STANOWISKA",
+            "clauses": {
+              "0": {
+                "description": "Stanowiska z flagą co najmniej częściowo wewnątrz i dotykającą maty:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3"
+                }
+              }
+            }
+          },
+          "pt": {
+            "title": "ŻETONY PRECYZJI",
+            "clauses": {
+              "0": {
+                "description": "Liczba pozostałych żetonów precyzji:",
+                "labels": {
+                  "0": "0",
+                  "1": "1",
+                  "2": "2",
+                  "3": "3",
+                  "4": "4",
+                  "5": "5",
+                  "6": "6"
+                }
+              }
+            }
+          }
+        },
+        "errors": {
+          "e1": {
+            "description": "Pędzel nie może znajdować się jednocześnie w forum (M14) i dotykać stanowiska wykopalisk (M01)."
+          },
+          "e3": {
+            "description": "Talerz wagi nie może znaleźć się w forum (M14), jeśli nie został całkowicie usunięty (M10)."
+          },
+          "e4": {
+            "description": "Ruda z utrwalonym artefaktem nie może znaleźć się w forum (M14), jeśli żadna ruda nie została usunięta ze stanowiska wykopalisk (M06)."
+          },
+          "e5": {
+            "description": "Kamień młyński nie może znajdować się w forum (M14), jeśli nadal dotyka swojej podstawy (M07)."
+          },
+          "e6": {
+            "description": "Cenny artefakt nie może znajdować się w forum (M14), jeśli dotyka szybu (M04)."
+          }
+        }
+      }
+    },
+    "general": {
+      "yes": "Tak",
+      "no": "Nie",
+      "score-overridden": "Wynik meczu jest zerowy z powodu 3 lub więcej kar."
+    }
+  },
+  "scoresheet-future": {
+    "missions": {
       "m01": {
-        "title": "SZCZOTKOWANIE POWIERZCHNI",
+        "title": "POTĘŻNE MIKROBIOMY",
         "clauses": {
           "0": {
-            "description": "Osady ziemi całkowicie usunięte, dotykające maty:",
+            "description": "Liczba gatunków kluczowych w mikrobiomie młodego lasu:",
             "labels": {
               "0": "0",
               "1": "1",
-              "2": "2"
+              "2": "2",
+              "3": "3"
             }
           },
           "1": {
-            "description": "Pędzel archeologa nie dotyka stanowiska pracy:"
+            "description": "Liczba gatunków kluczowych w mikrobiomie wielkiego drzewa:",
+            "labels": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3": "3"
+            }
+          },
+          "2": {
+            "description": "Liczba gatunków kluczowych w mikrobiomie wydrążonego drzewa:",
+            "labels": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3": "3"
+            }
+          },
+          "3": {
+            "description": "<b>Bonus</b>: co najmniej trzy gatunki kluczowe znajdują się w młodym lesie, a inwazyjna królowa po drugiej stronie pola została przewrócona:"
+          }
+        },
+        "errors": {
+          "m01-e1": {
+            "description": "Bonus można otrzymać tylko wtedy, gdy w młodym lesie znajdują się co najmniej trzy gatunki kluczowe."
           }
         }
       },
       "m02": {
-        "title": "ODSŁONIĘCIE MAPY",
+        "title": "KORZENIE ODNOWY",
         "clauses": {
           "0": {
-            "description": "Warstwy gleby całkowicie usunięte:",
-            "labels": {
-              "0": "0",
-              "1": "1",
-              "2": "2",
-              "3": "3"
-            }
+            "description": "Liczba zasobów w podstawie wielkiego drzewa:"
+          },
+          "1": {
+            "description": "Liczba zasobów w komorze baldachimu:"
           }
         }
       },
       "m03": {
-        "title": "EKSPEDYCJA DO SZYBU",
+        "title": "WODOSPAD W JASKINI",
         "clauses": {
           "0": {
-            "description": "Wózek wydobywczy Waszej drużyny znajduje się na polu drużyny przeciwnej:"
-          },
-          "1": {
-            "description": "<b>Premia</b>: I wózek drużyny przeciwnej znajduje się na polu Waszej drużyny:"
-          }
-        },
-        "errors": {
-          "m03-e1": {
-            "description": "Premia jest możliwa tylko wtedy, gdy wózek Waszej drużyny znajduje się na polu drużyny przeciwnej."
-          }
-        },
-        "remarks": {
-          "0": "Wózek Waszej drużyny musi całkowicie przejechać przez wejście do szybu, aby zdobyć punkty za tę misję.",
-          "1": "Nie można zdobyć premii, jeśli nie ma drużyny przeciwnej lub w zawodach zdalnych."
-        }
-      },
-      "m04": {
-        "title": "OSTROŻNE WYDOBYCIE",
-        "clauses": {
-          "0": {
-            "description": "Cenny artefakt nie dotyka ścian szybu:"
-          },
-          "1": {
-            "description": "Obie konstrukcje wspierające stoją:"
-          }
-        }
-      },
-      "m05": {
-        "title": "KTO TU MIESZKAŁ?",
-        "clauses": {
-          "0": {
-            "description": "Podłoga konstrukcji jest całkowicie ustawiona pionowo:"
-          }
-        }
-      },
-      "m06": {
-        "title": "KUŹNIA",
-        "clauses": {
-          "0": {
-            "description": "Bloki rudy nie dotykają kuźni:",
-            "labels": {
-              "0": "0",
-              "1": "1",
-              "2": "2",
-              "3": "3"
-            }
-          }
-        }
-      },
-      "m07": {
-        "title": "CIĘŻKIE PODNOSZENIE",
-        "clauses": {
-          "0": {
-            "description": "Kamień młyński nie dotyka już swojej podstawy:"
-          }
-        }
-      },
-      "m08": {
-        "title": "SILOS",
-        "clauses": {
-          "0": {
-            "description": "Zachowane elementy znajdują się poza silosem:",
-            "labels": {
-              "0": "0",
-              "1": "1",
-              "2": "2",
-              "3": "3"
-            }
-          }
-        }
-      },
-      "m09": {
-        "title": "CO JEST NA SPRZEDAŻ?",
-        "clauses": {
-          "0": {
-            "description": "Dach jest całkowicie podniesiony:"
-          },
-          "1": {
-            "description": "Towary na rynku są podniesione:"
-          }
-        }
-      },
-      "m10": {
-        "title": "PRZECHYŁ WAGI",
-        "clauses": {
-          "0": {
-            "description": "Waga jest przechylona i dotyka maty:"
-          },
-          "1": {
-            "description": "Talerz wagi został całkowicie usunięty:"
-          }
-        }
-      },
-
-      "m11": {
-        "title": "ARTEFAKTY Z WĘDKI",
-        "clauses": {
-          "0": {
-            "description": "Artefakty są uniesione ponad warstwę gruntu:"
-          },
-          "1": {
-            "description": "<b>Premia</b>: I flaga żurawia jest co najmniej częściowo opuszczona:"
-          }
-        },
-        "errors": {
-          "m11-e1": {
-            "description": "Premia jest możliwa tylko wtedy, gdy artefakty są uniesione ponad warstwę gruntu."
-          }
-        }
-      },
-      "m12": {
-        "title": "OPERACJA RATUNKOWA",
-        "clauses": {
-          "0": {
-            "description": "Piasek całkowicie usunięty:"
-          },
-          "1": {
-            "description": "Statek całkowicie podniesiony:"
-          }
-        },
-        "remarks": {
-          "0": "Piasek uznaje się za całkowicie usunięty, gdy aktywator pociągowy znajduje się za linią na macie."
-        }
-      },
-      "m13": {
-        "title": "ODTWORZENIE POSĄGU",
-        "clauses": {
-          "0": {
-            "description": "Posąg jest całkowicie podniesiony:"
-          }
-        }
-      },
-      "m14": {
-        "title": "FORUM",
-        "clauses": {
-          "0": {
-            "description": "Zaznacz wszystkie artefakty dotykające maty i przynajmniej częściowo znajdujące się w forum:",
-            "labels": {
-              "none": "Brak",
-              "brush": "Pędzel",
-              "minecart": "Wózek drużyny przeciwnej",
-              "scale-pan": "Talerz wagi",
-              "topsoil": "Warstwa gleby",
-              "ore-with-fossilized-artifact": "Ruda z utrwalonym artefaktem",
-              "precious-artifact": "Cenny artefakt",
-              "millstone": "Kamień młyński"
-            }
-          }
-        },
-        "errors": {
-          "m14-e1": {
-            "description": "Nie można wybrać „Brak”, jeśli zaznaczono więcej niż jedną opcję."
-          }
-        }
-      },
-      "m15": {
-        "title": "OZNACZENIE STANOWISKA",
-        "clauses": {
-          "0": {
-            "description": "Stanowiska z flagą co najmniej częściowo wewnątrz i dotykającą maty:",
-            "labels": {
-              "0": "0",
-              "1": "1",
-              "2": "2",
-              "3": "3"
-            }
-          }
-        }
-      },
-      "pt": {
-        "title": "ŻETONY PRECYZJI",
-        "clauses": {
-          "0": {
-            "description": "Liczba pozostałych żetonów precyzji:",
+            "description": "Liczba gatunków kluczowych przeniesionych przez wodospad w jaskini:",
             "labels": {
               "0": "0",
               "1": "1",
@@ -327,33 +761,83 @@
               "3": "3",
               "4": "4",
               "5": "5",
-              "6": "6"
+              "6": "6",
+              "7": "7",
+              "8": "8",
+              "9": "9",
+              "10": "10"
+            }
+          }
+        }
+      },
+      "m04": {
+        "title": "PRZEBUDZENIE LASU DESZCZOWEGO",
+        "clauses": {
+          "0": {
+            "description": "Wszystkie gatunki kluczowe zostały uwolnione z gniazda:"
+          },
+          "1": {
+            "description": "Wszystkie zasoby zostały uwolnione z wydrążonego drzewa:"
+          }
+        }
+      },
+      "m05": {
+        "title": "CENTRALNE SCHRONIENIE",
+        "clauses": {
+          "0": {
+            "description": "Gatunki kluczowe znajdujące się całkowicie w centralnym schronieniu:"
+          },
+          "1": {
+            "description": "Zasoby znajdujące się całkowicie w centralnym schronieniu:"
+          }
+        }
+      },
+      "luc": {
+        "title": "WYZWANIE NA WYŻSZYM POZIOMIE: ATAK INWAZYJNY",
+        "clauses": {
+          "0": {
+            "description": "Liczba dodanych gatunków inwazyjnych:",
+            "labels": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5"
+            }
+          },
+          "1": {
+            "description": "Liczba gatunków inwazyjnych w strefie powstrzymania:"
+          }
+        }
+      },
+      "pt": {
+        "title": "KARY",
+        "clauses": {
+          "0": {
+            "description": "Liczba otrzymanych kar:",
+            "labels": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3+": "3+"
             }
           }
         }
       }
-    }
-    ,
+    },
     "errors": {
       "e1": {
-        "description": "Pędzel nie może znajdować się jednocześnie w forum (M14) i dotykać stanowiska wykopalisk (M01)."
+        "description": "Nie można przyznać punktów za więcej niż 40 gatunków kluczowych"
       },
-      "e3": {
-        "description": "Talerz wagi nie może znaleźć się w forum (M14), jeśli nie został całkowicie usunięty (M10)."
-      },
-      "e4": {
-        "description": "Ruda z utrwalonym artefaktem nie może znaleźć się w forum (M14), jeśli żadna ruda nie została usunięta ze stanowiska wykopalisk (M06)."
-      },
-      "e5": {
-        "description": "Kamień młyński nie może znajdować się w forum (M14), jeśli nadal dotyka swojej podstawy (M07)."
-      },
-      "e6": {
-        "description": "Cenny artefakt nie może znajdować się w forum (M14), jeśli dotyka szybu (M04)."
+      "e2": {
+        "description": "Nie można przyznać punktów za więcej niż 40 zasobów"
       }
     },
     "general": {
       "yes": "Tak",
-      "no": "Nie"
+      "no": "Nie",
+      "score-overridden": "Wynik meczu jest zerowy z powodu 3 lub więcej kar."
     }
   },
   "roles": {
@@ -404,6 +888,9 @@
     },
     "tournament-manager": {
       "name": "Tournament Manager"
+    },
+    "practice-tables-manager": {
+      "name": "Practice Tables Manager"
     }
   },
   "rubrics": {
@@ -592,6 +1079,140 @@
     "feedback": {
       "great-job": "Świetna robota...",
       "think-about": "Zastanówcie się nad..."
+    }
+  },
+  "rubrics-future": {
+    "columns": {
+      "beginning": "BEGINNING",
+      "developing": "DEVELOPING",
+      "accomplished": "ACHIEVES",
+      "exceeds": "EXCEEDS"
+    },
+    "core-values-explanation": "Kryteria oznaczone tym stylem pola wyboru liczą się jednocześnie do klasyfikacji nagród Projekt lub Engineering Design oraz Wartości Podstawowych. Wartości Podstawowe stanowią 25% wyniku drużyny w Nagrodzie Champion i powinny być widoczne w całej pracy drużyny oraz podczas wydarzenia.",
+    "feedback": {
+      "great-job": "Świetna robota z...",
+      "think-about": "Jako kolejny krok zastanówcie się nad..."
+    },
+    "categories": {
+      "core-values": { "title": "Wartości Podstawowe" },
+      "innovation-project": {
+        "title": "Projekt",
+        "sections": {
+          "explore": {
+            "title": "ODKRYWANIE",
+            "description": "W jaki sposób drużyna bada ścieżkę projektu?",
+            "fields": {
+              "guided-research": {
+                "criterion": "Drużyna jasno wyjaśnia, jak badania z przewodnikiem wpłynęły na kierunek jej projektu"
+              },
+              "sources": {
+                "criterion": "Drużyna korzysta z wielu odpowiednich źródeł, aby poznać wybrany temat"
+              }
+            }
+          },
+          "ideate": {
+            "title": "GENEROWANIE POMYSŁÓW",
+            "description": "Jakie pomysły drużyna generuje na podstawie swoich badań?",
+            "fields": {
+              "ideas": {
+                "criterion": "Drużyna rozważyła wiele pomysłów i jasno uzasadnia dokonany wybór"
+              },
+              "iteration": {
+                "criterion": "Drużyna jasno wyjaśnia iteracyjny proces rozwijania i ulepszania swojego pomysłu na podstawie badań lub informacji zwrotnej"
+              },
+              "innovation": {
+                "criterion": "Drużyna jasno wyjaśnia innowacyjne podejście lub oryginalne myślenie w swoim pomyśle na projekt"
+              }
+            }
+          },
+          "implement": {
+            "title": "WDRAŻANIE",
+            "description": "W jaki sposób pomysł drużyny wywiera pozytywny wpływ?",
+            "fields": {
+              "impact": {
+                "criterion": "Drużyna jasno określa rzeczywistych użytkowników i potencjalny wpływ swojego pomysłu"
+              },
+              "steps": {
+                "criterion": "Drużyna jasno określa kroki potrzebne do wdrożenia swojego pomysłu"
+              },
+              "feasibility": {
+                "criterion": "Drużyna rozważa wykonalność swojego pomysłu, w tym wyzwania i kompromisy"
+              }
+            }
+          },
+          "communicate": {
+            "title": "KOMUNIKACJA",
+            "description": "W jaki sposób drużyna przedstawia swoją pracę nad projektem?",
+            "fields": {
+              "visuals": {
+                "criterion": "Drużyna przedstawia czytelne materiały wizualne, modele lub prototypy wspierające prezentację projektu"
+              },
+              "contribution": {
+                "criterion": "Drużyna wyjaśnia, w jaki sposób wszyscy jej członkowie znacząco przyczyniają się do rozwoju projektu"
+              }
+            }
+          }
+        }
+      },
+      "robot-design": {
+        "title": "Engineering Design",
+        "sections": {
+          "identify": {
+            "title": "IDENTYFIKACJA",
+            "description": "W jaki sposób drużyna ćwiczy i identyfikuje obszary do poprawy?",
+            "fields": {
+              "resources": {
+                "criterion": "Drużyna wyjaśnia, jak korzysta z misji z przewodnikiem oraz materiałów do budowania i programowania"
+              },
+              "improvement-areas": {
+                "criterion": "Drużyna identyfikuje obszary do poprawy w dostarczonych narzędziach, aby określić wymagania projektowe"
+              }
+            }
+          },
+          "design-create": {
+            "title": "PROJEKTOWANIE I TWORZENIE",
+            "description": "Jakie pomysły drużyna generuje, aby ulepszyć swoje narzędzia i strategię?",
+            "fields": {
+              "mission-strategy": {
+                "criterion": "Drużyna opracowuje jasną strategię misji, która kieruje decyzjami projektowymi"
+              },
+              "mechanical": {
+                "criterion": "Rozwiązania drużyny obejmują własne konstrukcje mechaniczne wspierające jej strategię misji"
+              },
+              "coding": {
+                "criterion": "Rozwiązania drużyny obejmują własny kod wspierający jej strategię misji"
+              }
+            }
+          },
+          "iterate": {
+            "title": "ITERACJE",
+            "description": "W jaki sposób drużyna testuje i ulepsza swoje projekty?",
+            "fields": {
+              "options": {
+                "criterion": "Drużyna rozważa wiele opcji projektowych dla każdego narzędzia roli, zanim wybierze jedną do testów"
+              },
+              "testing-process": {
+                "criterion": "Drużyna stosuje jasny proces testowania i dokumentuje wyniki"
+              },
+              "improve": {
+                "criterion": "Drużyna wykorzystuje wyniki testów do ulepszania projektów"
+              }
+            }
+          },
+          "communicate": {
+            "title": "KOMUNIKACJA",
+            "description": "W jaki sposób drużyna przedstawia swój proces projektowy i strategię?",
+            "fields": {
+              "cooperative-strategy": {
+                "criterion": "Drużyna jasno wyjaśnia strategię współpracy w grze między rolami graczy oraz z drugą drużyną"
+              },
+              "contribution": {
+                "criterion": "Drużyna wyjaśnia, w jaki sposób wszyscy jej członkowie znacząco przyczyniają się do procesu Engineering Design"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

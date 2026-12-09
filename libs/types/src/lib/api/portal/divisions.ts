@@ -3,7 +3,8 @@ import { z } from 'zod';
 export const PortalDivisionResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
-  color: z.string().nullable()
+  color: z.string().nullable(),
+  futureEdition: z.boolean()
 });
 
 export type Division = z.infer<typeof PortalDivisionResponseSchema>;
@@ -14,7 +15,7 @@ export const PortalAwardResponseSchema = z.object({
   type: z.enum(['PERSONAL', 'TEAM']),
   showPlaces: z.boolean(),
   place: z.number(),
-  winner: z.string().optional()
+  winner: z.string().nullable().optional()
 });
 
 const Team = z.object({
@@ -32,6 +33,11 @@ const Location = z.object({
   name: z.string()
 });
 
+const TableLocation = Location.extend({
+  pairKey: z.string(),
+  side: z.string()
+});
+
 export type Award = z.infer<typeof PortalAwardResponseSchema>;
 
 export const PortalAwardsResponseSchema = z.array(PortalAwardResponseSchema);
@@ -45,7 +51,7 @@ export const PortalDivisionRobotGameMatchSchema = z.object({
   participants: z.array(
     z.object({
       team: Team.nullable(),
-      table: Location
+      table: TableLocation
     })
   )
 });
