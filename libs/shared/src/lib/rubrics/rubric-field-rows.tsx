@@ -22,10 +22,9 @@ export const RubricCriterionRow: React.FC<RubricCriterionRowProps> = ({ criterio
         {
           borderTop: '1px solid #000',
           borderBottom: 'none',
-          backgroundColor: '#fff',
+          backgroundColor: '#e5e5e5',
           px: '1em',
-          pt: '0.75em',
-          pb: 0
+          py: '0.75em'
         },
         ...(Array.isArray(sx) ? sx : [sx])
       ]}

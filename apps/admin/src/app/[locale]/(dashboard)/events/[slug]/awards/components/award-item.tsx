@@ -109,7 +109,7 @@ export function AwardItem({ award, index }: AwardItemProps) {
                 min={1}
                 max={isUnlimited ? undefined : maxCount}
                 value={awardData?.count || 0}
-                onChange={(_, value) => handleCountChange(value)}
+                onValueChange={value => handleCountChange(value)}
                 helperText={
                   isUnlimited ? t('limits.unlimited') : t('limits.maximum', { count: maxCount })
                 }
