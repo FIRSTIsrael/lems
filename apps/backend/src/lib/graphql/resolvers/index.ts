@@ -1,4 +1,4 @@
-import { GraphQLScalarType, Kind, ValueNode } from 'graphql';
+import { ConstValueNode, GraphQLScalarType, Kind } from 'graphql';
 import db from '../../database';
 import { eventResolvers, type EventGraphQL } from './events/resolver';
 import { divisionResolver } from './divisions/resolver';
@@ -67,7 +67,7 @@ import { practiceTablesScheduleResolver } from './practice-tables/schedule';
 import { practiceTableAssignmentTeamResolver } from './divisions/practice-table-assignment-team.js';
 
 // JSON scalar resolver - passes through any valid JSON value
-function parseJsonLiteral(ast: ValueNode): unknown {
+function parseJsonLiteral(ast: ConstValueNode): unknown {
   switch (ast.kind) {
     case Kind.STRING:
     case Kind.BOOLEAN:
@@ -91,9 +91,9 @@ function parseJsonLiteral(ast: ValueNode): unknown {
 const JSONScalar = new GraphQLScalarType({
   name: 'JSON',
   description: 'Arbitrary JSON value',
-  serialize: (value: unknown) => value,
-  parseValue: (value: unknown) => value,
-  parseLiteral: parseJsonLiteral
+  coerceOutputValue: (value: unknown) => value,
+  coerceInputValue: (value: unknown) => value,
+  coerceInputLiteral: parseJsonLiteral
 });
 
 export const resolvers = {

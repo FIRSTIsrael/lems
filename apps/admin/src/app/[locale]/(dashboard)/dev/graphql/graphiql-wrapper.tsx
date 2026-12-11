@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { GraphiQL } from 'graphiql';
 import { createGraphiQLFetcher } from '@graphiql/toolkit';
-import { ToolbarButton } from '@graphiql/react';
+import { GraphQLLogoIcon, ToolbarButton } from '@graphiql/react';
 import {
   Dialog,
   DialogTitle,
@@ -77,29 +77,30 @@ export default function GraphiQLWrapper() {
 
   return (
     <>
-      <GraphiQL fetcher={fetcher} defaultEditorToolsVisibility={true}>
-        <GraphiQL.Toolbar>
-          {({ prettify, copy, merge }) => (
-            <>
-              {prettify}
-              {merge}
-              {copy}
-              <ToolbarButton
-                onClick={handleTokenDialogOpen}
-                label={
-                  authToken ? 'Manage authentication token (active)' : 'Set authentication token'
-                }
-              >
-                <KeyIcon
-                  className="graphiql-toolbar-icon"
-                  aria-hidden="true"
-                  style={{ color: authToken ? '#10a37f' : undefined }}
-                />
-              </ToolbarButton>
-            </>
-          )}
-        </GraphiQL.Toolbar>
-      </GraphiQL>
+      {/* GraphiQL 6 has no custom toolbar slot (prettify/merge/copy are built in), so the
+          auth token button lives in the top bar's brand slot, after the default logo. */}
+      <GraphiQL
+        fetcher={fetcher}
+        defaultEditorToolsVisibility={true}
+        brand={
+          <>
+            <GraphQLLogoIcon className="graphiql-top-bar-logo" aria-hidden="true" />
+            <span className="graphiql-top-bar-wordmark">GraphiQL</span>
+            <ToolbarButton
+              onClick={handleTokenDialogOpen}
+              label={
+                authToken ? 'Manage authentication token (active)' : 'Set authentication token'
+              }
+            >
+              <KeyIcon
+                className="graphiql-toolbar-icon"
+                aria-hidden="true"
+                style={{ color: authToken ? '#10a37f' : undefined }}
+              />
+            </ToolbarButton>
+          </>
+        }
+      />
 
       <Dialog open={tokenDialogOpen} onClose={handleTokenDialogClose} maxWidth="sm" fullWidth>
         <DialogTitle>Authentication Token</DialogTitle>
