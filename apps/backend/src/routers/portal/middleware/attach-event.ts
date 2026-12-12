@@ -25,17 +25,13 @@ export const attachEvent = () => {
         return;
       }
 
-      if (!settings) {
-        res.status(404).json({ error: 'EVENT_NOT_FOUND' });
-        return;
-      }
-
-      if (!settings.visible) {
+      if (!settings?.visible) {
         res.status(404).json({ error: 'EVENT_NOT_FOUND' });
         return;
       }
 
       (req as PortalEventRequest).eventId = settings.event_id;
+      res.locals.eventSettings = settings;
 
       next();
     } catch (error) {

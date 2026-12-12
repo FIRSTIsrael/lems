@@ -8,7 +8,12 @@ import {
 } from '@lems/database';
 import { getPairedParticipant } from '@lems/shared/utils';
 import type { Edition } from '@lems/shared/edition';
-import { AgendaEvent, TeamJudgingSession, TeamRobotGameMatch } from '@lems/types/api/portal';
+import {
+  AgendaEvent,
+  TeamActivityStatusSchema,
+  TeamJudgingSession,
+  TeamRobotGameMatch
+} from '@lems/types/api/portal';
 import { toPairableTable } from '../../../../lib/table-pairs';
 import { makePortalTeamResponse } from '../../teams/util';
 
@@ -27,6 +32,7 @@ export const makePortalTeamJudgingSessionResponse = (
 
   return {
     id: session.id,
+    status: TeamActivityStatusSchema.parse(session.status),
     scheduledTime: session.scheduled_time,
     room: { id: room.id, name: room.name }
   };
@@ -71,6 +77,7 @@ export const makePortalTeamRobotGameMatchResponse = (
     round: match.round,
     number: match.number,
     stage: match.stage,
+    status: match.status,
     scheduledTime: match.scheduled_time,
     table: { id: table.id, name: table.name },
     tablePartner

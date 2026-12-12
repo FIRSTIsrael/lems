@@ -42,7 +42,7 @@ export const AwardRow: React.FC<AwardRowProps> = ({ awardName, awardList, teams 
           }
           const isTeamAward = award.type === 'TEAM';
           const team = isTeamAward ? teams.find(t => t.id === award.winner) : null;
-          const winnerText = team ? `${team.name} #${team.number}` : (award.winner as string);
+          const winnerText = team ? `${team.name} #${team.number}` : award.winner;
 
           const trophyColor = getColorByPlace(award.place);
 

@@ -2,6 +2,12 @@ import { z } from 'zod';
 import { PortalSeasonResponseSchema } from './seasons';
 import { PortalDivisionResponseSchema } from './divisions';
 
+export const PortalTodayEventSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  location: z.string()
+});
+
 export const PortalTeamResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -11,12 +17,13 @@ export const PortalTeamResponseSchema = z.object({
   city: z.string(),
   coordinates: z.string().nullable(),
   region: z.string(),
-  slug: z.string()
+  slug: z.string(),
+  todayEvents: z.array(PortalTodayEventSchema).optional()
 });
 
 export const PortalTeamSummaryResponseSchema = z.object({
   ...PortalTeamResponseSchema.shape,
-  lastCompetedSeason: PortalSeasonResponseSchema
+  lastCompetedSeason: PortalSeasonResponseSchema.nullable()
 });
 
 export type Team = z.infer<typeof PortalTeamResponseSchema>;
@@ -31,6 +38,9 @@ export const PortalTeamEventResultSchema = z.object({
   eventName: z.string(),
   eventSlug: z.string(),
   eventDate: z.string(),
+  endDate: z.string(),
+  timezone: z.string(),
+  completed: z.boolean(),
   published: z.boolean(),
   results: z
     .object({
@@ -46,7 +56,7 @@ export const PortalTeamEventResultSchema = z.object({
           score: z.number()
         })
       ),
-      robotGameRank: z.number(),
+      robotGameRank: z.number().nullable(),
       futureEdition: z.boolean()
     })
     .nullable()
@@ -56,11 +66,14 @@ export type TeamEventResult = z.infer<typeof PortalTeamEventResultSchema>;
 
 export const PortalTeamEventResultsSchema = z.array(PortalTeamEventResultSchema);
 
+export const TeamActivityStatusSchema = z.enum(['not-started', 'in-progress', 'completed']);
+
 export const TeamRobotGameMatchSchema = z.object({
   id: z.string(),
   round: z.number(),
   number: z.number(),
   stage: z.string(),
+  status: TeamActivityStatusSchema,
   scheduledTime: z.coerce.date(),
   table: z.object({
     id: z.string(),
@@ -92,6 +105,7 @@ export type AgendaEvent = z.infer<typeof AgendaEventSchema>;
 
 export const TeamJudgingSessionSchema = z.object({
   id: z.string(),
+  status: TeamActivityStatusSchema,
   scheduledTime: z.coerce.date(),
   room: z.object({
     id: z.string(),
@@ -102,6 +116,7 @@ export const TeamJudgingSessionSchema = z.object({
 export type TeamJudgingSession = z.infer<typeof TeamJudgingSessionSchema>;
 
 export const TeamRobotPerformanceSchema = z.object({
+  stage: z.enum(['PRACTICE', 'RANKING']).nullable(),
   scores: z.array(z.number().nullable()),
   highestScore: z.number().nullable(),
   robotGameRank: z.number().nullable()
@@ -114,7 +129,12 @@ export const PortalTeamAtEventDataSchema = z.object({
   event: z.object({
     id: z.string(),
     name: z.string(),
-    slug: z.string()
+    slug: z.string(),
+    timezone: z.string(),
+    startDate: z.coerce.date(),
+    endDate: z.coerce.date(),
+    completed: z.boolean(),
+    published: z.boolean()
   }),
   division: PortalDivisionResponseSchema
 });

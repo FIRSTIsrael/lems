@@ -1,66 +1,60 @@
 {
   "pages": {
+    "season": {
+      "empty": "טרם פורסמה עונה. האירועים יופיעו כאן לאחר פרסום העונה.",
+      "error": "לא ניתן לטעון את העונה כרגע.",
+      "retry": "נסו שוב",
+      "loading": "טעינת העונה"
+    },
     "index": {
-      "hero": {
-        "title": "ברוכים הבאים לפורטל האירועים",
-        "subtitle": "גלו אירועים קרובים של <i>FIRST</i> LEGO League Challenge"
-      },
       "events": {
-        "active-events": "אירועים פעילים",
-        "no-active-events": "אין אירועים פעילים כרגע",
-        "no-events": "לא נמצאו אירועים",
-        "upcoming-events": "אירועים קרובים",
-        "past-events": "אירועים קודמים",
-        "view-all-events": "צפייה בכל האירועים",
-        "event-date": "תאריך האירוע",
-        "location": "מיקום",
         "teams-registered": "{count} קבוצות רשומות",
-        "registration-open": "הרשמה פתוחה",
-        "registration-closed": "הרשמה סגורה",
         "view-event": "צפייה באירוע",
         "view-results": "צפייה בתוצאות",
         "view-details": "פרטים נוספים",
-        "more-events": "ועוד {count} אירועים {variant}...",
         "status-completed": "הושלם",
         "status-upcoming": "קרוב",
-        "unofficial-event": "אירוע לא רשמי"
+        "unofficial-event": "אירוע לא רשמי",
+        "today": "היום"
       },
       "search": {
-        "title": "חיפוש קבוצות ואירועים",
-        "placeholder": "חפשו קבוצות או אירועים...",
-        "start-typing": "התחילו להקליד כדי לחפש",
-        "search-hint": "חפשו לפי שם קבוצה, מספר, עיר, שם אירוע או מיקום",
+        "title": "חיפוש קבוצה או אירוע",
+        "search-hint": "אפשר לחפש גם לפי מספר קבוצה",
         "searching": "מחפש...",
-        "no-results": "לא נמצאו תוצאות",
-        "no-results-hint": "לא נמצאו תוצאות עבור \"{query}\". נסו מילות מפתח אחרות.",
-        "results-count": "{count} תוצאות",
-        "more-results": "+{count} תוצאות נוספות",
-        "type-team": "קבוצה",
+        "no-results": "לא מצאנו התאמה. נסו שם או מספר אחר.",
         "type-event": "אירוע",
-        "error": "שגיאה בחיפוש: {error}"
-      },
-      "quick-actions": {
-        "title": "פעולות מהירות",
-        "robot-scorer": "מחשבון ניקוד משחק הרובוט",
-        "robot-scorer-description": "ניקוד מקצי רובוט",
-        "browse-events": "עיון באירועים",
-        "browse-events-description": "מצאו וחקרו אירועים"
+        "error": "החיפוש לא זמין כרגע. נסו שוב.",
+        "min-length": "הקלידו עוד תו אחד",
+        "clear": "ניקוי החיפוש"
       },
       "resources": {
-        "title": "משאבים וקישורים",
-        "fll-website": "מפת משאבים",
-        "fll-website-description": "מצאו משאבים ומדריכים שימושיים",
-        "fll-website-link": "https://firstisrael.org.il/fll/challenge",
-        "github": "GitHub",
-        "github-description": "צפו בקוד המקור ותרמו לפרויקט",
-        "resource-map": "מפת משאבים",
-        "resource-map-description": "מצאו משאבים ומדריכים שימושיים"
+        "fll-website-link": "https://firstisrael.org.il/fll/challenge"
+      },
+      "home": {
+        "title": "יום התחרות שלכם",
+        "intro": "חפשו קבוצה או אירוע כדי לראות את לוח הזמנים והניקוד.",
+        "season": "עונת <name>{season}</name>",
+        "today": "היום",
+        "upcoming": "בקרוב",
+        "recent": "הסתיים",
+        "results": "תוצאות",
+        "open": "לפרטי האירוע",
+        "scoreboard": "לוח תוצאות",
+        "viewResults": "לתוצאות",
+        "all": "לכל האירועים",
+        "empty": "עדיין אין אירועים בעונה הזו.",
+        "stale": "לא הצלחנו לרענן את רשימת האירועים. מוצג העדכון האחרון.",
+        "back": "חזרה לקבוצה <number>{numberValue}</number>",
+        "forget": "הסרת הקיצור לקבוצה",
+        "resources": "אתר התוכנית",
+        "source": "קוד המקור ב-GitHub",
+        "teams": "{count, plural, one {קבוצה אחת} other {# קבוצות}}"
       }
     },
     "teams": {
       "title": "קבוצות <i>FIRST</i> LEGO League Challenge",
       "search": {
-        "placeholder": "חיפוש קבוצות..."
+        "placeholder": "שם קבוצה או מספר"
       },
       "region": {
         "label": "מדינה",
@@ -73,38 +67,32 @@
       "no-results": {
         "title": "לא נמצאו תוצאות שתואמות לחיפוש",
         "message": "נסו לחפש במילים אחרות או לשנות את המדינה"
-      }
+      },
+      "loading": "טעינת הקבוצות",
+      "error": "לא ניתן לטעון את הקבוצות כרגע.",
+      "retry": "נסו שוב"
     },
     "events": {
       "title": "אירועי <i>FIRST</i> LEGO League Challenge",
       "select-season": "בחרו עונה",
-      "stats": {
-        "active": "פעילים",
-        "upcoming": "מתקרבים"
-      },
       "search": {
-        "title": "חיפוש וסינון אירועים",
-        "placeholder": "חפשו אירועים לפי שם או מיקום...",
-        "results-count": "נמצאו {count} אירועים"
+        "placeholder": "שם אירוע או מיקום"
       },
       "filters": {
         "all": "כל האירועים ({count})",
-        "active": "פעילים ({count})",
-        "upcoming": "מתקרבים ({count})",
-        "past": "עברו ({count})"
-      },
-      "region": {
-        "label": "מדינה",
-        "all": "כל המדינות",
-        "current-all": "מציג אירועים מכל המדינות",
-        "current": "מציג אירועים מהמדינה {region}"
+        "active": "היום ({count})",
+        "upcoming": "קרובים ({count})",
+        "past": "הסתיימו ({count})"
       },
       "no-events": {
         "title": "לא נמצאו אירועים",
         "search-message": "אין אירועים התואמים לקריטריוני החיפוש. נסו לשנות את מילות החיפוש.",
         "filter-message": "אין אירועים התואמים למסנן שנבחר.",
         "clear-search": "נקה חיפוש"
-      }
+      },
+      "filter-label": "סינון אירועים",
+      "loading": "טעינת האירועים",
+      "error": "לא ניתן לטעון את האירועים כרגע."
     },
     "team": {
       "not-found": {
@@ -112,41 +100,12 @@
         "description": "הקבוצה שאתה מחפש לא קיימת במאגר הנתונים שלנו.",
         "back-to-teams": "חזרה לקבוצות"
       },
-      "info": {
-        "from": "מ{city}",
-        "last-competed": "התחרתה לאחרונה בעונת {season}"
-      },
-      "navigation": {
-        "team-info": "מידע על הקבוצה",
-        "event-results": "תוצאות אירועים"
-      },
-      "results": {
-        "title": "תוצאות אירועים",
-        "awards-title": "פרסים והישגים",
-        "winner": "זוכה"
-      },
-      "title": "{name} #{number}",
       "team-logo-alt": "לוגו של קבוצה {number}",
       "events": {
-        "event-summary": "תוצאות האירוע",
-        "highest-score": "הניקוד הגבוה ביותר",
-        "match-results": "תוצאות מקצים",
-        "match-number": "מקצה {number}",
-        "robot-game-rank": "דירוג במשחק הרובוט",
-        "award": "פרס",
-        "event-performance": "תוצאות אירוע",
-        "view-details": "פרטים נוספים",
-        "event-in-progress": "אירוע בעיצומו",
-        "view-live-data": "צפייה בנתונים חיים",
-        "view-event-details": "צפייה בפרטי האירוע",
-        "view-event-results": "לצפייה בתוצאות האירוע",
-        "no-events-this-season": "הקבוצה עדיין לא התחרתה באירועים בעונה זו."
+        "robot-game-rank": "דירוג במשחק הרובוט"
       }
     },
     "event": {
-      "general-info": "מידע כללי",
-      "event-date": "תאריך האירוע",
-      "location": "מיקום",
       "navigation": {
         "directions": "ניווט למקום",
         "show-map": "הצגה במפה",
@@ -154,7 +113,6 @@
       },
       "teams": "קבוצות",
       "team": "קבוצה",
-      "division": "בית",
       "not-found": {
         "title": "האירוע לא נמצא",
         "description": "האירוע שאתה מחפש לא קיים במסד הנתונים שלנו.",
@@ -173,12 +131,10 @@
         "field-schedule": "לוח זמנים זירה",
         "judging-schedule": "לוח זמנים שיפוט",
         "agenda": "סדר יום",
-        "general-schedule": "לוח זמנים כללי",
         "practice-tables": "שולחנות אימונים"
       },
       "scoreboard": {
         "rank": "דירוג",
-        "best-score": "ניקוד מירבי",
         "match": "מקצה",
         "match-scores": "תוצאות מקצים",
         "no-data": "אין נתוני לוח תוצאות זמינים"
@@ -187,7 +143,6 @@
         "round": "סיבוב {number} - {stage}",
         "match": "מקצה",
         "time": "שעה",
-        "table": "שולחן",
         "no-data": "אין לוח זמנים זמין לזירה"
       },
       "judging-schedule": {
@@ -195,10 +150,6 @@
         "no-data": "אין לוח זמנים זמין לשיפוט"
       },
       "awards": {
-        "team-awards": "פרסי קבוצות",
-        "personal-awards": "פרסים אישיים",
-        "advancement": "זכאים להעפלה",
-        "place": "מקום {place}",
         "no-data": "טרם הוכרזו פרסים"
       },
       "agenda": {
@@ -208,14 +159,11 @@
           "teams": "קבוצות"
         }
       },
-      "division-teams": "קבוצות {divisionName}",
-      "region": "מדינה",
       "practice-tables": {
         "title": "שולחנות אימונים",
         "description": "{tables, plural, =1 {שולחן אימון אחד} other {#שולחנות אימונים}} זמינים עם סלוטים של {duration} דקות",
         "time": "שעה",
         "table": "שולחן",
-        "blocked": "לא זמין",
         "available": "זמין",
         "unavailable": "לא זמין",
         "side": "צד {side}",
@@ -234,60 +182,19 @@
         "back-to-event": "חזרה לאירוע",
         "retry": "ניסיון נוסף"
       },
-      "header": {
-        "back-to-event": "חזרה לאירוע",
-        "rank": "דירוג במשחק הרובוט #{rank}",
-        "best-score": "הניקוד הגבוה ביותר: {score}"
-      },
-      "performance": {
-        "title": "ביצועי רובוט",
-        "event-summary": "סיכום אירוע",
-        "match-scores": "ניקוד משחק הרובוט",
-        "match-number": "מקצה {number}",
-        "match-results": "תוצאות מקצים",
-        "points": "{score} נקודות",
-        "best-score": "הניקוד הגבוה ביותר",
-        "highest-score": "הניקוד הגבוה ביותר",
-        "robot-rank": "דירוג משחק רובוט",
-        "robot-game-rank": "דירוג במשחק הרובוט",
-        "award": "פרס",
-        "no-scores": "אין ניקודים זמינים עדיין",
-        "no-data": "אין נתוני ביצועים זמינים עדיין"
-      },
       "awards": {
         "title": "פרסים",
-        "place-suffix": {
-          "1": "מקום ראשון",
-          "2": "מקום שני",
-          "3": "מקום שלישי",
-          "other": "מקום {place}"
-        },
-        "no-awards": "לא פורסמו פרסים לאירוע זה"
-      },
-      "schedule": {
-        "title": "לוח זמנים",
-        "field-matches": "מקצי זירה",
-        "judging-sessions": "מפגש שיפוט",
-        "match-type": "מקצה {stage} #{number} - שולחן {table}",
-        "judging-session": "מפגש שיפוט - חדר {room}",
-        "practice-table": "שולחן אימון {tableNumber}",
-        "practice-table-location": "שולחן אימון {tableNumber}",
-        "practice-table-side": "שולחן אימון {tableNumber} – {side}",
-        "practice-table-side-location": "שולחן אימון {tableNumber} – {side}",
-        "no-matches": "אין מקצים מתוכננים",
-        "no-judging": "אין מפגשי שיפוט מתוכננים",
-        "no-schedule": "אין לוח זמנים זמין"
+        "place": "{place, plural, =1 {מקום ראשון} =2 {מקום שני} =3 {מקום שלישי} other {מקום #}}"
       }
     },
     "tools": {
       "edition": {
         "founders": "מהדורת המייסדים",
-        "future": "מהדורת העתיד"
+        "future": "מהדורת העתיד",
+        "label": "מהדורה"
       },
       "scorer": {
         "title": "מחשבון ניקוד",
-        "no-equipment-constraint-title": "מגבלת ”ללא מגע ציוד של הקבוצה“:",
-        "no-equipment-constraint": "כאשר סמל זה מופיע בפינה השמאלית העליונה של משימה, החוק הבא חל: דגם משימה אינו יכול לקבל נקודות אם הוא נוגע בציוד בסיום המקצה.",
         "score": "{points} נק'",
         "season": "עונה"
       },
@@ -296,12 +203,9 @@
         "navigation": {
           "title": "תחומי שיפוט"
         },
-        "actions": {
-          "reset": "איפוס המחוון"
-        },
         "field-notes-label": "הערות",
         "field-notes-placeholder": "כיצד הקבוצה הצטיינה?",
-        "mobile-placeholder": "סמנו ניקוד...",
+        "mobile-placeholder": "עדיין לא דורג",
         "mobile-feedback": "משוב"
       }
     }
@@ -309,10 +213,16 @@
   "layouts": {
     "main": {
       "app-bar": {
+        "home": "דף הבית של FIRST",
+        "menu": "תפריט ניווט",
         "teams": "קבוצות",
         "events": "אירועים",
         "scorer": "מחשבון ניקוד",
-        "rubrics": "מחווני שיפוט"
+        "rubrics": "מחווני שיפוט",
+        "skip": "דילוג לתוכן",
+        "navigation": "ניווט ראשי",
+        "close": "סגירה",
+        "language": "שפה"
       }
     }
   },
@@ -321,5 +231,120 @@
       "max": "הניקוד הגבוה ביותר",
       "average": "ניקוד ממוצע"
     }
+  },
+  "teamSearch": {
+    "placeholder": "מספר קבוצה, שם או עיר",
+    "today": "היום",
+    "choose": "בחרו אירוע להיום",
+    "schedule": "לו״ז ותוצאות",
+    "profile": "פרופיל הקבוצה"
+  },
+  "teamDay": {
+    "next": "המקצה הבא",
+    "playing": "המקצה הנוכחי",
+    "planned": "שעה מתוכננת",
+    "table": "שולחן",
+    "judging": "מפגש שיפוט",
+    "room": "חדר",
+    "practiceTable": "שולחן אימון",
+    "before": "לפני המקצה",
+    "match": "מקצה דירוג {number}",
+    "practice": "מקצה אימון {number}",
+    "round": "סבב {round}",
+    "score": "ניקוד הקבוצה",
+    "practiceScore": "ניקוד באימון",
+    "rank": "דירוג בבית",
+    "awaitScore": "עדיין אין ניקוד",
+    "noScore": "לא נרשם ניקוד",
+    "noMore": "אין עוד מקצים לקבוצה",
+    "results": "תוצאות הקבוצה",
+    "pending": "התחרות הסתיימה. התוצאות הסופיות עדיין לא פורסמו.",
+    "later": "בהמשך היום",
+    "schedule": "לוח הזמנים של הקבוצה",
+    "more": "ללוח הזמנים המלא",
+    "less": "הסתרת פעילויות קודמות",
+    "noSchedule": "לוח הזמנים עדיין לא פורסם",
+    "noHistory": "אין לוח זמנים לאירוע הזה",
+    "behind": "השעה המתוכננת עברה. כדאי לבדוק בזירה אם חל שינוי.",
+    "updated": "עודכן ב-{time}",
+    "refresh": "רענון",
+    "stale": "לא הצלחנו לרענן את הנתונים. כרגע מוצג העדכון האחרון.",
+    "error": "לא הצלחנו לטעון את פרטי הקבוצה.",
+    "scheduleError": "לא הצלחנו לטעון את לוח הזמנים.",
+    "scoreError": "לא הצלחנו לטעון את הניקוד.",
+    "awardsError": "לא הצלחנו לטעון את הפרסים.",
+    "share": "העתקת קישור",
+    "copied": "הקישור הועתק",
+    "copyFailed": "אפשר להעתיק את הקישור משורת הכתובת",
+    "profile": "לפרופיל הקבוצה",
+    "timezone": "כל השעות לפי שעון האירוע",
+    "tools": "כלי תרגול",
+    "practiceNote": "התרגול נשמר רק במכשיר הזה ולא משפיע על תוצאות התחרות.",
+    "noMatches": "אין כרגע מקצים בלוח הזמנים של הקבוצה",
+    "backToTeam": "חזרה ללו״ז ולניקוד של הקבוצה"
+  },
+  "profile": {
+    "today": "היום",
+    "upcoming": "אירועים קרובים",
+    "past": "אירועים קודמים",
+    "results": "תוצאות הקבוצה",
+    "details": "פרטי האירוע",
+    "schedule": "לוח הזמנים של הקבוצה",
+    "unpublished": "התוצאות טרם פורסמו",
+    "empty": "עדיין אין אירועים להצגה לקבוצה זו.",
+    "retry": "נסו שוב"
+  },
+  "roster": {
+    "teams": "קבוצות באירוע",
+    "all": "קבוצות מכל הבתים",
+    "search": "חיפוש לפי מספר קבוצה או שם",
+    "noMatches": "לא נמצאו קבוצות מתאימות. נסו מספר או שם אחר.",
+    "empty": "עדיין אין קבוצות להצגה באירוע זה."
+  },
+  "practiceTools": {
+    "resetScore": "איפוס הניקוד",
+    "resetRubrics": "איפוס כל המחוונים",
+    "scoreWarning": "כל התשובות בדף הניקוד הנוכחי יימחקו מהמכשיר. אי אפשר לבטל את הפעולה.",
+    "rubricWarning": "כל הדירוגים, ההערות והמשובים בכל תחומי השיפוט של המהדורה הזו יימחקו מהמכשיר. אי אפשר לבטל את הפעולה.",
+    "reset": "איפוס",
+    "cancel": "ביטול",
+    "close": "סגירה",
+    "failed": "האיפוס נכשל. אפשר לנסות שוב.",
+    "timer": "שעון עצר",
+    "start": "הפעלת השעון",
+    "pause": "השהיה",
+    "resume": "המשך",
+    "stop": "עצירה ואיפוס השעון",
+    "resetTimer": "איפוס השעון",
+    "next": "לשלב הבא",
+    "previous": "לשלב הקודם",
+    "restartStage": "התחלת השלב מחדש",
+    "remaining": "זמן שנותר למפגש",
+    "missions": "משימות",
+    "jump": "מעבר למשימה",
+    "errors": "שגיאות בניקוד",
+    "equipment": "כדי לקבל ניקוד, בסיום המקצה אסור שציוד ייגע בחלק כלשהו של דגם המשימה.",
+    "fields": {
+      "problem": "הגדרת הבעיה",
+      "research": "מחקר ומקורות מידע",
+      "plan": "תוכנית העבודה",
+      "participation": "השתתפות כל חברי הקבוצה בפיתוח",
+      "innovation": "החדשנות בפתרון",
+      "model": "דגם או שרטוט של הפתרון",
+      "share": "שיתוף הפתרון עם אחרים",
+      "improve": "שיפורים בעקבות משוב",
+      "explanation": "הסבר הפתרון והשפעתו",
+      "pride": "גאווה והתלהבות מעבודת הקבוצה",
+      "strategy": "אסטרטגיית המשימות",
+      "resources": "משאבים לבנייה ולתכנות",
+      "contribution": "רעיונות מכל חברי הקבוצה",
+      "skills": "מיומנויות בנייה ותכנות",
+      "attachments": "חדשנות ותפקיד החיבורים לרובוט",
+      "code": "קוד ושימוש בחיישנים",
+      "test": "בדיקות חוזרות של הרובוט והקוד",
+      "robotImprove": "שיפורים בעקבות בדיקות",
+      "robotExplanation": "הסבר התהליך והלקחים"
+    },
+    "progress": "דירגתם {done} מתוך {total} סעיפים"
   }
 }

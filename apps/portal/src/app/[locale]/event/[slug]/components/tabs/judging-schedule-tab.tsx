@@ -98,8 +98,8 @@ export const JudgingScheduleTab = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {groupedSessions.map((session, sessionIndex) => (
-                  <TableRow key={sessionIndex} sx={{ bgcolor: 'white' }}>
+                {groupedSessions.map(session => (
+                  <TableRow key={session.time} sx={{ bgcolor: 'white' }}>
                     <TableCell align="center">
                       <Typography
                         sx={{

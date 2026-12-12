@@ -1,103 +1,67 @@
 'use client';
 
-import React from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Box, Paper, Stack, Typography, Avatar } from '@mui/material';
-import { LocationOn as LocationIcon, CalendarToday as CalendarIcon } from '@mui/icons-material';
-import { Element } from 'react-scroll';
+import { Stack, Typography } from '@mui/material';
+import type { Season, TeamSummary } from '@lems/types/api/portal';
 import { Flag } from '@lems/shared/components/flag';
-import { useTeam } from './team-context';
+import { PageHeading } from '../../../../../ui/page-heading';
+import { TeamIdentity } from '../../../../../ui/directory-rows';
+import { SeasonField } from '../../../../../ui/season-field';
 
-export const TeamHeader: React.FC = () => {
-  const team = useTeam();
-  const t = useTranslations('pages.team');
+interface TeamHeaderProps {
+  team: TeamSummary;
+  seasons: Season[];
+  season?: Season;
+}
+
+export function TeamHeader({ team, seasons, season }: TeamHeaderProps) {
+  const t = useTranslations('pages.events');
+  const router = useRouter();
+  const search = useSearchParams();
+
+  function changeSeason(value: string) {
+    const params = new URLSearchParams(search);
+    params.set('season', value);
+    router.push(`?${params}`, { scroll: false });
+  }
 
   return (
-    <Element name="team-info">
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Stack
-          direction="row"
-          spacing={2}
-          sx={{
-            alignItems: 'center',
-            mb: 2
-          }}
-        >
-          <Avatar
-            variant="square"
-            src={team.logoUrl ?? '/assets/default-avatar.svg'}
-            alt={t('team-logo-alt', { number: team.number })}
-            sx={{ width: 72, height: 72, objectFit: 'cover' }}
+    <PageHeading
+      title={<TeamIdentity team={team} flag={<Flag region={team.region} size={24} />} />}
+      actions={
+        season &&
+        seasons.length > 1 && (
+          <SeasonField
+            label={t('select-season')}
+            value={season.slug}
+            seasons={seasons}
+            onChange={changeSeason}
           />
-
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{
-              alignItems: 'center'
-            }}
-          >
-            <Typography
-              variant="h4"
-              component="h1"
-              sx={{
-                fontWeight: '500'
-              }}
-            >
-              {t('title', { number: team.number, name: team.name })}
-            </Typography>
-            <Flag region={team.region} size={30} />
-          </Stack>
-        </Stack>
-
-        <Box sx={{ display: 'flex', gap: 4, flexDirection: { xs: 'column', md: 'row' } }}>
-          <Stack spacing={2}>
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{
-                alignItems: 'flex-start'
-              }}
-            >
-              <LocationIcon sx={{ fontSize: 20, mt: 0.2, color: 'text.secondary' }} />
-              <Box>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontWeight: '500'
-                  }}
-                >
-                  {t('info.from', { city: team.city })}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    mt: 0.5
-                  }}
-                >
-                  {team.affiliation}
-                </Typography>
-              </Box>
-            </Stack>
-
-            {team.lastCompetedSeason && (
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems: 'center'
-                }}
-              >
-                <CalendarIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
-                <Typography variant="body2">
-                  {t('info.last-competed', { season: team.lastCompetedSeason.name })}
-                </Typography>
-              </Stack>
-            )}
-          </Stack>
-        </Box>
-      </Paper>
-    </Element>
+        )
+      }
+    >
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
+          color: 'text.secondary',
+          overflowWrap: 'anywhere'
+        }}
+      >
+        <Typography>
+          <bdi>{team.affiliation}</bdi>
+          {team.affiliation && team.city && ' · '}
+          <bdi>{team.city}</bdi>
+        </Typography>
+        {season && seasons.length === 1 && (
+          <Typography>
+            <bdi>{season.name}</bdi>
+          </Typography>
+        )}
+      </Stack>
+    </PageHeading>
   );
-};
+}

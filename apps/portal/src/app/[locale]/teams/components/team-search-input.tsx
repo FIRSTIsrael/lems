@@ -1,14 +1,12 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { TextField, InputAdornment, IconButton } from '@mui/material';
-import { Search as SearchIcon, Clear as ClearIcon } from '@mui/icons-material';
-
-export const MIN_SEARCH_LENGTH = 2;
+import { FilterInput } from '../../../../ui/filter-controls';
+import { minimumQueryLength, normalizeQuery } from '../../../../ui/portal-search-targets';
 
 const normalizeSearch = (value: string) => {
-  const trimmed = value.trim();
-  return trimmed.length >= MIN_SEARCH_LENGTH ? trimmed : '';
+  const term = normalizeQuery(value);
+  return term.length >= minimumQueryLength ? term : '';
 };
 
 interface TeamSearchInputProps {
@@ -54,28 +52,11 @@ export const TeamSearchInput: React.FC<TeamSearchInputProps> = ({
   };
 
   return (
-    <TextField
-      fullWidth
-      size="small"
+    <FilterInput
       placeholder={placeholder}
       value={value}
-      onChange={e => handleInput(e.target.value)}
-      slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon />
-            </InputAdornment>
-          ),
-          endAdornment: value && (
-            <InputAdornment position="end">
-              <IconButton size="small" onClick={handleClear} edge="end">
-                <ClearIcon />
-              </IconButton>
-            </InputAdornment>
-          )
-        }
-      }}
+      onChange={handleInput}
+      onClear={handleClear}
     />
   );
 };

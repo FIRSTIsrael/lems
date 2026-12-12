@@ -48,6 +48,8 @@ export const MobileScoreboard: React.FC<MobileScoreboardProps> = ({
     );
   }
 
+  const matchNumbers = Array.from({ length: matchesPerTeam }, (_, index) => index + 1);
+
   const toggleTeamExpansion = (teamId: string) => {
     if (expandedTeams.includes(teamId)) {
       setExpandedTeams(prev => prev.filter(id => id !== teamId));
@@ -102,7 +104,7 @@ export const MobileScoreboard: React.FC<MobileScoreboardProps> = ({
                   minWidth: 40,
                   fontWeight: 600,
                   bgcolor: getRankColor(),
-                  fontSize: entry.robotGameRank && entry.robotGameRank ? '0.875rem' : '1.125rem',
+                  fontSize: entry.robotGameRank ? '0.875rem' : '1.125rem',
                   color: entry.robotGameRank && entry.robotGameRank <= 3 ? 'white' : 'black',
                   border: entry.robotGameRank && entry.robotGameRank <= 3 ? 'none' : 'black',
                   mr: 2
@@ -179,14 +181,14 @@ export const MobileScoreboard: React.FC<MobileScoreboardProps> = ({
                     gap: 1
                   }}
                 >
-                  {Array.from({ length: matchesPerTeam }, (_, index) => {
-                    const score = entry.scores?.[index];
+                  {matchNumbers.map(matchNumber => {
+                    const score = entry.scores?.[matchNumber - 1];
                     const hasScore = score != null;
                     const isBest =
                       rankingStrategy === 'max' && hasScore && score === entry.maxScore;
                     return (
                       <Box
-                        key={index}
+                        key={matchNumber}
                         sx={{
                           minWidth: 60,
                           p: 1,
@@ -205,7 +207,7 @@ export const MobileScoreboard: React.FC<MobileScoreboardProps> = ({
                             fontSize: '0.7rem'
                           }}
                         >
-                          {t('scoreboard.match')} {index + 1}
+                          {t('scoreboard.match')} {matchNumber}
                         </Typography>
                         <Typography
                           variant="body2"

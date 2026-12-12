@@ -3,7 +3,9 @@
 import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Paper, Tabs, Tab, Box } from '@mui/material';
+import { Tabs, Tab, Box } from '@mui/material';
+import type { EventDetailsDivision } from '@lems/types/api/portal';
+import { DivisionSelector } from './division-selector';
 import { TeamsTab } from './tabs/teams-tab';
 import { DivisionProvider } from './division-data-context';
 import { ScoreboardTab } from './tabs/scoreboard/scoreboard-tab';
@@ -14,88 +16,65 @@ import { AgendaTab } from './tabs/agenda-tab';
 import { PracticeTablesTab } from './tabs/practice-tables-tab';
 import { LoadingTab } from './tabs/loading-tab';
 
-interface DivisionTabBarProps {
-  divisionId: string;
-}
+// Preserve the numeric tab values used by existing event and results links.
+const divisionTabs = [
+  { label: 'quick-links.scoreboard', Content: ScoreboardTab },
+  { label: 'quick-links.awards', Content: AwardsTab },
+  { label: 'quick-links.field-schedule', Content: FieldScheduleTab },
+  { label: 'quick-links.judging-schedule', Content: JudgingScheduleTab },
+  { label: 'quick-links.practice-tables', Content: PracticeTablesTab },
+  { label: 'quick-links.agenda', Content: AgendaTab }
+] as const;
 
-export const DivisionTabBar: React.FC<DivisionTabBarProps> = ({ divisionId }) => {
+export function DivisionTabBar({ divisions }: { divisions: EventDetailsDivision[] }) {
   const t = useTranslations('pages.event');
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const activeTab = parseInt(searchParams.get('tab') || '0', 10);
+  const tab = Number(searchParams.get('tab'));
+  const activeTab = Number.isInteger(tab) && tab > 0 && tab <= divisionTabs.length ? tab : 0;
+  const Content = activeTab ? divisionTabs[activeTab - 1].Content : null;
+  const division = divisions.find(d => d.id === searchParams.get('division')) ?? divisions[0];
 
   const handleTabChange = (newTab: number) => {
-    const params = new URLSearchParams(Array.from(searchParams.entries()));
+    const params = new URLSearchParams(searchParams);
     params.set('tab', newTab.toString());
-    router.replace(`?${params.toString()}`, { scroll: false });
+    router.replace(`?${params}`, { scroll: false });
   };
 
   return (
-    <DivisionProvider divisionId={divisionId}>
-      <Paper sx={{ mb: 3 }}>
-        <Tabs
-          value={activeTab}
-          onChange={(_, value) => handleTabChange(value)}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{ borderBottom: 1, borderColor: 'divider' }}
-        >
-          <Tab label={t('teams')} />
-          <Tab label={t('quick-links.scoreboard')} />
-          <Tab label={t('quick-links.awards')} />
-          <Tab label={t('quick-links.field-schedule')} />
-          <Tab label={t('quick-links.judging-schedule')} />
-          <Tab label={t('quick-links.practice-tables')} />
-          <Tab label={t('quick-links.agenda')} />
-        </Tabs>
-      </Paper>
-      <Box
-        sx={{
-          width: '100%'
-        }}
+    <>
+      <Tabs
+        value={activeTab}
+        onChange={(_, value) => handleTabChange(value)}
+        variant="scrollable"
+        scrollButtons="auto"
+        aria-label={t('quick-links.title')}
+        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
       >
-        {activeTab === 0 && (
-          <Suspense fallback={<LoadingTab />}>
-            <TeamsTab />
-          </Suspense>
-        )}
-
-        {activeTab === 1 && (
-          <Suspense fallback={<LoadingTab />}>
-            <ScoreboardTab />
-          </Suspense>
-        )}
-
-        {activeTab === 2 && (
-          <Suspense fallback={<LoadingTab />}>
-            <AwardsTab />
-          </Suspense>
-        )}
-
-        {activeTab === 3 && (
-          <Suspense fallback={<LoadingTab />}>
-            <FieldScheduleTab />
-          </Suspense>
-        )}
-
-        {activeTab === 4 && (
-          <Suspense fallback={<LoadingTab />}>
-            <JudgingScheduleTab />
-          </Suspense>
-        )}
-
-        {activeTab === 5 && (
-          <Suspense fallback={<LoadingTab />}>
-            <PracticeTablesTab />
-          </Suspense>
-        )}
-        {activeTab === 6 && (
-          <Suspense fallback={<LoadingTab />}>
-            <AgendaTab />
-          </Suspense>
+        <Tab id="event-tab-0" aria-controls="event-panel" label={t('teams')} />
+        {divisionTabs.map(({ label }, index) => (
+          <Tab
+            key={label}
+            id={`event-tab-${index + 1}`}
+            aria-controls="event-panel"
+            label={t(label)}
+          />
+        ))}
+      </Tabs>
+      <Box role="tabpanel" id="event-panel" aria-labelledby={`event-tab-${activeTab}`}>
+        {Content ? (
+          <>
+            <DivisionSelector divisions={divisions} />
+            <Suspense fallback={<LoadingTab />}>
+              <DivisionProvider divisionId={division.id}>
+                <Content />
+              </DivisionProvider>
+            </Suspense>
+          </>
+        ) : (
+          <TeamsTab divisions={divisions} />
         )}
       </Box>
-    </DivisionProvider>
+    </>
   );
-};
+}

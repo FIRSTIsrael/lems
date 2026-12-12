@@ -6,6 +6,8 @@ export const LoadingTab = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
+  const columns = isMobile ? [1, 2, 3] : [1, 2, 3, 4, 5];
+
   return (
     <Paper sx={{ p: 0 }}>
       <Box sx={{ p: 3, pb: 0 }}>
@@ -24,7 +26,7 @@ export const LoadingTab = () => {
 
             {/* Table header skeleton */}
             <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-              {Array.from({ length: isMobile ? 3 : 5 }).map((_, col) => (
+              {columns.map(col => (
                 <Box key={col} sx={{ flex: 1 }}>
                   <Skeleton variant="text" height={24} />
                 </Box>
@@ -34,7 +36,7 @@ export const LoadingTab = () => {
             {/* Table rows skeleton */}
             {[1, 2, 3, 4].map(row => (
               <Box key={row} sx={{ display: 'flex', gap: 1, mb: 1.5 }}>
-                {[1, 2, 3, 4, 5].map(col => (
+                {columns.map(col => (
                   <Box key={col} sx={{ flex: 1 }}>
                     <Skeleton variant="text" height={20} />
                   </Box>
