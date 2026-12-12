@@ -179,8 +179,18 @@
     "profile": "Team profile"
   },
   "teamDay": {
+    "printAsOf": "Schedule as of {date} at {time} (local time at the event).",
+    "printedAt": "Printed on {date} at {time} (local time at the event).",
+    "printLatest": "Follow the link below for live schedule updates.",
+    "activity": "Activity",
+    "location": "Location",
+    "points": "Score",
+    "loading": "Loading team details",
+    "practiceNow": "Practice slot",
+    "judgingNow": "Judging in progress",
     "next": "Next match",
     "playing": "Current match",
+    "awaitingUpdate": "Waiting for a field update",
     "planned": "Scheduled time",
     "table": "Table",
     "judging": "Judging session",

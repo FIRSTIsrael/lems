@@ -24,9 +24,9 @@ export interface TeamActivities {
 
 export type Activity = { key: string; time: number; earlier: boolean } & (
   | { kind: 'match'; match: TeamRobotGameMatch }
-  | { kind: 'judging'; room: string }
+  | { kind: 'judging'; room: string; inProgress: boolean }
   | { kind: 'practice'; assignment: PracticeAssignment }
-  | { kind: 'agenda'; title: string; location: string | null }
+  | { kind: 'agenda'; title: string; location: string | null; end: number }
 );
 
 export function matchForRound(
@@ -40,8 +40,8 @@ export function matchForRound(
 
 // The event sequence number and the team's round number are different identifiers.
 // A score only establishes completion for its own stage and round.
-function hasScore(match: TeamRobotGameMatch, performance?: TeamRobotPerformance) {
-  return performance?.stage === match.stage && performance.scores[match.round - 1] != null;
+export function scoreForMatch(match: TeamRobotGameMatch, performance?: TeamRobotPerformance) {
+  return performance?.stage === match.stage ? performance.scores[match.round - 1] : null;
 }
 
 // Compare YYYY-MM-DD in the venue's time zone, including both days of a multi-day event.
@@ -77,7 +77,7 @@ export function planTeamDay(
     const earlier =
       ended ||
       match.status === 'completed' ||
-      hasScore(match, performance) ||
+      scoreForMatch(match, performance) != null ||
       (match.status !== 'in-progress' &&
         (day.format(time) < today || (!match.status && time < now)));
     entries.push({ kind: 'match', key: 'match-' + match.id, time, earlier, match });
@@ -90,6 +90,7 @@ export function planTeamDay(
       key: 'judging-' + session.id,
       time,
       room: session.room.name,
+      inProgress: session.status === 'in-progress',
       earlier:
         ended || session.status === 'completed' || (time < now && session.status !== 'in-progress')
     });
@@ -105,13 +106,15 @@ export function planTeamDay(
   }
   for (const item of activities?.agenda ?? []) {
     const time = new Date(item.startTime).getTime();
+    const end = time + item.duration * 1000;
     entries.push({
       kind: 'agenda',
       key: 'agenda-' + item.id,
       time,
       title: item.title,
       location: item.location,
-      earlier: ended || time < now
+      end,
+      earlier: ended || end <= now
     });
   }
   entries.sort((a, b) => a.time - b.time);
@@ -123,17 +126,21 @@ export function planTeamDay(
   const liveMatch = pending.find(
     entry => entry.kind === 'match' && entry.match.status === 'in-progress'
   );
-  // A live signal takes precedence over older slots whose scores haven't arrived yet.
-  if (liveMatch) {
+  const dueMatch = pending.findLast(entry => entry.kind === 'match' && entry.time <= now);
+  const latestMatch = liveMatch ?? dueMatch;
+  // Keep older, unconfirmed slots in the full schedule without treating them as scored.
+  if (latestMatch) {
     for (const entry of pending) {
-      if (entry.kind === 'match' && entry.time < liveMatch.time) entry.earlier = true;
+      if (entry.kind === 'match' && entry.time < latestMatch.time) entry.earlier = true;
     }
   }
   const next =
     liveMatch ??
-    pending.find(entry => entry.kind === 'match' && entry.time <= now) ??
     pending.find(entry => entry.kind === 'judging' && session?.status === 'in-progress') ??
+    pending.find(entry => entry.kind === 'practice' && entry.time <= now) ??
+    dueMatch ??
     pending[0];
+  const delayed = !liveMatch && dueMatch && dueMatch.time + 60_000 < now ? dueMatch : undefined;
   const later = entries.filter(entry => !entry.earlier && entry !== next);
   const laterToday =
     later.length > 0 && later.every(entry => entry.time > now && day.format(entry.time) === today);
@@ -145,10 +152,10 @@ export function planTeamDay(
     matches,
     entries,
     next,
+    delayed,
     later,
     laterToday,
     earlier,
-    today,
     day
   };
 }
