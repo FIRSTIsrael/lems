@@ -266,8 +266,7 @@
     "profile": "Team profile",
     "timezone": "Times are local to the event",
     "practiceNote": "Practice stays on this device. It won’t change your competition results.",
-    "noMatches": "No matches are scheduled for this team yet",
-    "backToTeam": "Back to the team schedule and scores"
+    "noMatches": "No matches are scheduled for this team yet"
   },
   "profile": {
     "today": "Today",
