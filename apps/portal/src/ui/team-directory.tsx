@@ -22,6 +22,7 @@ export interface TeamDirectoryProps {
   query: string;
   search: TeamSearch;
   error?: boolean;
+  regionsError?: boolean;
   recent?: RecentTeam;
   onForget?: () => void;
   onQueryChange: (value: string) => void;
@@ -104,6 +105,7 @@ export function TeamDirectory({
   query,
   search,
   error,
+  regionsError,
   recent,
   onForget,
   onQueryChange,
@@ -202,10 +204,10 @@ export function TeamDirectory({
           {t('search.hint')}
         </Typography>
       )}
-      {error && (
+      {(error || regionsError) && (
         <Feedback
           kind="error"
-          message={t(teams?.length ? 'stale' : 'error')}
+          message={error ? t(teams?.length ? 'stale' : 'error') : t('regionsError')}
           action={{ label: t('retry'), onClick: onRetry }}
         />
       )}

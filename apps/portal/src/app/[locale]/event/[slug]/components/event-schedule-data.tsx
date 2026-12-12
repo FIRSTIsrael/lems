@@ -2,41 +2,16 @@
 
 import type { ElementType } from 'react';
 import { useNow } from 'next-intl';
-import useSWR, { unstable_serialize, useSWRConfig } from 'swr';
-import { swrFetcher } from '@lems/shared';
 import type { EventDetails, EventDetailsDivision } from '@lems/types/api/portal';
-import { liveEventOptions } from '../../../hooks/use-realtime-data';
 import { EventSchedule, type ScheduleFilter } from '../../../../../ui/event-schedule';
-import type { ScheduleSource, ScheduleKind } from '../../../../../ui/event-schedule-model';
+import {
+  showsActivity,
+  type ScheduleKind,
+  type ScheduleSource
+} from '../../../../../ui/event-schedule-model';
+import { useDivisionData } from './use-division-data';
 
 export type { ScheduleFilter };
-
-async function fetchSchedule(
-  division: EventDetailsDivision,
-  previous?: ScheduleSource
-): Promise<ScheduleSource> {
-  const failed: ScheduleKind[] = [];
-  const read = async <K extends ScheduleKind>(
-    kind: K,
-    path: string
-  ): Promise<ScheduleSource[K]> => {
-    try {
-      return (await swrFetcher(
-        '/portal/divisions/' + division.id + '/' + path
-      )) as ScheduleSource[K];
-    } catch {
-      failed.push(kind);
-      return previous?.[kind];
-    }
-  };
-  const [field, judging, practice, agenda] = await Promise.all([
-    read('field', 'schedule/field'),
-    read('judging', 'schedule/judging'),
-    read('practice', 'practice-tables'),
-    read('agenda', 'agenda')
-  ]);
-  return { division, field, judging, practice, agenda, failed };
-}
 
 interface Props {
   event: EventDetails;
@@ -48,28 +23,48 @@ interface Props {
   linkComponent: ElementType;
 }
 
-export function EventScheduleData({ event, divisions, ...props }: Props) {
+// Share the same activity cache across filters, including the rounds shown in the agenda.
+function useScheduleActivity<K extends ScheduleKind>(
+  { divisions, filter }: Props,
+  kind: K,
+  path: string
+) {
+  const activity = useDivisionData<ScheduleSource[K]>(divisions, path, showsActivity(filter, kind));
+  return { kind, ...activity };
+}
+
+export function EventScheduleData(props: Props) {
+  const { divisions, ...scheduleProps } = props;
   const now = useNow({ updateInterval: 60_000 });
-  const { cache } = useSWRConfig();
-  const key = ['event-schedule', event.slug, divisions];
-  const { data, mutate, isValidating } = useSWR(
-    key,
-    () => {
-      const previous: ScheduleSource[] | undefined = cache.get(unstable_serialize(key))?.data;
-      return Promise.all(
-        divisions.map((division, index) => fetchSchedule(division, previous?.[index]))
-      );
-    },
-    liveEventOptions
-  );
+  const field = useScheduleActivity(props, 'field', 'schedule/field');
+  const judging = useScheduleActivity(props, 'judging', 'schedule/judging');
+  const practice = useScheduleActivity(props, 'practice', 'practice-tables');
+  const agenda = useScheduleActivity(props, 'agenda', 'agenda');
+  const activities = [field, judging, practice, agenda];
+  const sources = activities.some(activity => activity.isLoading)
+    ? undefined
+    : divisions.map((division, index) => ({
+        division,
+        field: field.data?.[index].value,
+        judging: judging.data?.[index].value,
+        practice: practice.data?.[index].value,
+        agenda: agenda.data?.[index].value,
+        failed: activities
+          .filter(activity => activity.data?.[index].failed)
+          .map(activity => activity.kind)
+      }));
+
   return (
     <EventSchedule
-      {...props}
-      event={event}
-      sources={data}
+      {...scheduleProps}
+      sources={sources}
       now={now.getTime()}
-      refreshing={isValidating}
-      onRetry={() => void mutate()}
+      refreshing={activities.some(activity => activity.isValidating)}
+      onRetry={() => {
+        for (const activity of activities) {
+          if (activity.data?.some(result => result.failed)) void activity.mutate();
+        }
+      }}
     />
   );
 }

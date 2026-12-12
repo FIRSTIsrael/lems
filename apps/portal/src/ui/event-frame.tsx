@@ -46,7 +46,7 @@ export interface EventFrameProps {
   view: EventView;
   roster: Registration[];
   loading?: boolean;
-  partial?: boolean;
+  failedDivisions?: string[];
   stale?: boolean;
   recent?: string;
   onForget: () => void;
@@ -336,7 +336,7 @@ export function EventFrame({
   view,
   roster,
   loading = false,
-  partial = false,
+  failedDivisions = [],
   stale = false,
   recent,
   onForget,
@@ -372,6 +372,9 @@ export function EventFrame({
   const selected = view.division
     ? roster.filter(item => item.division.id === view.division)
     : roster;
+  const partial = failedDivisions.length > 0;
+  const rosterUnavailable =
+    !selected.length && (view.division ? failedDivisions.includes(view.division) : partial);
 
   return (
     <Stack
@@ -536,7 +539,13 @@ export function EventFrame({
           <Box sx={{ mt: 2 }}>
             <Feedback
               kind="error"
-              message={stale ? ui('index.home.stale') : t('partial')}
+              message={
+                rosterUnavailable
+                  ? ui('teams.error')
+                  : stale
+                    ? ui('index.home.stale')
+                    : t('partial')
+              }
               action={{ label: ui('season.retry'), onClick: onRetry }}
             />
           </Box>
@@ -573,7 +582,7 @@ export function EventFrame({
             {view.section === 'teams' ? (
               loading ? (
                 <Feedback kind="loading" message={ui('teams.loading')} />
-              ) : (
+              ) : rosterUnavailable ? null : (
                 <Roster
                   renderFlag={renderFlag}
                   slug={event.slug}
