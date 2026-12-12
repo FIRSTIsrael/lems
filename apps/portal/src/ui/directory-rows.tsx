@@ -1,16 +1,12 @@
 'use client';
 
 import type { ElementType, ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { Avatar, Box, Chip, Stack, Typography, useTheme } from '@mui/material';
-import CalendarTodayOutlined from '@mui/icons-material/CalendarTodayOutlined';
-import CelebrationOutlined from '@mui/icons-material/CelebrationOutlined';
+import { useTranslations } from 'next-intl';
+import { Avatar, Box, Typography, useTheme } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
-import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
-import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 import { visuallyHidden } from '@mui/utils';
-import type { EventSummary, Team } from '@lems/types/api/portal';
+import type { Team } from '@lems/types/api/portal';
 import { teamHref, type TodayEvent } from './portal-search-targets';
 
 export function DirectoryList({ children }: { children: ReactNode }) {
@@ -85,134 +81,6 @@ function DirectoryRow({
         </Typography>
       </Box>
     </li>
-  );
-}
-
-function Metadata({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <Typography
-      component="span"
-      variant="body2"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.75,
-        color: 'text.secondary',
-        '& > svg, & > img': { flexShrink: 0 }
-      }}
-    >
-      {icon}
-      {children}
-    </Typography>
-  );
-}
-
-type EventData = Pick<
-  EventSummary,
-  | 'slug'
-  | 'name'
-  | 'startDate'
-  | 'timezone'
-  | 'location'
-  | 'teamsRegistered'
-  | 'status'
-  | 'official'
-  | 'completed'
-  | 'published'
->;
-
-function EventStatus({ status, completed }: Pick<EventData, 'status' | 'completed'>) {
-  const t = useTranslations('pages.index.events');
-  const today = status === 'active';
-  if (status === 'past' && !completed) return null;
-  const label = today
-    ? t('today')
-    : status === 'past'
-      ? t('status-completed')
-      : t('status-upcoming');
-  return (
-    <Typography
-      component="span"
-      variant="body2"
-      sx={{
-        color: today ? 'error.main' : 'text.secondary',
-        fontWeight: 600,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.75
-      }}
-    >
-      {today && (
-        <Box
-          component="span"
-          sx={{ width: 8, height: 8, bgcolor: 'currentColor', borderRadius: '50%' }}
-        />
-      )}
-      {label}
-    </Typography>
-  );
-}
-
-export function EventRow({
-  event,
-  linkComponent,
-  flag,
-  editionBadge
-}: RowProps & {
-  event: EventData;
-  editionBadge?: ReactNode;
-}) {
-  const locale = useLocale();
-  const t = useTranslations('pages.index.events');
-  const results = event.status === 'past' && event.published;
-  const action =
-    event.status === 'active' ? t('view-event') : results ? t('view-results') : t('view-details');
-  const startDate = new Date(event.startDate);
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeZone: event.timezone
-  }).format(startDate);
-
-  return (
-    <DirectoryRow
-      linkComponent={linkComponent}
-      href={`/event/${encodeURIComponent(event.slug)}${results ? '?tab=1' : ''}`}
-      action={action}
-    >
-      <Stack useFlexGap sx={{ gap: 1 }}>
-        <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-          <Typography
-            variant="h6"
-            component="span"
-            sx={{ fontWeight: 700, width: { xs: '100%', sm: 'auto' }, lineHeight: 1.3 }}
-          >
-            <bdi>{event.name}</bdi>
-          </Typography>
-          <EventStatus status={event.status} completed={event.completed} />
-          {editionBadge}
-          {!event.official && (
-            <Chip
-              icon={<CelebrationOutlined />}
-              label={t('unofficial-event')}
-              size="small"
-              variant="outlined"
-            />
-          )}
-        </Stack>
-        <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', columnGap: 2, rowGap: 0.75 }}>
-          <Metadata icon={<CalendarTodayOutlined fontSize="small" />}>
-            <time dateTime={startDate.toISOString()}>{date}</time>
-          </Metadata>
-          <Metadata icon={<LocationOnOutlined fontSize="small" />}>
-            <bdi>{event.location}</bdi>
-            {flag}
-          </Metadata>
-          <Metadata icon={<GroupsOutlined fontSize="small" />}>
-            {t('teams-registered', { count: event.teamsRegistered })}
-          </Metadata>
-        </Stack>
-      </Stack>
-    </DirectoryRow>
   );
 }
 
