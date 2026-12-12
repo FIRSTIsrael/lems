@@ -128,7 +128,12 @@ router.get(
 router.get(
   '/:teamSlug/robot-performance',
   asHandler<PortalTeamAtEventRequest>(async (req, res: Response) => {
-    const { stage, rankingData } = await getTeamRankingData(req.divisionId, req.teamId);
+    const settings: EventSettings = res.locals.eventSettings;
+    const { stage, rankingData } = await getTeamRankingData(
+      req.divisionId,
+      req.teamId,
+      settings.completed || settings.published ? 'RANKING' : undefined
+    );
     res.status(200).json({
       stage,
       scores: rankingData?.scores ?? [],
