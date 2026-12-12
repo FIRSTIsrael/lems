@@ -6,7 +6,7 @@ import { Stack, Typography } from '@mui/material';
 import type { Season, TeamSummary } from '@lems/types/api/portal';
 import { Flag } from '@lems/shared/components/flag';
 import { PageHeading } from '../../../../../ui/page-heading';
-import { TeamIdentity } from '../../../../../ui/directory-rows';
+import { TeamIdentity } from '../../../../../ui/team-identity';
 import { SeasonField } from '../../../../../ui/season-field';
 
 interface TeamHeaderProps {
@@ -28,7 +28,9 @@ export function TeamHeader({ team, seasons, season }: TeamHeaderProps) {
 
   return (
     <PageHeading
-      title={<TeamIdentity team={team} flag={<Flag region={team.region} size={24} />} />}
+      title={
+        <TeamIdentity size="large" team={team} flag={<Flag region={team.region} size={24} />} />
+      }
       actions={
         season &&
         seasons.length > 1 && (

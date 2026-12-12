@@ -2,7 +2,7 @@
 
 import { useState, type ElementType } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Box, Button, Container, Stack, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import type { Season } from '@lems/types/api/portal';
@@ -10,9 +10,8 @@ import { EventCard, EventDate, EventInfo } from './event-card';
 import { groupByPeriod, type CatalogEvent } from './event-catalog';
 import { Feedback } from './feedback';
 import { HomeLink } from './home-link';
-import { PortalFooter } from './portal-footer';
+import { DirectoryFrame } from './directory-frame';
 import { SeasonField } from './season-field';
-import { headerHeight } from './tokens';
 
 type SeasonOption = Pick<Season, 'slug' | 'name'>;
 
@@ -176,27 +175,11 @@ export function EventDirectory({
   const chooseSeason = seasons.length > 1 || (!season && !!seasons.length && error);
 
   return (
-    <Stack
-      sx={{
-        minHeight: {
-          xs: 'calc(100dvh - ' + headerHeight.xs + 'px)',
-          md: 'calc(100dvh - ' + headerHeight.md + 'px)'
-        }
-      }}
-    >
-      <Container maxWidth="lg" sx={{ flex: 1, pt: { xs: 3, md: 4 }, pb: { xs: 4, md: 7 } }}>
-        <Stack
-          direction="row"
-          sx={{
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            columnGap: { xs: 1.5, sm: 3 },
-            rowGap: chooseSeason ? 2 : 0,
-            mb: { xs: 1.5, md: 3 },
-            overflowWrap: 'anywhere'
-          }}
-        >
-          <Typography variant="h1">{title}</Typography>
+    <DirectoryFrame
+      title={title}
+      linkComponent={Link}
+      controls={
+        <>
           {chooseSeason && (
             <SeasonField
               label={t('events.select-season')}
@@ -226,52 +209,52 @@ export function EventDirectory({
               {t('events.jumpToPast')}
             </Button>
           )}
-        </Stack>
-        {error && (
-          <Box sx={{ mb: 2 }}>
-            <Feedback
-              kind="error"
-              message={t(events ? 'index.home.stale' : season ? 'events.error' : 'season.error')}
-              action={{ label: t('season.retry'), onClick: onRetry }}
-            />
-          </Box>
-        )}
-        {!error &&
-          !events?.length &&
-          (events || season === null ? (
-            <Feedback kind="empty" message={t(events ? 'index.home.empty' : 'season.empty')} />
-          ) : (
-            <Feedback kind="loading" message={t(season ? 'events.loading' : 'season.loading')} />
-          ))}
-        {current.length > 0 && <EventList items={current} linkComponent={Link} />}
-        {noUpcoming && (
+        </>
+      }
+    >
+      {error && (
+        <Box sx={{ mb: 2 }}>
+          <Feedback
+            kind="error"
+            message={t(events ? 'index.home.stale' : season ? 'events.error' : 'season.error')}
+            action={{ label: t('season.retry'), onClick: onRetry }}
+          />
+        </Box>
+      )}
+      {!error &&
+        !events?.length &&
+        (events || season === null ? (
+          <Feedback kind="empty" message={t(events ? 'index.home.empty' : 'season.empty')} />
+        ) : (
+          <Feedback kind="loading" message={t(season ? 'events.loading' : 'season.loading')} />
+        ))}
+      {current.length > 0 && <EventList items={current} linkComponent={Link} />}
+      {noUpcoming && (
+        <Typography
+          role="status"
+          sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mt: today.length ? 2 : 0 }}
+        >
+          <InfoOutlined color="primary" />
+          {t('events.noUpcoming')}
+        </Typography>
+      )}
+      {past.length > 0 && (
+        <Box
+          component="section"
+          id="past-events"
+          tabIndex={-1}
+          aria-label={t('events.past')}
+          sx={{ scrollMarginBlockStart: 24, '&:focus': { outline: 'none' } }}
+        >
           <Typography
-            role="status"
-            sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mt: today.length ? 2 : 0 }}
+            variant="h2"
+            sx={{ mt: { xs: 4, md: 6 }, mb: 2, fontSize: { xs: '1.375rem', md: '1.875rem' } }}
           >
-            <InfoOutlined color="primary" />
-            {t('events.noUpcoming')}
+            {t('events.past')}
           </Typography>
-        )}
-        {past.length > 0 && (
-          <Box
-            component="section"
-            id="past-events"
-            tabIndex={-1}
-            aria-label={t('events.past')}
-            sx={{ scrollMarginBlockStart: 24, '&:focus': { outline: 'none' } }}
-          >
-            <Typography
-              variant="h2"
-              sx={{ mt: { xs: 4, md: 6 }, mb: 2, fontSize: { xs: '1.375rem', md: '1.875rem' } }}
-            >
-              {t('events.past')}
-            </Typography>
-            <EventList items={past} past linkComponent={Link} />
-          </Box>
-        )}
-      </Container>
-      <PortalFooter linkComponent={Link} />
-    </Stack>
+          <EventList items={past} past linkComponent={Link} />
+        </Box>
+      )}
+    </DirectoryFrame>
   );
 }
