@@ -27,10 +27,10 @@ const BooleanClause: React.FC<ClausePickerProps<boolean>> = ({ value, onChange, 
       value={value}
       onChange={(_e, value) => value !== null && onChange(value)}
     >
-      <ToggleButton value={false} sx={{ minWidth: '80px' }}>
+      <ToggleButton value={false} sx={{ minWidth: '80px', minHeight: 44 }}>
         {no}
       </ToggleButton>
-      <ToggleButton value={true} sx={{ minWidth: '80px' }}>
+      <ToggleButton value={true} sx={{ minWidth: '80px', minHeight: 44 }}>
         {yes}
       </ToggleButton>
     </ToggleButtonGroup>
@@ -38,7 +38,6 @@ const BooleanClause: React.FC<ClausePickerProps<boolean>> = ({ value, onChange, 
 };
 
 interface EnumClauseProps extends ClausePickerProps<string> {
-  maxWidth: number;
   values: string[];
   multiSelect: boolean;
 }
@@ -50,15 +49,13 @@ const EnumClause: React.FC<EnumClauseProps> = ({
   value,
   onChange,
   values,
-  maxWidth,
   multiSelect
 }) => {
-  const buttonMinWidth = `${Math.min(80, maxWidth / values.length)}px`;
   const { getLabel } = useScoresheetClauseTranslations(season, missionId, clauseIndex);
 
   return (
     <ToggleButtonGroup
-      sx={{ flexWrap: 'wrap' }}
+      sx={{ flexWrap: 'wrap', maxWidth: '100%' }}
       exclusive={!multiSelect}
       value={value}
       onChange={(_e, value) => {
@@ -68,7 +65,11 @@ const EnumClause: React.FC<EnumClauseProps> = ({
       }}
     >
       {values.map(value => (
-        <ToggleButton key={value} value={value} sx={{ minWidth: buttonMinWidth }}>
+        <ToggleButton
+          key={value}
+          value={value}
+          sx={{ minWidth: 44, minHeight: 44, flexGrow: 1, overflowWrap: 'anywhere' }}
+        >
           <Typography>{getLabel(value)}</Typography>
         </ToggleButton>
       ))}
@@ -98,74 +99,57 @@ const NumericClause: React.FC<NumericClauseProps> = ({ min, max, value, onChange
 interface MissionClauseProps {
   season: string;
   missionId: string;
-  missionIndex: number;
   clauseIndex: number;
   clause: MissionClauseSchema;
   value: string | number | boolean | null;
   setValue: (value: string | number | boolean | null) => void;
-  maxWidth?: number;
 }
 
 const MissionClause: React.FC<MissionClauseProps> = ({
   season,
   missionId,
-  missionIndex,
   clauseIndex,
   clause,
   value,
-  setValue,
-  maxWidth = 550
+  setValue
 }) => {
   const { description } = useScoresheetClauseTranslations(season, missionId, clauseIndex);
 
   return (
-    <React.Fragment key={missionIndex}>
-      <Grid
-        size={10}
-        sx={{
-          ml: 3
-        }}
-      >
-        <Typography>{description}</Typography>
-      </Grid>
-      <Grid
-        size={12}
-        sx={{
-          ml: 3
-        }}
-      >
-        {clause.type === 'boolean' ? (
-          <BooleanClause
-            season={season}
-            missionId={missionId}
-            clauseIndex={clauseIndex}
-            value={value as boolean | null}
-            onChange={setValue}
-          />
-        ) : clause.type === 'enum' ? (
-          <EnumClause
-            season={season}
-            missionId={missionId}
-            clauseIndex={clauseIndex}
-            value={value as string | null}
-            onChange={setValue}
-            values={clause.options || []}
-            multiSelect={!!clause.multiSelect}
-            maxWidth={maxWidth}
-          />
-        ) : (
-          <NumericClause
-            season={season}
-            missionId={missionId}
-            clauseIndex={clauseIndex}
-            min={clause.min || 0}
-            max={clause.max || 0}
-            value={value as number | null}
-            onChange={setValue}
-          />
-        )}
-      </Grid>
-    </React.Fragment>
+    <Grid component="fieldset" size={12} sx={{ m: 0, p: 0, border: 0, minWidth: 0 }}>
+      <Typography component="legend" sx={{ p: 0, mb: 1 }}>
+        {description}
+      </Typography>
+      {clause.type === 'boolean' ? (
+        <BooleanClause
+          season={season}
+          missionId={missionId}
+          clauseIndex={clauseIndex}
+          value={value as boolean | null}
+          onChange={setValue}
+        />
+      ) : clause.type === 'enum' ? (
+        <EnumClause
+          season={season}
+          missionId={missionId}
+          clauseIndex={clauseIndex}
+          value={value as string | null}
+          onChange={setValue}
+          values={clause.options || []}
+          multiSelect={!!clause.multiSelect}
+        />
+      ) : (
+        <NumericClause
+          season={season}
+          missionId={missionId}
+          clauseIndex={clauseIndex}
+          min={clause.min || 0}
+          max={clause.max || 0}
+          value={value as number | null}
+          onChange={setValue}
+        />
+      )}
+    </Grid>
   );
 };
 

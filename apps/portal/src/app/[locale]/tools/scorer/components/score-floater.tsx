@@ -1,64 +1,43 @@
 'use client';
 
-import { useContext } from 'react';
-import { Typography, Stack, Paper, IconButton, Slide } from '@mui/material';
-import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
+import { Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useScoresheetGeneralTranslations } from '@lems/localization';
+import { PracticeBar } from '../../components/practice-timer';
+import { ResetPractice } from '../../components/reset-practice';
 import { useToolScoresheet } from '../hooks/use-tool-scoresheet';
-import { MissionContext } from './mission-context';
+import { FieldTimer } from './field-timer';
+import { useMissionContext } from './mission-context';
+import { MissionPicker } from './mission-picker';
 
 export const ScoreFloater = () => {
   const t = useTranslations('pages.tools.scorer');
-  const { points, scoreOverridden, resetScore } = useContext(MissionContext);
+  const { points, scoreOverridden, resetScore } = useMissionContext();
   const { getTerm } = useScoresheetGeneralTranslations(useToolScoresheet().season);
 
   return (
-    <Slide direction="up" in={points > 0 || scoreOverridden} unmountOnExit>
-      <Stack
-        component={Paper}
-        spacing={0.5}
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          p: 4,
-          position: 'fixed',
-          bottom: 10,
-          left: 0,
-          right: 0,
-          margin: 'auto',
-          width: { xs: '95%', md: '400px' },
-          zIndex: 1,
-          bgcolor: 'primary.main',
-          borderRadius: 4
-        }}
-      >
-        <Stack direction="row" spacing={3} sx={{ alignItems: 'center' }}>
-          <Typography
-            sx={{
-              fontWeight: 500,
-              fontSize: '1.25rem',
-              color: '#FFF'
-            }}
-          >
-            {t('score', { points })}
-          </Typography>
-          <IconButton sx={{ color: '#FFF' }} onClick={resetScore}>
-            <RestartAltRoundedIcon />
-          </IconButton>
-        </Stack>
-        {scoreOverridden && (
-          <Typography
-            sx={{
-              fontSize: '0.75rem',
-              color: '#FFF',
-              textAlign: 'center'
-            }}
-          >
-            {getTerm('score-overridden')}
-          </Typography>
-        )}
+    <PracticeBar maxWidth="md">
+      <Stack direction="row" sx={{ alignItems: 'center' }}>
+        <Typography
+          role="status"
+          sx={{
+            fontWeight: 700,
+            fontSize: '1.125rem',
+            fontVariantNumeric: 'tabular-nums',
+            paddingInlineStart: 1
+          }}
+        >
+          {t('score', { points })}
+        </Typography>
+        <ResetPractice tool="score" onReset={resetScore} />
       </Stack>
-    </Slide>
+      <MissionPicker />
+      <FieldTimer />
+      {scoreOverridden && (
+        <Typography color="error" variant="body2" sx={{ flexBasis: '100%', textAlign: 'center' }}>
+          {getTerm('score-overridden')}
+        </Typography>
+      )}
+    </PracticeBar>
   );
 };

@@ -3,9 +3,9 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useSWR from 'swr';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { Season } from '@lems/types/api/portal';
 import { DEFAULT_SCORESHEET_SEASON, SCORESHEET_SEASONS } from '@lems/shared/scoresheet';
+import { SeasonField } from '../../../../../ui/season-field';
 import { useToolSeason } from '../hooks/use-tool-scoresheet';
 
 export const SeasonSelect: React.FC = () => {
@@ -27,20 +27,14 @@ export const SeasonSelect: React.FC = () => {
   };
 
   return (
-    <FormControl size="small" sx={{ minWidth: 200 }}>
-      <InputLabel id="scorer-season-label">{t('season')}</InputLabel>
-      <Select
-        labelId="scorer-season-label"
-        label={t('season')}
-        value={season}
-        onChange={e => handleChange(e.target.value)}
-      >
-        {SCORESHEET_SEASONS.map(slug => (
-          <MenuItem key={slug} value={slug}>
-            {seasons.find(s => s.slug === slug)?.name ?? slug.toUpperCase()}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <SeasonField
+      label={t('season')}
+      value={season}
+      onChange={handleChange}
+      seasons={SCORESHEET_SEASONS.map(slug => ({
+        slug,
+        name: seasons.find(s => s.slug === slug)?.name ?? slug.toUpperCase()
+      }))}
+    />
   );
 };

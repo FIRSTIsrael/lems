@@ -16,6 +16,8 @@ const nextConfig = {
   distDir,
   output: 'standalone',
   reactStrictMode: true,
+  // The idle indicator covers the practice timer on small screens.
+  devIndicators: false,
   compiler: {
     emotion: {
       sourceMap: true,

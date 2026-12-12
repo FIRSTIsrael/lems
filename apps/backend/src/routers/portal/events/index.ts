@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import { EventDetails, EventSummary } from '@lems/database';
+import type { EventDetails, EventSettings, EventSummary } from '@lems/database';
 import db from '../../../lib/database';
 import { attachEvent } from '../middleware/attach-event';
 import { PortalEventRequest } from '../../../types/express';
@@ -20,13 +20,13 @@ router.get('/', async (req: Request, res: Response) => {
       return;
     }
 
-    const registeredTeams = await db.events.bySlug(eventSlug).getRegisteredTeams();
-    const divisions = await db.divisions.byEventId(event.id).getAll();
     const settings = await db.events.byId(event.id).getSettings();
-    if (!settings) {
-      res.status(404).json({ error: 'Event settings not found' });
+    if (!settings?.visible) {
+      res.status(404).json({ error: 'Event not found' });
       return;
     }
+    const registeredTeams = await db.events.bySlug(eventSlug).getRegisteredTeams();
+    const divisions = await db.divisions.byEventId(event.id).getAll();
 
     const eventSummary: EventSummary = {
       ...event,
@@ -37,6 +37,7 @@ router.get('/', async (req: Request, res: Response) => {
         futureEdition: division.future_edition
       })),
       date: event.start_date.toISOString(),
+      end_date: event.end_date.toISOString(),
       location: event.location,
       season_id: event.season_id,
       team_count: registeredTeams.length,
@@ -100,11 +101,7 @@ router.get(
       res.status(404).json({ error: 'Season not found' });
       return;
     }
-    const settings = await db.events.byId(event.id).getSettings();
-    if (!settings) {
-      res.status(404).json({ error: 'Event settings not found' });
-      return;
-    }
+    const settings: EventSettings = res.locals.eventSettings;
 
     const eventSummary: EventDetails = {
       ...event,

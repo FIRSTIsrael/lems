@@ -1,50 +1,38 @@
 'use client';
 
 import useSWR from 'swr';
-import { Box, Container, Grid, Stack } from '@mui/material';
-import { Season } from '@lems/types/api/portal';
-import { Hero } from './components/homepage/hero';
-import { SearchSection } from './components/homepage/search/search-section';
-import { ActiveEventsSection } from './components/homepage/active-events-section';
-import { QuickActionsSection } from './components/homepage/quick-actions-section';
-import { ResourceLinksSection } from './components/homepage/resource-links-section';
+import type { EventSummary, Season } from '@lems/types/api/portal';
+import { Link } from '../../i18n/navigation';
+import { PortalHome } from '../../ui/portal-home';
+import { NavSearch } from './components/nav-search';
+import { liveEventOptions } from './hooks/use-realtime-data';
+import { useRecentTeam } from './hooks/use-recent-team';
+
+const policy = { ...liveEventOptions, dedupingInterval: 5_000 };
 
 export default function HomePage() {
-  const { data: latestSeason } = useSWR<Season | null>('/portal/seasons/latest', {
-    suspense: true,
-    fallbackData: null
+  const season = useSWR<Season | null>('/portal/seasons/latest', {
+    ...policy,
+    refreshInterval: 300_000
   });
-
-  if (!latestSeason) {
-    return null;
+  const events = useSWR<EventSummary[]>(
+    season.data ? `/portal/events?season=${encodeURIComponent(season.data.slug)}` : null,
+    policy
+  );
+  const recent = useRecentTeam();
+  function retry() {
+    if (season.error) void season.mutate();
+    if (events.error) void events.mutate();
   }
-
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <Hero season={latestSeason} />
-      <Container maxWidth="lg">
-        <Grid
-          container
-          spacing={{ xs: 2, sm: 3 }}
-          sx={{
-            my: 3
-          }}
-        >
-          <Grid size={12}>
-            <SearchSection />
-          </Grid>
-          <Grid size={{ xs: 12, md: 8 }}>
-            <ActiveEventsSection />
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Stack spacing={{ xs: 2, sm: 3 }}>
-              <QuickActionsSection />
-              <ResourceLinksSection />
-            </Stack>
-          </Grid>
-        </Grid>
-      </Container>
-    </Box>
+    <PortalHome
+      search={<NavSearch size="home" />}
+      season={season.data}
+      events={events.data}
+      error={!!season.error || !!events.error}
+      onRetry={retry}
+      linkComponent={Link}
+      {...recent}
+    />
   );
 }

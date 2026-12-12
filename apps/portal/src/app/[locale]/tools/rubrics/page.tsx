@@ -1,9 +1,8 @@
 'use client';
 
-import { Container } from '@mui/material';
 import { ResponsiveComponent } from '@lems/shared';
-import { EditionToggle } from '../components/edition-toggle';
-import { RubricTable } from './components/desktop';
+import { PageContainer } from '../../../../ui/page-container';
+import { RubricTable } from './components/desktop/rubric-table';
 import { MobileRubricForm } from './components/mobile/rubric-form';
 import { RubricProvider } from './components/rubric-context';
 import { JudgingTimer } from './components/judging-timer';
@@ -12,14 +11,11 @@ import { RubricHeader } from './components/rubric-header';
 export default function RubricsPage() {
   return (
     <RubricProvider>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <EditionToggle />
+      <PageContainer>
         <RubricHeader />
-
         <ResponsiveComponent desktop={<RubricTable />} mobile={<MobileRubricForm />} />
-
-        <JudgingTimer />
-      </Container>
+      </PageContainer>
+      <JudgingTimer />
     </RubricProvider>
   );
 }

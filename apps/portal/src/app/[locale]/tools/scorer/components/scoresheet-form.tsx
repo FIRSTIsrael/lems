@@ -1,24 +1,20 @@
 'use client';
 
 import { Typography, Stack } from '@mui/material';
+import { useTranslations } from 'next-intl';
 import { useScoresheetTranslations } from '@lems/localization';
 import { useToolScoresheet } from '../hooks/use-tool-scoresheet';
 import ScoresheetMission from './scoresheet-mission';
-import { useScoresheetValidator } from './mission-context';
+import { useMissionContext } from './mission-context';
 
 export const ScoresheetForm: React.FC = () => {
   const scoresheet = useToolScoresheet();
+  const t = useTranslations('practiceTools');
   const { getError } = useScoresheetTranslations(scoresheet.season);
-  const { errors } = useScoresheetValidator();
+  const { validatorErrors: errors } = useMissionContext();
 
   return (
-    <Stack
-      spacing={4}
-      sx={{
-        mt: 4,
-        mb: 16
-      }}
-    >
+    <Stack sx={{ '& :focus': { scrollMarginBlockEnd: '10rem' } }}>
       {scoresheet.missions.map((mission, index) => (
         <ScoresheetMission
           key={mission.id}
@@ -28,17 +24,24 @@ export const ScoresheetForm: React.FC = () => {
           mission={mission}
         />
       ))}
-      {errors.map((error, index) => (
-        <Typography
-          key={index}
-          color="error"
-          sx={{
-            fontWeight: 600
-          }}
+      {errors.length > 0 && (
+        <Stack
+          id="score-validation"
+          tabIndex={-1}
+          aria-label={t('errors')}
+          role="region"
+          sx={{ py: 2, gap: 1 }}
         >
-          {getError(error.id)}
-        </Typography>
-      ))}
+          <Typography component="h2" variant="h6" color="error">
+            {t('errors')}
+          </Typography>
+          {errors.map(error => (
+            <Typography key={error.id} color="error">
+              {getError(error.id)}
+            </Typography>
+          ))}
+        </Stack>
+      )}
     </Stack>
   );
 };

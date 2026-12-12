@@ -1,40 +1,39 @@
 'use client';
 
 import Link from 'next/link';
-import { Box, Container, Typography, Paper, Button } from '@mui/material';
-import { LocationOn as LocationIcon } from '@mui/icons-material';
+import { Button } from '@mui/material';
+import { GroupsOutlined } from '@mui/icons-material';
 import { useTranslations } from 'next-intl';
+import { Feedback } from '../../../../ui/feedback';
+import { PageContainer } from '../../../../ui/page-container';
+import { PageHeading } from '../../../../ui/page-heading';
 
-export default function TeamError() {
-  const t = useTranslations('pages.team');
+export default function TeamError({
+  error,
+  retry
+}: {
+  error: Error & { status?: number };
+  retry: () => void;
+}) {
+  const t = useTranslations('pages');
+  const notFound = error.status === 404 || error.message?.includes('404');
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <Container maxWidth="xl" sx={{ py: 2 }}>
-        <Paper sx={{ p: 6, textAlign: 'center' }}>
-          <Typography
-            variant="h4"
-            gutterBottom
-            sx={{
-              color: 'text.secondary'
-            }}
-          >
-            {t('not-found.title')}
-          </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: 'text.secondary',
-              mb: 3
-            }}
-          >
-            {t('not-found.description')}
-          </Typography>
-          <Button component={Link} href="/teams" variant="outlined" startIcon={<LocationIcon />}>
-            {t('not-found.back-to-teams')}
-          </Button>
-        </Paper>
-      </Container>
-    </Box>
+    <PageContainer maxWidth="md">
+      <PageHeading
+        title={notFound ? t('team.not-found.title') : t('team-in-event.server-error.title')}
+      />
+      <Feedback
+        kind={notFound ? 'empty' : 'error'}
+        message={
+          notFound ? t('team.not-found.description') : t('team-in-event.server-error.description')
+        }
+        icon={notFound ? <GroupsOutlined /> : undefined}
+        action={notFound ? undefined : { label: t('teams.retry'), onClick: retry }}
+      />
+      <Button component={Link} href="/teams" variant="outlined" sx={{ mt: 2 }}>
+        {t('team.not-found.back-to-teams')}
+      </Button>
+    </PageContainer>
   );
 }

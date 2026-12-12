@@ -8,14 +8,14 @@ import { attachTeam } from '../middleware/attach-team';
 import { PortalTeamRequest } from '../../../types/express';
 import { getTeamRankingData } from '../utils/ranking-calculator';
 import { asHandler, asMiddleware } from '../../../types/express-handlers';
-import { makePortalTeamResponse, makePortalTeamSummaryResponse } from './util';
+import { makePortalTeamList, makePortalTeamSummaryResponse, normalizeTeamSearch } from './util';
 
 const router = express.Router({ mergeParams: true });
 
 router.get('/', async (req: Request, res: Response) => {
   const { page, region, search } = req.query;
 
-  const searchQuery = search ? String(search).trim() : undefined;
+  const searchQuery = search ? normalizeTeamSearch(String(search)) : undefined;
   const regionFilter = region ? String(region) : undefined;
 
   if (searchQuery && searchQuery.length < 2) {
@@ -35,7 +35,7 @@ router.get('/', async (req: Request, res: Response) => {
       db.teams.search(searchQuery, { page: pageNumber, region: regionFilter }),
       db.teams.searchNumberOfPages(searchQuery, regionFilter)
     ]);
-    res.status(200).json({ teams: teams.map(makePortalTeamResponse), numberOfPages });
+    res.status(200).json({ teams: await makePortalTeamList(teams), numberOfPages });
     return;
   }
 
@@ -43,7 +43,7 @@ router.get('/', async (req: Request, res: Response) => {
 
   if (!page) {
     const teams = await db.teams.getAll();
-    res.status(200).json({ teams: teams.map(makePortalTeamResponse), numberOfPages });
+    res.status(200).json({ teams: await makePortalTeamList(teams), numberOfPages });
     return;
   }
 
@@ -55,7 +55,7 @@ router.get('/', async (req: Request, res: Response) => {
   }
 
   const teams = await db.teams.getPage(pageNumber, regionFilter);
-  res.status(200).json({ teams: teams.map(makePortalTeamResponse), numberOfPages });
+  res.status(200).json({ teams: await makePortalTeamList(teams), numberOfPages });
 });
 
 router.get('/regions', async (_req: Request, res: Response) => {
@@ -64,6 +64,17 @@ router.get('/regions', async (_req: Request, res: Response) => {
 });
 
 router.use('/:teamSlug', attachTeam());
+
+async function visibleTeamEvents(teamId: string, seasonId?: string) {
+  const events = await db.events.byTeam(teamId).getAllSummaries();
+  return events.filter(event => event.visible && (!seasonId || event.season_id === seasonId));
+}
+
+async function visibleTeamSeasons(teamId: string) {
+  const [events, seasons] = await Promise.all([visibleTeamEvents(teamId), db.seasons.getAll()]);
+  const ids = new Set(events.map(event => event.season_id));
+  return seasons.filter(season => ids.has(season.id)).map(makePortalSeasonResponse);
+}
 
 /**
  * Returns a team, as well as the latest season they competed at
@@ -77,19 +88,8 @@ router.get(
       return;
     }
 
-    const teamEvents = await db.events.byTeam(req.teamId).getAllSummaries();
-    const seasons = await db.seasons.getAll(); // Sorted by default
-
-    for (const season of seasons) {
-      if (teamEvents.some(event => event.season_id === season.id)) {
-        const seasonResponse = makePortalSeasonResponse(season);
-
-        res.status(200).json(makePortalTeamSummaryResponse(team, seasonResponse));
-        return;
-      }
-    }
-
-    res.status(200).json(makePortalTeamSummaryResponse(team, null));
+    const [latest] = await visibleTeamSeasons(req.teamId);
+    res.json(makePortalTeamSummaryResponse(team, latest ?? null));
   })
 );
 
@@ -99,21 +99,7 @@ router.get(
 router.get(
   '/:teamSlug/seasons',
   asHandler<PortalTeamRequest>(async (req, res: Response) => {
-    const seasons = await db.seasons.getAll();
-    const teamSeasons = new Set();
-
-    const teamEvents = await db.events.byTeam(req.teamId).getAllSummaries();
-
-    for (const event of teamEvents) {
-      if (!event.visible) continue;
-
-      if (!teamSeasons.has(event.season_id)) {
-        teamSeasons.add(event.season_id);
-      }
-    }
-
-    const filteredSeasons = seasons.filter(season => teamSeasons.has(season.id));
-    res.status(200).json(filteredSeasons.map(makePortalSeasonResponse));
+    res.json(await visibleTeamSeasons(req.teamId));
   })
 );
 
@@ -150,12 +136,7 @@ router.get(
   '/:teamSlug/events',
   asMiddleware<PortalTeamWithSeasonRequest>(seasonFilter),
   asHandler<PortalTeamWithSeasonRequest>(async (req, res) => {
-    let teamEvents = await db.events.byTeam(req.teamId).getAllSummaries();
-    teamEvents = teamEvents.filter(event => event.visible);
-
-    if (req.seasonId) {
-      teamEvents = teamEvents.filter(event => event.season_id === req.seasonId);
-    }
+    const teamEvents = await visibleTeamEvents(req.teamId, req.seasonId);
 
     res.status(200).json(teamEvents.map(makePortalEventResponse));
   })
@@ -168,12 +149,7 @@ router.get(
   '/:teamSlug/events/results',
   asMiddleware<PortalTeamWithSeasonRequest>(seasonFilter),
   asHandler<PortalTeamWithSeasonRequest>(async (req, res) => {
-    let teamEvents = await db.events.byTeam(req.teamId).getAllSummaries();
-    teamEvents = teamEvents.filter(event => event.visible);
-
-    if (req.seasonId) {
-      teamEvents = teamEvents.filter(event => event.season_id === req.seasonId);
-    }
+    const teamEvents = await visibleTeamEvents(req.teamId, req.seasonId);
 
     const eventResults: TeamEventResult[] = [];
 
@@ -182,6 +158,9 @@ router.get(
         eventName: event.name,
         eventSlug: event.slug,
         eventDate: event.date,
+        endDate: event.end_date,
+        timezone: event.timezone,
+        completed: event.completed,
         published: event.published,
         results: null
       };
@@ -205,20 +184,9 @@ router.get(
       const matches = await db.robotGameMatches.byDivision(teamDivision).getByTeam(req.teamId);
       const rankingMatches = matches.filter(match => match.stage === 'RANKING');
 
-      const scoresheets = await db.scoresheets
-        .byDivision(teamDivision)
-        .byTeamId(req.teamId)
-        .byStage('RANKING')
-        .getAll();
-
-      const submittedScoresheets = scoresheets.filter(
-        s => s.status === 'submitted' && s.data?.score != null
-      );
-
-      const scoresByRound = new Map<number, number>();
-      for (const sheet of submittedScoresheets) {
-        scoresByRound.set(sheet.round, sheet.data?.score ?? 0);
-      }
+      // Use the same submitted scoresheets for the displayed scores and their rank.
+      const { rankingData } = await getTeamRankingData(teamDivision, req.teamId, 'RANKING');
+      const scoresByRound = new Map(rankingData?.scoresWithRounds.map(s => [s.round, s.score]));
 
       const teamMatchResults = rankingMatches
         .map(match => ({
@@ -227,11 +195,7 @@ router.get(
         }))
         .filter((match): match is { number: number; score: number } => match.score != null);
 
-      const division = await db.divisions.byId(teamDivision).get();
-      const divisionTeams = await db.teams.byDivisionId(teamDivision).getAll();
-
-      const rankingData = await getTeamRankingData(teamDivision, req.teamId);
-      const robotGameRank = rankingData?.rank ?? divisionTeams.length;
+      const division = event.divisions.find(division => division.id === teamDivision);
 
       eventResult.results = {
         awards: teamAwards.map(award => ({
@@ -239,8 +203,8 @@ router.get(
           place: award.show_places ? award.place : null
         })),
         matches: teamMatchResults,
-        robotGameRank,
-        futureEdition: division?.future_edition ?? false
+        robotGameRank: rankingData?.rank ?? null,
+        futureEdition: division?.futureEdition ?? false
       };
 
       eventResults.push(eventResult);
