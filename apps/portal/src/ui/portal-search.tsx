@@ -18,6 +18,7 @@ import {
   teamHref,
   type TodayEvent
 } from './portal-search-targets';
+import { Highlight } from './highlight';
 import { TeamIdentity } from './team-identity';
 import { colors, controlHeight } from './tokens';
 
@@ -56,21 +57,6 @@ function destinations(result: PortalSearchResult): SearchOption[] {
     return [{ result, href: `/event/${encodeURIComponent(result.slug)}` }];
   if (!result.todayEvents?.length) return [{ result, href: teamHref(result.slug) }];
   return result.todayEvents.map(event => ({ result, event, href: teamHref(result.slug, event) }));
-}
-
-function Highlight({ text, term }: { text: string; term: string }) {
-  const index = text.toLowerCase().indexOf(term.toLowerCase());
-  if (!term || index === -1) return text;
-
-  return (
-    <>
-      {text.slice(0, index)}
-      <Box component="mark" sx={{ bgcolor: 'action.selected', color: 'inherit' }}>
-        {text.slice(index, index + term.length)}
-      </Box>
-      {text.slice(index + term.length)}
-    </>
-  );
 }
 
 export function PortalSearch({

@@ -23,39 +23,18 @@ router.get('/', async (req: Request, res: Response) => {
     return;
   }
 
-  if (searchQuery) {
-    const pageNumber = page ? parseInt(page as string, 10) : undefined;
-
-    if (pageNumber !== undefined && (isNaN(pageNumber) || pageNumber < 1)) {
-      res.status(400).json({ error: 'Invalid page number' });
-      return;
-    }
-
-    const [teams, numberOfPages] = await Promise.all([
-      db.teams.search(searchQuery, { page: pageNumber, region: regionFilter }),
-      db.teams.searchNumberOfPages(searchQuery, regionFilter)
-    ]);
-    res.status(200).json({ teams: await makePortalTeamList(teams), numberOfPages });
-    return;
-  }
-
-  const numberOfPages = await db.teams.numberOfPages(regionFilter);
-
-  if (!page) {
-    const teams = await db.teams.getAll();
-    res.status(200).json({ teams: await makePortalTeamList(teams), numberOfPages });
-    return;
-  }
-
-  const pageNumber = parseInt(page as string, 10);
-
-  if (isNaN(pageNumber) || pageNumber < 1) {
+  const pageNumber = page ? parseInt(String(page), 10) : undefined;
+  if (pageNumber !== undefined && (isNaN(pageNumber) || pageNumber < 1)) {
     res.status(400).json({ error: 'Invalid page number' });
     return;
   }
 
-  const teams = await db.teams.getPage(pageNumber, regionFilter);
-  res.status(200).json({ teams: await makePortalTeamList(teams), numberOfPages });
+  const { teams, totalCount, numberOfPages } = await db.teams.list({
+    page: pageNumber,
+    region: regionFilter,
+    search: searchQuery
+  });
+  res.status(200).json({ teams: await makePortalTeamList(teams), totalCount, numberOfPages });
 });
 
 router.get('/regions', async (_req: Request, res: Response) => {

@@ -216,39 +216,56 @@ export class TeamsRepository {
     return new TeamsSelector(this.db, this.space, divisionId);
   }
 
-  async getAll(): Promise<Team[]> {
-    const teams = await this.db
-      .selectFrom('teams')
-      .selectAll('teams')
-      .orderBy('number', 'asc')
-      .execute();
-    return teams;
+  private filteredTeams(region?: string, searchTerm?: string) {
+    let query = this.db.selectFrom('teams');
+    if (region) query = query.where('region', '=', region);
+    if (searchTerm) query = query.where(teamSearchFilter(searchTerm));
+    return query;
+  }
+
+  private orderedTeams(region?: string) {
+    return this.filteredTeams(region).selectAll().orderBy('number', 'asc').orderBy('region', 'asc');
+  }
+
+  async getAll(region?: string): Promise<Team[]> {
+    return this.orderedTeams(region).execute();
   }
 
   async getPage(page: number, region?: string): Promise<Team[]> {
-    let query = this.db.selectFrom('teams').selectAll('teams');
-
-    if (region) {
-      query = query.where('region', '=', region);
-    }
-
-    const teams = await query
-      .orderBy('number', 'asc')
+    return this.orderedTeams(region)
       .offset((page - 1) * this.TEAMS_PER_PAGE)
       .limit(this.TEAMS_PER_PAGE)
       .execute();
-    return teams;
+  }
+
+  private async countTeams(region?: string, searchTerm?: string): Promise<number> {
+    const result = await this.filteredTeams(region, searchTerm)
+      .select(eb => eb.fn.countAll().as('count'))
+      .executeTakeFirstOrThrow();
+    return Number(result.count);
+  }
+
+  private pageCount(totalCount: number) {
+    return Math.ceil(totalCount / this.TEAMS_PER_PAGE);
   }
 
   async numberOfPages(region?: string): Promise<number> {
-    let query = this.db.selectFrom('teams').select(eb => eb.fn.countAll<number>().as('count'));
+    return this.pageCount(await this.countTeams(region));
+  }
 
-    if (region) {
-      query = query.where('region', '=', region);
+  async list(options: { page?: number; region?: string; search?: string }) {
+    const { page, region, search } = options;
+    // Unpaged browsing returns all matches. Searches default to the first page.
+    if (page === undefined && !search) {
+      const teams = await this.getAll(region);
+      return { teams, totalCount: teams.length, numberOfPages: this.pageCount(teams.length) };
     }
 
-    const result = await query.executeTakeFirst();
-    return Math.ceil(Number(result?.count ?? 0) / this.TEAMS_PER_PAGE);
+    const [teams, totalCount] = await Promise.all([
+      search ? this.search(search, { page, region }) : this.getPage(page ?? 1, region),
+      this.countTeams(region, search)
+    ]);
+    return { teams, totalCount, numberOfPages: this.pageCount(totalCount) };
   }
 
   async getRegions(): Promise<string[]> {
@@ -270,13 +287,8 @@ export class TeamsRepository {
     const effectiveLimit = limit ?? this.TEAMS_PER_PAGE;
     const term = escapeLike(searchTerm);
 
-    let query = this.db.selectFrom('teams').selectAll().where(teamSearchFilter(searchTerm));
-
-    if (region) {
-      query = query.where('region', '=', region);
-    }
-
-    query = query
+    let query = this.filteredTeams(region, searchTerm)
+      .selectAll()
       .orderBy(
         eb =>
           eb
@@ -293,7 +305,8 @@ export class TeamsRepository {
             .end(),
         'desc'
       )
-      .orderBy('number', 'asc');
+      .orderBy('number', 'asc')
+      .orderBy('region', 'asc');
 
     if (page !== undefined) {
       query = query.offset((page - 1) * effectiveLimit);
@@ -305,18 +318,7 @@ export class TeamsRepository {
   }
 
   async searchNumberOfPages(searchTerm: string, region?: string): Promise<number> {
-    let query = this.db
-      .selectFrom('teams')
-      .select(eb => eb.fn.count<number>('id').as('count'))
-      .where(teamSearchFilter(searchTerm));
-
-    if (region) {
-      query = query.where('region', '=', region);
-    }
-
-    const result = await query.executeTakeFirst();
-
-    return Math.ceil(Number(result?.count ?? 0) / this.TEAMS_PER_PAGE);
+    return this.pageCount(await this.countTeams(region, searchTerm));
   }
 
   async getAllWithActiveStatus(): Promise<Array<Team & { active: boolean }>> {
