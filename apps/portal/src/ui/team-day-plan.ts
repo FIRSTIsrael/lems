@@ -91,7 +91,10 @@ export function planTeamDay(
       time,
       room: session.room.name,
       inProgress: session.status === 'in-progress',
-      earlier: ended || session.status === 'completed'
+      earlier:
+        ended ||
+        session.status === 'completed' ||
+        (session.status !== 'in-progress' && day.format(time) < today)
     });
   }
   for (const assignment of activities?.practiceAssignments ?? []) {

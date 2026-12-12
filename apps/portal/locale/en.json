@@ -89,6 +89,7 @@
       },
       "loading": "Loading teams",
       "error": "Unable to load teams right now.",
+      "regionsError": "Couldn’t load the list of countries.",
       "retry": "Try again",
       "count": "{count, plural, one {# result} other {# results}}",
       "stale": "We couldn’t refresh the list. Showing the last update."

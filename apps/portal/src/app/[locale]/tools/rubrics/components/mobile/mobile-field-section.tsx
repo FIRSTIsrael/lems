@@ -119,7 +119,6 @@ export const MobileFieldSection: React.FC<MobileFieldSectionProps> = ({
             disabled={disabled}
             value={notes}
             onChange={e => setNotes(e.target.value)}
-            onBlur={e => setNotes(e.target.value)}
             size="small"
             sx={{ mt: 2 }}
           />
