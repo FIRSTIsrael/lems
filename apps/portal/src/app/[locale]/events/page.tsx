@@ -1,83 +1,46 @@
 'use client';
 
-import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useRouter, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import type { EventSummary, Season } from '@lems/types/api/portal';
-import { PageContainer } from '../../../ui/page-container';
-import { Feedback } from '../../../ui/feedback';
-import { SeasonStatus } from '../components/season-status';
-import { EventsPageHeader } from './components/events-page-header';
-import { EventsSearchSection, filterEvents } from './components/events-search-section';
-import { EventsListSection } from './components/event-list-section';
-import { EventFilter } from './event-filter';
+import { Link } from '../../../i18n/navigation';
+import { EventDirectory } from '../../../ui/event-directory';
+import { liveEventOptions } from '../hooks/use-realtime-data';
 
 export default function EventsPage() {
-  const [searchValue, setSearchValue] = useState('');
-  const [filterTab, setFilterTab] = useState(EventFilter.ALL);
-  const locale = useLocale();
-  const t = useTranslations('pages');
-  const query = useSearchParams();
-  const season = query.get('season') || query.get('seasonSlug') || 'latest';
-
-  const {
-    data: seasonData,
-    error: seasonError,
-    mutate: retrySeason
-  } = useSWR<Season | null>(`/portal/seasons/${encodeURIComponent(season)}`);
-
-  const {
-    data: events,
-    error: eventsError,
-    mutate: retryEvents
-  } = useSWR<EventSummary[]>(
-    seasonData ? `/portal/events?season=${encodeURIComponent(seasonData.slug)}` : null
+  const router = useRouter();
+  const params = useSearchParams();
+  const slug = params.get('season') || params.get('seasonSlug') || 'latest';
+  const seasons = useSWR<Season[]>('/portal/seasons');
+  const season = useSWR<Season | null>('/portal/seasons/' + encodeURIComponent(slug), {
+    ...liveEventOptions,
+    refreshInterval: 300_000
+  });
+  const events = useSWR<EventSummary[]>(
+    season.data ? '/portal/events?season=' + encodeURIComponent(season.data.slug) : null,
+    liveEventOptions
   );
 
-  if (!seasonData) {
-    return (
-      <PageContainer>
-        <EventsPageHeader />
-        <SeasonStatus
-          empty={seasonData === null}
-          failed={!!seasonError}
-          onRetry={() => retrySeason()}
-        />
-      </PageContainer>
-    );
+  function changeSeason(next: string) {
+    const url = new URLSearchParams(params);
+    url.set('season', next);
+    url.delete('seasonSlug');
+    router.push('?' + url);
   }
-
-  if (!events) {
-    return (
-      <PageContainer>
-        <EventsPageHeader currentSeason={seasonData} />
-        {eventsError ? (
-          <Feedback
-            kind="error"
-            message={t('events.error')}
-            action={{ label: t('season.retry'), onClick: () => retryEvents() }}
-          />
-        ) : (
-          <Feedback kind="loading" message={t('events.loading')} />
-        )}
-      </PageContainer>
-    );
-  }
-
-  const matches = filterEvents(events, searchValue, locale);
 
   return (
-    <PageContainer>
-      <EventsPageHeader currentSeason={seasonData} />
-      <EventsSearchSection
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
-        filterTab={filterTab}
-        onFilterChange={setFilterTab}
-        events={matches}
-      />
-      <EventsListSection events={matches} hasSearch={!!searchValue.trim()} filterTab={filterTab} />
-    </PageContainer>
+    <EventDirectory
+      key={slug}
+      season={season.data}
+      seasons={seasons.data}
+      events={events.data}
+      error={!!season.error || !!events.error}
+      onRetry={() => {
+        if (season.error) void season.mutate();
+        if (events.error) void events.mutate();
+      }}
+      linkComponent={Link}
+      onSeasonChange={changeSeason}
+    />
   );
 }

@@ -12,10 +12,7 @@
         "view-event": "Zobacz wydarzenie",
         "view-results": "Zobacz wyniki",
         "view-details": "Zobacz szczegóły",
-        "status-completed": "Zakończone",
-        "status-upcoming": "Nadchodzące",
-        "unofficial-event": "Nieoficjalne wydarzenie",
-        "today": "Dzisiaj"
+        "unofficial-event": "Nieoficjalne wydarzenie"
       },
       "search": {
         "title": "Znajdź drużynę lub zawody",
@@ -38,7 +35,7 @@
         "upcoming": "Wkrótce",
         "recent": "Zakończone",
         "results": "Wyniki",
-        "open": "Szczegóły zawodów",
+        "open": "Szczegóły",
         "scoreboard": "Tabela wyników",
         "viewResults": "Zobacz wyniki",
         "all": "Wszystkie zawody",
@@ -54,24 +51,15 @@
     "events": {
       "title": "Wydarzenia <i>FIRST</i> LEGO League Challenge",
       "select-season": "Wybierz sezon",
-      "search": {
-        "placeholder": "Nazwa lub miejsce"
-      },
-      "filters": {
-        "all": "Wszystkie ({count})",
-        "active": "Dzisiaj ({count})",
-        "upcoming": "Nadchodzące ({count})",
-        "past": "Minione ({count})"
-      },
-      "no-events": {
-        "title": "Nie znaleziono wydarzeń",
-        "search-message": "Brak wydarzeń spełniających kryteria wyszukiwania. Spróbuj zmienić frazy.",
-        "filter-message": "Brak wydarzeń dla wybranego filtra.",
-        "clear-search": "Wyczyść wyszukiwanie"
-      },
-      "filter-label": "Filtruj wydarzenia",
       "loading": "Wczytywanie wydarzeń",
-      "error": "Nie udało się wczytać wydarzeń."
+      "error": "Nie udało się wczytać wydarzeń.",
+      "upcoming": "Nadchodzące wydarzenia",
+      "noUpcoming": "Nie zaplanowano kolejnych wydarzeń.",
+      "today": "Dzisiaj",
+      "past": "Zakończone wydarzenia",
+      "more": "Pokaż więcej wydarzeń",
+      "morePast": "Pokaż więcej zakończonych wydarzeń",
+      "jumpToPast": "Zakończone wydarzenia"
     },
     "team": {
       "not-found": {

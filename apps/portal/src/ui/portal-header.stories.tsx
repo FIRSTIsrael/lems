@@ -1,74 +1,9 @@
-import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useGlobals } from 'storybook/preview-api';
 import { expect, fn, within } from 'storybook/test';
-import { EventFilter, visibleEvents } from '../app/[locale]/events/event-filter';
-import {
-  EventsSearchSection,
-  filterEvents
-} from '../app/[locale]/events/components/events-search-section';
 import { eventExamples, StoryLink, StorySearch } from '../../.storybook/fixtures';
-import { SeasonField } from './season-field';
-import { DirectoryTitle } from './directory-title';
+import { EventDirectory } from './event-directory';
 import { PortalHeader } from './portal-header';
-import { PageContainer } from './page-container';
-import { PageHeading } from './page-heading';
-import { Feedback } from './feedback';
-import { DirectoryList, EventRow } from './directory-rows';
-
-function EventDirectory() {
-  const t = useTranslations('pages.events');
-  const locale = useLocale();
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState(EventFilter.ALL);
-  const matches = filterEvents(eventExamples, query, locale);
-  const visible = visibleEvents(matches, filter);
-  return (
-    <PageContainer>
-      <PageHeading
-        title={<DirectoryTitle page="events" />}
-        actions={
-          <SeasonField
-            label={t('select-season')}
-            seasons={[{ slug: 'bioglow', name: 'BIOGLOW (Demo)' }]}
-            value="bioglow"
-            onChange={fn()}
-          />
-        }
-      />
-      <EventsSearchSection
-        searchValue={query}
-        onSearchChange={setQuery}
-        filterTab={filter}
-        onFilterChange={setFilter}
-        events={matches}
-      />
-      {visible.length ? (
-        <DirectoryList>
-          {visible.map(event => (
-            <EventRow
-              key={event.slug}
-              event={event}
-              linkComponent={StoryLink}
-              flag={
-                <span role="img" aria-label="IL">
-                  🇮🇱
-                </span>
-              }
-            />
-          ))}
-        </DirectoryList>
-      ) : (
-        <Feedback
-          kind="empty"
-          title={t('no-events.title')}
-          message={t('no-events.search-message')}
-        />
-      )}
-    </PageContainer>
-  );
-}
 
 const meta = {
   title: 'Frame/Portal',
@@ -83,7 +18,7 @@ const meta = {
     pathname: '/events',
     onLocaleChange: fn(),
     linkComponent: StoryLink,
-    renderSearch: close => <StorySearch close={close} />
+    renderSearch: close => <StorySearch close={close} eventsFirst />
   },
   render: function Frame(args) {
     const [, updateGlobals] = useGlobals();
@@ -97,7 +32,15 @@ const meta = {
           }}
         />
         <main id="portal-content" tabIndex={-1}>
-          {args.pathname === '/events' && <EventDirectory />}
+          {args.pathname === '/events' && (
+            <EventDirectory
+              season={{ slug: 'bioglow', name: 'BIOGLOW' }}
+              events={eventExamples}
+              linkComponent={StoryLink}
+              onRetry={fn()}
+              onSeasonChange={fn()}
+            />
+          )}
         </main>
       </>
     );
@@ -111,7 +54,9 @@ export const Directory: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('banner')).toBeVisible();
     await expect(canvas.getByRole('heading', { level: 1 })).toHaveAccessibleName();
-    await expect(within(canvas.getByRole('main')).getAllByRole('link')).toHaveLength(3);
+    await expect(canvas.queryByRole('tablist')).toBeNull();
+    await expect(canvas.queryByRole('searchbox')).toBeNull();
+    await expect(within(canvas.getByRole('main')).getAllByRole('list')).toHaveLength(2);
   }
 };
 

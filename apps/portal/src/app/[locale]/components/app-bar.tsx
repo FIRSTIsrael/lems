@@ -21,7 +21,7 @@ function Header({ pathname, fromTeam }: { pathname: string; fromTeam?: string })
         document.cookie = `${name}=${locale}; path=/; max-age=${maxAge}; SameSite=Lax`;
         router.refresh();
       }}
-      renderSearch={close => <NavSearch onSelect={close} />}
+      renderSearch={close => <NavSearch onSelect={close} eventsFirst={pathname === '/events'} />}
     />
   );
 }

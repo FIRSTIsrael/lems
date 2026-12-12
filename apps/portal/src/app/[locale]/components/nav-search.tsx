@@ -9,9 +9,10 @@ import { minimumQueryLength, normalizeQuery } from '../../../ui/portal-search-ta
 interface NavSearchProps {
   size?: PortalSearchProps['size'];
   onSelect?: () => void;
+  eventsFirst?: boolean;
 }
 
-export function NavSearch({ size = 'nav', onSelect }: NavSearchProps) {
+export function NavSearch({ size = 'nav', onSelect, eventsFirst }: NavSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const term = normalizeQuery(query);
@@ -28,6 +29,7 @@ export function NavSearch({ size = 'nav', onSelect }: NavSearchProps) {
       query={query}
       onQueryChange={setQuery}
       results={data?.results ?? []}
+      eventsFirst={eventsFirst}
       loading={term !== deferredTerm || isLoading}
       error={!!error}
       size={size}
