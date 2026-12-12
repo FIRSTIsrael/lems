@@ -75,23 +75,22 @@
     "teams": {
       "title": "<i>FIRST</i> LEGO League Challenge Teams",
       "search": {
-        "placeholder": "Team name or number"
-      },
-      "region": {
-        "label": "Region",
-        "all": "All regions"
+        "placeholder": "Number, name, city, school, country",
+        "hint": "Enter at least two characters to search."
       },
       "no-teams": {
         "title": "No Teams to Show",
         "message": "Please check back later"
       },
       "no-results": {
-        "title": "No teams match your search",
-        "message": "Try different keywords or another region"
+        "title": "No teams found",
+        "message": "Try another team number, name, city, school or country."
       },
       "loading": "Loading teams",
       "error": "Unable to load teams right now.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "count": "{count, plural, one {# result} other {# results}}",
+      "stale": "We couldn’t refresh the list. Showing the last update."
     },
     "event": {
       "navigation": {

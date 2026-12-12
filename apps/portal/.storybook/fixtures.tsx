@@ -1,9 +1,9 @@
 import { useState, type ComponentProps } from 'react';
 import { fn } from 'storybook/test';
+import type { Team } from '@lems/types/api/portal';
 import { PortalSearch } from '../src/ui/portal-search';
 import { normalizeQuery } from '../src/ui/portal-search-targets';
 import type { CatalogEvent } from '../src/ui/event-catalog';
-import type { TeamRow } from '../src/ui/directory-rows';
 
 export const live = {
   slug: 'demo-live',
@@ -27,7 +27,7 @@ export const orbits = {
   affiliation: 'Lab 1',
   city: 'חיפה',
   logoUrl: null
-} satisfies ComponentProps<typeof TeamRow>['team'];
+} satisfies Pick<Team, 'slug' | 'name' | 'number' | 'affiliation' | 'city' | 'logoUrl'>;
 
 export const eventExamples: CatalogEvent[] = [
   live,

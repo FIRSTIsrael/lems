@@ -239,7 +239,7 @@ export function PortalHeader({
             direction="row"
             sx={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: { sm: 1 } }}
           >
-            {pathname !== '/' && !/^\/event\/[^/]+\/?$/.test(pathname) && (
+            {pathname !== '/' && pathname !== '/teams' && !/^\/event\/[^/]+\/?$/.test(pathname) && (
               <Tooltip title={searchTitle}>
                 <IconButton
                   sx={iconButton}
