@@ -51,6 +51,7 @@
     "events": {
       "title": "Wydarzenia <i>FIRST</i> LEGO League Challenge",
       "select-season": "Wybierz sezon",
+      "seasonsError": "Nie udało się wczytać listy sezonów.",
       "loading": "Wczytywanie wydarzeń",
       "error": "Nie udało się wczytać wydarzeń.",
       "upcoming": "Nadchodzące wydarzenia",
@@ -379,6 +380,7 @@
     "empty": "Brak zaplanowanych aktywności.",
     "failed": "Nie udało się wczytać harmonogramu.",
     "partial": "Nie udało się wczytać części harmonogramu.",
+    "stale": "Nie udało się odświeżyć części harmonogramu. Wyświetlamy ostatnie dostępne dane.",
     "loading": "Wczytywanie harmonogramu",
     "retry": "Spróbuj ponownie",
     "unpublished": "Harmonogram nie został jeszcze opublikowany."
@@ -390,6 +392,8 @@
     "team": "Drużyna",
     "max": "Najlepszy wynik",
     "average": "Średnia",
+    "practiceMax": "Najlepszy wynik próbny",
+    "practiceAverage": "Średnia z rund próbnych",
     "round": "Runda {number}",
     "details": "Wyniki drużyny {team} w poszczególnych rundach",
     "missing": "Brak wyniku",

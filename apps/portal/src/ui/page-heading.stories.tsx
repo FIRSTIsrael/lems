@@ -2,16 +2,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { StoryLink } from '../../.storybook/fixtures';
 import { SeasonField } from './season-field';
 import { FilterInput } from './filter-controls';
-import { DirectoryTitle } from './directory-title';
-import { PageHeading } from './page-heading';
+import { DirectoryFrame } from './directory-frame';
 
 const meta = {
   title: 'Patterns/Page heading',
-  component: PageHeading,
-  parameters: { layout: 'padded' }
-} satisfies Meta<typeof PageHeading>;
+  component: DirectoryFrame,
+  parameters: { layout: 'fullscreen' },
+  args: { linkComponent: StoryLink, children: null },
+  render: function Heading(args) {
+    const t = useTranslations('layouts.main.app-bar');
+    return <DirectoryFrame {...args} title={t(args.title)} />;
+  }
+} satisfies Meta<typeof DirectoryFrame>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -33,7 +38,7 @@ function SeasonSelect() {
 }
 
 export const WithSeason: Story = {
-  args: { title: <DirectoryTitle page="events" />, actions: <SeasonSelect /> },
+  args: { title: 'events', controls: <SeasonSelect /> },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('heading', { level: 1 })).toHaveAccessibleName();
@@ -48,5 +53,5 @@ function TeamSearch() {
 }
 
 export const WithSearch: Story = {
-  args: { title: <DirectoryTitle page="teams" />, children: <TeamSearch /> }
+  args: { title: 'teams', controls: <TeamSearch /> }
 };

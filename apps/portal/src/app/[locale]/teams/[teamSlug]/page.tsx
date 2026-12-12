@@ -25,7 +25,17 @@ export default function TeamPage() {
   const base = '/portal/teams/' + encodeURIComponent(teamSlug);
   const summary = useSWR<TeamSummary>(base + '/summary', profileOptions);
   const seasons = useSWR<Season[]>(base + '/seasons', profileOptions);
-  const season = selectTeamSeason(seasons.data ?? [], search.get('season'), now);
+  const choices = seasons.data ?? [];
+  const requested = search.get('season');
+  const selected = selectTeamSeason(choices, requested, now);
+  // The team list omits seasons without participation, even for a valid shared link.
+  const linkedSeason = useSWR<Season | null>(
+    requested && seasons.data && !selected
+      ? '/portal/seasons/' + encodeURIComponent(requested)
+      : null,
+    profileOptions
+  );
+  const season = selected ?? linkedSeason.data ?? undefined;
   const results = useSWR<TeamEventResult[]>(
     season ? base + '/events/results?season=' + encodeURIComponent(season.slug) : null,
     liveEventOptions
@@ -38,7 +48,7 @@ export default function TeamPage() {
   }
 
   function retry() {
-    for (const resource of [summary, seasons, results]) {
+    for (const resource of [summary, seasons, linkedSeason, results]) {
       if (resource.error) void resource.mutate();
     }
   }
@@ -65,11 +75,13 @@ export default function TeamPage() {
     <TeamProfile
       team={team}
       flag={team.region && <Flag region={team.region} size={20} />}
-      seasons={seasons.data ?? []}
+      seasons={
+        season && !choices.some(item => item.slug === season.slug) ? [season, ...choices] : choices
+      }
       season={season}
       events={seasons.data?.length === 0 ? [] : results.data}
       now={now}
-      error={!!(summary.error || seasons.error || results.error)}
+      error={!!(summary.error || seasons.error || linkedSeason.error || results.error)}
       directoryHref={directoryHref}
       onSeasonChange={selectSeason}
       onRetry={retry}
