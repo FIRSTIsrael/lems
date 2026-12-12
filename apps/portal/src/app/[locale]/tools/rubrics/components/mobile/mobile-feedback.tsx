@@ -31,7 +31,6 @@ export const MobileFeedback: React.FC<MobileFeedbackProps> = ({ disabled = false
           disabled={disabled}
           value={feedback[field] ?? ''}
           onChange={e => setFeedback(field, e.target.value)}
-          onBlur={e => setFeedback(field, e.target.value)}
           size="small"
         />
       ))}

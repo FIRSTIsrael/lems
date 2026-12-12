@@ -3,8 +3,7 @@
 import { useLayoutEffect, useState, type MouseEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
-import useSWR from 'swr';
-import { Flag, swrFetcher } from '@lems/shared';
+import { Flag } from '@lems/shared';
 import type { EventDetails, EventSummary, Team } from '@lems/types/api/portal';
 import { Link, useRouter } from '../../../../i18n/navigation';
 import { Feedback } from '../../../../ui/feedback';
@@ -20,23 +19,12 @@ import {
 import { teamHref } from '../../../../ui/portal-search-targets';
 import { NavSearch } from '../../components/nav-search';
 import { useRecentTeam } from '../../hooks/use-recent-team';
-import { liveEventOptions, useRealtimeData } from '../../hooks/use-realtime-data';
+import { useRealtimeData } from '../../hooks/use-realtime-data';
 import { EventLocationCard } from './components/event-location-card';
 import { EventScheduleData } from './components/event-schedule-data';
 import { EventResultsData } from './components/event-results-data';
 import { useEventVisit } from './components/event-visit';
-
-async function loadRoster(event: EventDetails) {
-  const lists = await Promise.allSettled(
-    event.divisions.map(async division => {
-      const teams = (await swrFetcher('/portal/divisions/' + division.id + '/teams')) as Team[];
-      return teams.map(team => ({ team, division }));
-    })
-  );
-  const entries = lists.flatMap(list => (list.status === 'fulfilled' ? list.value : []));
-  entries.sort((a, b) => a.team.number - b.team.number || a.team.slug.localeCompare(b.team.slug));
-  return { entries, partial: lists.some(list => list.status === 'rejected') };
-}
+import { useDivisionData } from './components/use-division-data';
 
 interface EventContentProps {
   event: EventDetails;
@@ -50,12 +38,14 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
   const router = useRouter();
   const { visit, remember } = useEventVisit();
   const { recentTeam, onForget } = useRecentTeam();
-  const { data, mutate, error } = useSWR(
-    ['event-roster', event.slug, event.divisions],
-    () => loadRoster(event),
-    liveEventOptions
-  );
-  const roster = data?.entries ?? [];
+  const { data, mutate, isLoading } = useDivisionData<Team[]>(event.divisions, 'teams');
+  const failedDivisions: string[] = [];
+  const roster = event.divisions.flatMap((division, index) => {
+    const result = data?.[index];
+    if (result?.failed) failedDivisions.push(division.id);
+    return result?.value?.map(team => ({ team, division })) ?? [];
+  });
+  roster.sort((a, b) => a.team.number - b.team.number || a.team.slug.localeCompare(b.team.slug));
   const view = eventView(params, summary.status, event.divisions);
   const divisions = view.division
     ? event.divisions.filter(d => d.id === view.division)
@@ -119,8 +109,8 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
         published={summary.published}
         status={summary.status}
         roster={roster}
-        loading={!data && !error}
-        partial={data?.partial || !!error}
+        loading={isLoading}
+        failedDivisions={failedDivisions}
         stale={stale}
         query={query}
         onQueryChange={setQuery}

@@ -3,17 +3,11 @@
 import React, { createContext, use, useState } from 'react';
 import type { RubricCellValue } from '@lems/shared/rubrics/rubric-field-rows';
 import { JudgingCategory } from '@lems/types/judging';
-import { useRubric, type RubricData, type RubricDrafts } from '../hooks/use-rubric';
-import { RubricFormValues } from '../rubric-types';
+import { useRubric } from '../hooks/use-rubric';
 
-interface RubricContextType {
+interface RubricContextType extends ReturnType<typeof useRubric> {
   category: JudgingCategory;
   setCategory: (category: JudgingCategory) => void;
-  rubric: RubricData;
-  drafts: RubricDrafts;
-  updateRubric: (values: RubricFormValues) => Promise<void>;
-  resetRubric: () => Promise<void>;
-  loading: boolean;
 }
 
 const RubricContext = createContext<RubricContextType | undefined>(undefined);
@@ -40,10 +34,10 @@ export function useRubricField(fieldId: string) {
   } = useRubricContext();
   const field = values.fields[fieldId];
   const update = (change: { value: RubricCellValue } | { notes: string }) =>
-    updateRubric({
-      ...values,
-      fields: { ...values.fields, [fieldId]: { ...field, ...change } }
-    });
+    updateRubric(current => ({
+      ...current,
+      fields: { ...current.fields, [fieldId]: { ...current.fields[fieldId], ...change } }
+    }));
 
   return {
     currentValue: field?.value,
@@ -54,14 +48,18 @@ export function useRubricField(fieldId: string) {
 }
 
 const feedbackFields = ['greatJob', 'thinkAbout'] as const;
+const emptyFeedback = { greatJob: '', thinkAbout: '' };
 
 export function useRubricFeedback() {
   const {
     rubric: { values },
     updateRubric
   } = useRubricContext();
-  const feedback = values.feedback ?? { greatJob: '', thinkAbout: '' };
+  const feedback = values.feedback ?? emptyFeedback;
   const setFeedback = (field: keyof typeof feedback, value: string) =>
-    updateRubric({ ...values, feedback: { ...feedback, [field]: value } });
+    updateRubric(current => ({
+      ...current,
+      feedback: { ...(current.feedback ?? emptyFeedback), [field]: value }
+    }));
   return { feedback, feedbackFields, setFeedback };
 }

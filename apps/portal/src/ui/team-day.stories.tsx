@@ -522,6 +522,23 @@ export const PrintFromCollapsed: Story = {
 };
 
 const dayTwo = (hour: string) => new Date('2026-12-13T' + hour + ':00+02:00');
+
+export const UnstartedJudgingFromPreviousDay: Story = {
+  args: {
+    details: { ...details, event: { ...details.event, endDate: dayTwo('16:30') } },
+    activities: {
+      ...activities,
+      session: { ...activities.session!, status: 'not-started' },
+      matches: [{ ...activities.matches[0], scheduledTime: dayTwo('10:30') }]
+    },
+    now: dayTwo('10:00').getTime(),
+    updatedAt: dayTwo('09:59').getTime()
+  },
+  play: async ({ canvasElement }) => {
+    await checkNext(canvasElement, '10:30');
+  }
+};
+
 const agenda: [Date, string, string][] = [
   [at('08:00'), 'רישום הקבוצות וקבלת ערכות', 'מבואת הכניסה הצפונית'],
   [at('08:45'), 'טקס פתיחה', 'אולם מרכזי'],
