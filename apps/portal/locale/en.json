@@ -1,92 +1,66 @@
 {
   "pages": {
+    "season": {
+      "empty": "No season has been published yet. Events will appear here once a season is available.",
+      "error": "Unable to load the season right now.",
+      "retry": "Try again",
+      "loading": "Loading season"
+    },
     "index": {
-      "hero": {
-        "title": "Welcome to the Events Portal",
-        "subtitle": "Explore upcoming events for the <i>FIRST</i> LEGO League Challenge"
-      },
       "events": {
-        "active-events": "Active Events",
-        "no-active-events": "No active events at the moment",
-        "no-events": "No events found",
-        "upcoming-events": "Upcoming Events",
-        "past-events": "Past Events",
-        "view-all-events": "View All Events",
-        "event-date": "Event Date",
-        "location": "Location",
         "teams-registered": "{count} teams registered",
-        "registration-open": "Registration Open",
-        "registration-closed": "Registration Closed",
         "view-event": "View Event",
         "view-results": "View Results",
         "view-details": "View Details",
-        "more-events": "And {count} more {variant} events...",
-        "status-completed": "Completed",
-        "status-upcoming": "Upcoming",
         "unofficial-event": "Unofficial Event"
       },
       "search": {
-        "title": "Search Teams & Events",
-        "placeholder": "Search for teams, or events...",
-        "start-typing": "Start typing to search",
-        "search-hint": "Search by team name, number, city, event name, or location",
+        "title": "Find a team or event",
+        "search-hint": "You can also search by team number",
         "searching": "Searching...",
-        "no-results": "No results found",
-        "no-results-hint": "No results found for \"{query}\". Try different keywords.",
-        "results-count": "{count} results",
-        "more-results": "+{count} more results",
-        "type-team": "Team",
+        "no-results": "No matches. Try another name or number.",
         "type-event": "Event",
-        "error": "Search error: {error}"
-      },
-      "quick-actions": {
-        "title": "Quick Actions",
-        "robot-scorer": "Robot Game Scorer",
-        "robot-scorer-description": "Score robot game matches",
-        "browse-events": "Browse Events",
-        "browse-events-description": "Find and explore events"
+        "error": "Search is unavailable. Please try again.",
+        "min-length": "Type one more character",
+        "clear": "Clear search"
       },
       "resources": {
-        "title": "Resources & Links",
-        "fll-website": "Resource Map",
-        "fll-website-description": "Find helpful resources and guides",
-        "fll-website-link": "https://www.firstlegoleague.org/challenge",
-        "github": "GitHub Repository",
-        "github-description": "View source code and contribute",
-        "resource-map": "Resource Map",
-        "resource-map-description": "Find helpful resources and guides"
+        "fll-website-link": "https://www.firstlegoleague.org/challenge"
+      },
+      "home": {
+        "title": "Your competition day",
+        "intro": "Find a team or event to see the schedule and scores.",
+        "season": "<name>{season}</name> season",
+        "today": "Today",
+        "upcoming": "Coming up",
+        "recent": "Past event",
+        "results": "Results",
+        "open": "Event details",
+        "scoreboard": "Scoreboard",
+        "viewResults": "View results",
+        "all": "All events",
+        "empty": "No events are listed for this season yet.",
+        "stale": "We couldn’t refresh the events. You’re seeing the last update.",
+        "back": "Back to team <number>{numberValue}</number>",
+        "forget": "Remove team shortcut",
+        "resources": "Program website",
+        "source": "Source on GitHub",
+        "teams": "{count, plural, one {# team} other {# teams}}"
       }
     },
     "events": {
-      "title": "<i>FIRST</i> LEGO Leage Challenge Events",
+      "title": "<i>FIRST</i> LEGO League Challenge Events",
       "select-season": "Select Season",
-      "stats": {
-        "active": "Active",
-        "upcoming": "Upcoming"
-      },
-      "search": {
-        "title": "Search & Filter Events",
-        "placeholder": "Search events by name or location...",
-        "results-count": "{count} events found"
-      },
-      "filters": {
-        "all": "All Events ({count})",
-        "active": "Active ({count})",
-        "upcoming": "Upcoming ({count})",
-        "past": "Past ({count})"
-      },
-      "region": {
-        "label": "Region",
-        "all": "All regions",
-        "current-all": "Showing events from all regions",
-        "current": "Showing events from region {region}"
-      },
-      "no-events": {
-        "title": "No Events Found",
-        "search-message": "No events match your search criteria. Try adjusting your search terms.",
-        "filter-message": "No events match the selected filter.",
-        "clear-search": "Clear Search"
-      }
+      "seasonsError": "Couldn’t load the list of seasons.",
+      "loading": "Loading events",
+      "error": "Unable to load events right now.",
+      "upcoming": "Upcoming",
+      "noUpcoming": "No more events are scheduled.",
+      "today": "Today",
+      "past": "Past events",
+      "more": "Show more events",
+      "morePast": "Show more past events",
+      "jumpToPast": "Go to past events"
     },
     "team": {
       "not-found": {
@@ -94,67 +68,37 @@
         "description": "The team you're looking for doesn't exist in our database.",
         "back-to-teams": "Back to Teams"
       },
-      "info": {
-        "from": "From {city}",
-        "last-competed": "Last competed in {season}"
-      },
-      "navigation": {
-        "team-info": "Team Info",
-        "event-results": "Event Results"
-      },
-      "results": {
-        "title": "Event Results",
-        "awards-title": "Awards & Achievements",
-        "winner": "WINNER"
-      },
-      "title": "{name} #{number}",
       "team-logo-alt": "Team {number} Logo",
       "events": {
-        "event-summary": "Event Summary",
-        "highest-score": "Highest Score",
-        "match-results": "Match Results",
-        "match-number": "Match {number}",
-        "robot-game-rank": "Robot Game Rank",
-        "award": "Award",
-        "event-performance": "Event results",
-        "view-details": "View Details",
-        "event-in-progress": "Event in Progress",
-        "view-live-data": "View Live Data",
-        "view-event-details": "View Event Details",
-        "view-event-results": "View Event Results",
-        "no-events-this-season": "This team has not competed in any events this season yet."
+        "robot-game-rank": "Robot Game Rank"
       }
     },
     "teams": {
       "title": "<i>FIRST</i> LEGO League Challenge Teams",
       "search": {
-        "placeholder": "Search team..."
-      },
-      "region": {
-        "label": "Region",
-        "all": "All regions"
+        "placeholder": "Number, name, city, school, country",
+        "hint": "Enter at least two characters to search."
       },
       "no-teams": {
         "title": "No Teams to Show",
         "message": "Please check back later"
       },
       "no-results": {
-        "title": "No teams match your search",
-        "message": "Try different keywords or another region"
-      }
+        "title": "No teams found",
+        "message": "Try another team number, name, city, school or country."
+      },
+      "loading": "Loading teams",
+      "error": "Unable to load teams right now.",
+      "regionsError": "Couldn’t load the list of countries.",
+      "retry": "Try again",
+      "count": "{count, plural, one {# result} other {# results}}",
+      "stale": "We couldn’t refresh the list. Showing the last update."
     },
     "event": {
-      "general-info": "General Information",
-      "event-date": "Event Date",
-      "location": "Location",
       "navigation": {
         "directions": "Get directions",
-        "show-map": "Show on map",
         "close": "Close"
       },
-      "teams": "Teams",
-      "team": "Team",
-      "division": "Division",
       "not-found": {
         "title": "Event Not Found",
         "description": "The event you're looking for doesn't exist in our database.",
@@ -165,61 +109,6 @@
         "description": "We encountered an unexpected error while loading the event. Please try again later or contact support if the problem persists.",
         "back-to-events": "Back to Events",
         "retry": "Try Again"
-      },
-      "quick-links": {
-        "title": "Quick Links",
-        "scoreboard": "Scoreboard",
-        "awards": "Awards",
-        "field-schedule": "Field Schedule",
-        "judging-schedule": "Judging Schedule",
-        "agenda": "Agenda",
-        "general-schedule": "General Schedule",
-        "practice-tables": "Practice Tables"
-      },
-      "scoreboard": {
-        "rank": "Rank",
-        "best-score": "Best Score",
-        "match": "Match",
-        "match-scores": "Match Scores",
-        "no-data": "No scoreboard data available"
-      },
-      "field-schedule": {
-        "round": "{stage} Round {number}",
-        "match": "Match",
-        "time": "Time",
-        "table": "Table",
-        "no-data": "No field schedule available"
-      },
-      "judging-schedule": {
-        "start-time": "Start",
-        "no-data": "No judging schedule available"
-      },
-      "awards": {
-        "team-awards": "Team Awards",
-        "personal-awards": "Personal Awards",
-        "advancement": "Eligible for Advancement",
-        "place": "{place} Place",
-        "no-data": "No awards announced yet"
-      },
-      "agenda": {
-        "no-data": "No agenda events available",
-        "visibility": {
-          "public": "Public",
-          "teams": "Teams"
-        }
-      },
-      "division-teams": "{divisionName} teams",
-      "region": "Region",
-      "practice-tables": {
-        "title": "Practice Tables",
-        "description": "{tables, plural, =1 {1 practice table} other {# practice tables}} available with {duration} minute slots",
-        "time": "Time",
-        "table": "Table",
-        "blocked": "Unavailable",
-        "available": "Available",
-        "unavailable": "Unavailable",
-        "side": "Side {side}",
-        "not-configured": "Practice tables have not been configured for this division."
       }
     },
     "team-in-event": {
@@ -234,85 +123,87 @@
         "back-to-event": "Back to Event",
         "retry": "Try Again"
       },
-      "header": {
-        "back-to-event": "Back to Event",
-        "rank": "Rank #{rank}",
-        "best-score": "Best Score: {score}"
-      },
-      "performance": {
-        "title": "Robot Performance",
-        "event-summary": "Event Summary",
-        "match-scores": "Match Scores",
-        "match-number": "Match {number}",
-        "match-results": "Match Results",
-        "points": "{score} points",
-        "best-score": "Highest Score",
-        "highest-score": "Highest Score",
-        "robot-rank": "Robot Game Rank",
-        "robot-game-rank": "Robot Game Rank",
-        "award": "Award",
-        "no-scores": "No scores available yet",
-        "no-data": "No performance data available yet"
-      },
       "awards": {
         "title": "Awards",
-        "place-suffix": {
-          "1": "st Place",
-          "2": "nd Place",
-          "3": "rd Place",
-          "other": "th Place"
-        },
-        "no-awards": "No awards yet"
-      },
-      "schedule": {
-        "title": "Schedule",
-        "field-matches": "Field Matches",
-        "judging-sessions": "Judging Session",
-        "match-type": "{stage} Match #{number} - Table {table}",
-        "judging-session": "Judging Session - Room {room}",
-        "practice-table": "Practice Table {tableNumber}",
-        "practice-table-location": "Practice Table {tableNumber}",
-        "practice-table-side": "Practice Table {tableNumber} – {side}",
-        "practice-table-side-location": "Practice Table {tableNumber} – {side}",
-        "no-matches": "No matches scheduled",
-        "no-judging": "No judging sessions scheduled",
-        "no-schedule": "No schedule available"
+        "place": "{place, selectordinal, one {#st Place} two {#nd Place} few {#rd Place} other {#th Place}}"
       }
     },
     "tools": {
       "edition": {
         "founders": "Founders",
-        "future": "Future"
+        "future": "Future",
+        "label": "Edition"
       },
       "scorer": {
         "title": "Robot Game Scorer",
-        "no-equipment-constraint-title": "No Equipment Constraint:",
-        "no-equipment-constraint": "When this symbol appears in the top-right corner of a mission, the following constraint is applied: “No equipment may be touching any part of this mission model at the end of the match to score for this mission.”",
         "score": "{points} pts",
-        "season": "Season"
+        "season": "Season",
+        "missionNumber": "MISSION {number}",
+        "forumCount": "Number of artifacts touching the mat and at least partly in the forum:",
+        "equipmentNote": "This rule applies only to the marked mission. If another mission uses the same model, check its scoring conditions separately.",
+        "invalid": "Correct the scoring errors before calculating the total.",
+        "round": "Round",
+        "referee": "Referee",
+        "signature": "Team signature",
+        "gp": "Gracious Professionalism® at the Robot Game table",
+        "future": {
+          "sheet": "Scoresheet",
+          "mission": "Mission {number}: {title}",
+          "max": "(max {count})",
+          "points": "({points} points)",
+          "each": "({points} points each)",
+          "bonus": "({points} points added)",
+          "zero": "(match score zero)",
+          "microbiomes": "Keystone species in microbiomes",
+          "young": "Young forest:",
+          "grand": "Grand tree:",
+          "hollow": "Hollow tree:",
+          "haven": "Keystone species or resources resting completely in the central haven",
+          "copyright": "©2026 FIRST and the LEGO Group"
+        }
       },
       "rubrics": {
         "title": "Rubrics",
         "navigation": {
           "title": "Rubric Categories"
         },
-        "actions": {
-          "reset": "Reset"
-        },
         "field-notes-label": "Notes",
         "field-notes-placeholder": "How did the team exceed?",
-        "mobile-placeholder": "Choose value...",
-        "mobile-feedback": "Feedback"
+        "mobile-placeholder": "Not rated yet",
+        "mobile-feedback": "Feedback",
+        "number": "Team number",
+        "name": "Team name",
+        "room": "Judging room",
+        "sessionFeedback": "Judging Session Feedback",
+        "print": {
+          "instructions": "Instructions",
+          "ratings": "Teams should show how they met each criterion during the presentation. Mark one box per row. For a rating of 4, briefly explain how the team exceeded expectations.",
+          "futureRatings": "Teams have five minutes to present. Consider the presentation and the answers to questions. Mark one box per row. For a rating of 4, briefly explain how the team exceeded expectations.",
+          "feedback": "Give the team specific feedback on its work. Write at least one comment in each box. Return the completed rubrics and feedback to the team at the end of the event.",
+          "criterion": "Criterion",
+          "optionalAwards": "Check which optional awards are offered at the event. Mark the box next to each award for which the team is a candidate.",
+          "prompts": {
+            "core-values": "How did the team show teamwork, discovery, inclusion, innovation, impact and fun?",
+            "innovation-project": "How did the team identify and address a problem related to the season theme?",
+            "robot-design": "How did the team use building and coding to solve robot game missions?"
+          }
+        }
       }
     }
   },
   "layouts": {
     "main": {
       "app-bar": {
+        "home": "FIRST home",
+        "menu": "Navigation menu",
         "teams": "Teams",
         "events": "Events",
         "scorer": "Scorer",
-        "rubrics": "Rubrics"
+        "rubrics": "Rubrics",
+        "skip": "Skip to content",
+        "navigation": "Main navigation",
+        "close": "Close",
+        "language": "Language"
       }
     }
   },
@@ -321,5 +212,197 @@
       "max": "Highest Score",
       "average": "Average Score"
     }
+  },
+  "teamSearch": {
+    "placeholder": "Team number, name or city",
+    "today": "Today",
+    "choose": "Choose today’s event",
+    "schedule": "Schedule and scores",
+    "profile": "Team profile"
+  },
+  "teamDay": {
+    "printAsOf": "Schedule as of {date} at {time} (local time at the event).",
+    "printedAt": "Printed on {date} at {time} (local time at the event).",
+    "printLatest": "Follow the link below for live schedule updates.",
+    "activity": "Activity",
+    "location": "Location",
+    "points": "Score",
+    "loading": "Loading team details",
+    "practiceNow": "Practice slot",
+    "judgingNow": "Judging in progress",
+    "next": "Next match",
+    "playing": "Current match",
+    "awaitingUpdate": "Waiting for a field update",
+    "planned": "Scheduled time",
+    "table": "Table",
+    "judging": "Judging session",
+    "room": "Room",
+    "practiceTable": "Practice table",
+    "match": "Ranking match {number}",
+    "practice": "Practice match {number}",
+    "round": "Round {round}",
+    "score": "Team score",
+    "practiceScore": "Practice score",
+    "rank": "Division rank",
+    "awaitScore": "No score yet",
+    "noScore": "No score recorded",
+    "noMore": "No more matches scheduled",
+    "results": "Team results",
+    "pending": "The event has ended. Final results will be posted here.",
+    "later": "Later today",
+    "schedule": "Team schedule",
+    "more": "Show full schedule",
+    "less": "Hide earlier activities",
+    "noSchedule": "The schedule is not available yet",
+    "noHistory": "No schedule is available for this event",
+    "behind": "The scheduled time has passed. Check with the field crew for updates.",
+    "updated": "Updated at {time}",
+    "stale": "Could not refresh. Showing the last update.",
+    "error": "We couldn’t load the team details.",
+    "scheduleError": "We couldn’t load the schedule.",
+    "scoreError": "We couldn’t load the scores.",
+    "awardsError": "We couldn’t load the awards.",
+    "share": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Copy the link from the address bar",
+    "profile": "Team profile",
+    "timezone": "Times are local to the event",
+    "practiceNote": "Practice stays on this device. It won’t change your competition results.",
+    "noMatches": "No matches are scheduled for this team yet"
+  },
+  "profile": {
+    "today": "Today",
+    "results": "Team results",
+    "details": "Event details",
+    "schedule": "Team schedule",
+    "unpublished": "Results have not been published yet",
+    "empty": "No events are available for this team yet.",
+    "retry": "Try again",
+    "next": "Next event",
+    "events": "Team events",
+    "seasonResults": "Season results",
+    "moreResults": "Show more results",
+    "best": "Season best",
+    "bestAverage": "Best season average",
+    "award": "{name} Award",
+    "stale": "Could not refresh. Showing the last update."
+  },
+  "roster": {
+    "teams": "Event teams",
+    "all": "Teams in all divisions",
+    "search": "Find a team by number or name",
+    "noMatches": "No matching teams. Try another number or name.",
+    "empty": "No teams are listed for this event yet."
+  },
+  "practiceTools": {
+    "resetScore": "Reset score",
+    "resetRubrics": "Reset all rubrics",
+    "scoreWarning": "This will erase all answers on this scoresheet from this device. You can’t undo this.",
+    "rubricWarning": "This will erase ratings, notes and feedback for every category in this edition from this device. You can’t undo this.",
+    "reset": "Reset",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Couldn’t reset. Try again.",
+    "timer": "Timer",
+    "start": "Start timer",
+    "pause": "Pause timer",
+    "resume": "Resume timer",
+    "stop": "Stop and reset timer",
+    "resetTimer": "Reset timer",
+    "next": "Next stage",
+    "previous": "Previous stage",
+    "restartStage": "Restart stage",
+    "remaining": "Session time left",
+    "missions": "Missions",
+    "jump": "Go to a mission",
+    "errors": "Scoring errors",
+    "equipment": "To score, no equipment may touch any part of this mission model at the end of the match.",
+    "fields": {
+      "problem": "Problem definition",
+      "research": "Research and sources",
+      "plan": "Project plan",
+      "participation": "Participation in development",
+      "innovation": "Innovation in the solution",
+      "model": "Model or drawing of the solution",
+      "share": "Sharing the solution",
+      "improve": "Improvements based on feedback",
+      "explanation": "Solution and potential impact",
+      "pride": "Team pride and enthusiasm",
+      "strategy": "Mission strategy",
+      "resources": "Building and coding resources",
+      "contribution": "Ideas from all team members",
+      "skills": "Building and coding skills",
+      "attachments": "Innovative attachments and their purpose",
+      "code": "Code and sensor use",
+      "test": "Repeated robot and code tests",
+      "robotImprove": "Improvements based on testing",
+      "robotExplanation": "Process and lessons learned"
+    },
+    "progress": "{done} of {total} criteria rated"
+  },
+  "eventPage": {
+    "find": "Team number or name",
+    "findResults": "Find a team on the scoreboard",
+    "clearTeam": "Clear team selection",
+    "portal": "Search the entire portal",
+    "partial": "Some teams could not be loaded.",
+    "notFound": "No matching team at this event.",
+    "empty": "No teams are listed yet.",
+    "division": "Division",
+    "allDivisions": "All divisions",
+    "resume": "Back to team",
+    "day": "Team schedule",
+    "navigation": "More at this event",
+    "schedule": "Full schedule",
+    "teams": "Teams",
+    "results": "Results",
+    "awards": "Awards"
+  },
+  "eventSchedule": {
+    "title": "Full schedule",
+    "judgingRound": "Judging round {round}",
+    "practiceRound": "Practice round {round}",
+    "rankingRound": "Ranking round {round}",
+    "matchNumbers": "{count, plural, one {Match} other {Matches}}",
+    "field": "Robot Game",
+    "judging": "Judging",
+    "practice": "Practice tables",
+    "agenda": "Event agenda",
+    "match": "Match {number} · Round {round}",
+    "practiceMatch": "Practice match {number} · Round {round}",
+    "table": "Table",
+    "room": "Room",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "unassigned": "No team assigned",
+    "free": "{count, plural, one {# spot available} other {# spots available}}",
+    "until": "Until {time}",
+    "earlier": "Earlier times",
+    "empty": "No activities to show.",
+    "failed": "Could not load the schedule.",
+    "partial": "Part of the schedule could not be loaded.",
+    "stale": "Part of the schedule couldn’t be refreshed. Showing the latest available information.",
+    "loading": "Loading schedule",
+    "retry": "Try again",
+    "unpublished": "The schedule hasn’t been published yet."
+  },
+  "eventResults": {
+    "scoreboard": "Scoreboard",
+    "awards": "Awards",
+    "rank": "Rank",
+    "team": "Team",
+    "max": "Best score",
+    "average": "Average",
+    "practiceMax": "Best practice score",
+    "practiceAverage": "Practice average",
+    "round": "Round {number}",
+    "details": "Round scores for team {team}",
+    "missing": "No score",
+    "emptyScores": "No scores yet.",
+    "emptyAwards": "No awards have been published yet.",
+    "unknownTeam": "Team details unavailable",
+    "scoreError": "Couldn’t load the scores.",
+    "awardError": "Couldn’t load the awards.",
+    "stale": "Couldn’t refresh. Showing the last available data."
   }
 }

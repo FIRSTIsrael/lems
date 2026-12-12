@@ -1,50 +1,48 @@
 'use client';
 
-import React from 'react';
-import { useSearchParams } from 'next/navigation';
-import { Box, Container } from '@mui/material';
+import { useRouter, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
-import { EventSummary, Season } from '@lems/types/api/portal';
-import { EventsPageHeader } from './components/events-page-header';
-import { EventsSearchSection } from './components/events-search-section';
-import { EventsListSection } from './components/event-list-section';
-import { EventFilter } from './event-filter';
+import type { EventSummary, Season } from '@lems/types/api/portal';
+import { Link } from '../../../i18n/navigation';
+import { EventDirectory } from '../../../ui/event-directory';
+import { liveEventOptions } from '../hooks/use-realtime-data';
 
 export default function EventsPage() {
-  const [searchValue, setSearchValue] = React.useState('');
-  const [filterTab, setFilterTab] = React.useState(EventFilter.ALL);
-
-  const query = useSearchParams();
-  const season = query.get('season') ?? 'latest';
-
-  const { data: seasonData } = useSWR<Season | null>(`/portal/seasons/${season}`, {
-    suspense: true,
-    fallbackData: null
+  const router = useRouter();
+  const params = useSearchParams();
+  const slug = params.get('season') || params.get('seasonSlug') || 'latest';
+  const seasons = useSWR<Season[]>('/portal/seasons');
+  const season = useSWR<Season | null>('/portal/seasons/' + encodeURIComponent(slug), {
+    ...liveEventOptions,
+    refreshInterval: 300_000
   });
-
-  const { data: seasonEvents = [] } = useSWR<EventSummary[]>(
-    () => (seasonData ? `/portal/events?season=${seasonData.slug}` : null),
-    { suspense: true, fallbackData: [] }
+  const events = useSWR<EventSummary[]>(
+    season.data ? '/portal/events?season=' + encodeURIComponent(season.data.slug) : null,
+    liveEventOptions
   );
 
-  // This should never happen due to the suspense option
-  if (!seasonData) return null;
+  function changeSeason(next: string) {
+    const url = new URLSearchParams(params);
+    url.set('season', next);
+    url.delete('seasonSlug');
+    router.push('?' + url);
+  }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-      <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 4 } }}>
-        <EventsPageHeader currentSeason={seasonData} />
-
-        <EventsSearchSection
-          searchValue={searchValue}
-          onSearchChange={setSearchValue}
-          filterTab={filterTab}
-          onFilterChange={setFilterTab}
-          events={seasonEvents}
-        />
-
-        <EventsListSection events={seasonEvents} searchValue={searchValue} filterTab={filterTab} />
-      </Container>
-    </Box>
+    <EventDirectory
+      key={slug}
+      season={season.data}
+      seasons={seasons.data}
+      events={events.data}
+      seasonsError={!!seasons.error}
+      error={!!season.error || !!events.error}
+      onRetry={() => {
+        if (seasons.error) void seasons.mutate();
+        if (season.error) void season.mutate();
+        if (events.error) void events.mutate();
+      }}
+      linkComponent={Link}
+      onSeasonChange={changeSeason}
+    />
   );
 }

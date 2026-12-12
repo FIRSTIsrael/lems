@@ -1,45 +1,91 @@
 'use client';
 
 import useSWR from 'swr';
-import { useParams } from 'next/navigation';
-import { Box, Container } from '@mui/material';
-import { TeamSummary } from '@lems/types/api/portal';
-import { TeamHeader } from './components/team-header';
-import { TeamResults } from './components/team-results';
-import { TeamContents } from './components/team-contents';
-import { TeamProvider } from './components/team-context';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useNow, useTranslations } from 'next-intl';
+import { Flag } from '@lems/shared/components/flag';
+import type { Season, TeamEventResult, TeamSummary } from '@lems/types/api/portal';
+import { Link } from '../../../../i18n/navigation';
+import { Feedback } from '../../../../ui/feedback';
+import { PageContainer } from '../../../../ui/page-container';
+import { TeamProfile } from '../../../../ui/team-profile';
+import { selectTeamSeason } from '../../../../ui/team-season';
+import { liveEventOptions } from '../../hooks/use-realtime-data';
+import { useTeamDirectoryHref } from '../components/use-directory-return';
+
+const profileOptions = { ...liveEventOptions, refreshInterval: 300_000 };
 
 export default function TeamPage() {
-  const params = useParams();
-  const teamSlug = params.teamSlug && typeof params.teamSlug === 'string' ? params.teamSlug : null;
-
-  const { data: team, error } = useSWR<TeamSummary | null>(
-    teamSlug ? `/portal/teams/${teamSlug}/summary` : null,
-    {
-      suspense: true,
-      fallbackData: null
-    }
+  const { teamSlug } = useParams<{ teamSlug: string }>();
+  const router = useRouter();
+  const search = useSearchParams();
+  const directoryHref = useTeamDirectoryHref(teamSlug);
+  const now = useNow({ updateInterval: 60_000 });
+  const t = useTranslations('pages');
+  const base = '/portal/teams/' + encodeURIComponent(teamSlug);
+  const summary = useSWR<TeamSummary>(base + '/summary', profileOptions);
+  const seasons = useSWR<Season[]>(base + '/seasons', profileOptions);
+  const choices = seasons.data ?? [];
+  const requested = search.get('season');
+  const selected = selectTeamSeason(choices, requested, now);
+  // The team list omits seasons without participation, even for a valid shared link.
+  const linkedSeason = useSWR<Season | null>(
+    requested && seasons.data && !selected
+      ? '/portal/seasons/' + encodeURIComponent(requested)
+      : null,
+    profileOptions
+  );
+  const season = selected ?? linkedSeason.data ?? undefined;
+  const results = useSWR<TeamEventResult[]>(
+    season ? base + '/events/results?season=' + encodeURIComponent(season.slug) : null,
+    liveEventOptions
   );
 
-  if (error) throw new Error('Failed to load team data.');
+  function selectSeason(slug: string) {
+    const params = new URLSearchParams(search);
+    params.set('season', slug);
+    router.push('?' + params, { scroll: false });
+  }
 
-  // Should never happen due to the suspense option
-  if (!team) return null;
+  function retry() {
+    for (const resource of [summary, seasons, linkedSeason, results]) {
+      if (resource.error) void resource.mutate();
+    }
+  }
+
+  const team = summary.data;
+  if (summary.error?.status === 404) throw summary.error;
+  if (!team) {
+    return (
+      <PageContainer>
+        {summary.error ? (
+          <Feedback
+            kind="error"
+            message={t('teams.error')}
+            action={{ label: t('teams.retry'), onClick: retry }}
+          />
+        ) : (
+          <Feedback kind="loading" message={t('teams.loading')} />
+        )}
+      </PageContainer>
+    );
+  }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <Container maxWidth="xl" sx={{ py: 2 }}>
-        <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
-          <TeamProvider value={team}>
-            <TeamContents />
-
-            <Box sx={{ flex: 1 }}>
-              <TeamHeader />
-              <TeamResults />
-            </Box>
-          </TeamProvider>
-        </Box>
-      </Container>
-    </Box>
+    <TeamProfile
+      team={team}
+      flag={team.region && <Flag region={team.region} size={20} />}
+      seasons={
+        season && !choices.some(item => item.slug === season.slug) ? [season, ...choices] : choices
+      }
+      season={season}
+      events={seasons.data?.length === 0 ? [] : results.data}
+      now={now}
+      error={!!(summary.error || seasons.error || linkedSeason.error || results.error)}
+      directoryHref={directoryHref}
+      onSeasonChange={selectSeason}
+      onRetry={retry}
+      linkComponent={Link}
+    />
   );
 }

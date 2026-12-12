@@ -1,0 +1,206 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
+import {
+  useScoresheetGeneralTranslations,
+  useScoresheetMissionTranslations
+} from '@lems/localization';
+import { futureScoresheet, type MissionSchema } from '@lems/shared/scoresheet';
+import { Paper } from '../../components/practice-print';
+import { useMissionContext } from './mission-context';
+import styles from './future-scoresheet.module.css';
+
+function Choices({ value }: { value: boolean | null }) {
+  const { yes, no } = useScoresheetGeneralTranslations(futureScoresheet.season);
+  return (
+    <div className={styles.decision}>
+      <span className={value === false ? styles.chosen : undefined}>{no}</span>|
+      <span className={value === true ? styles.chosen : undefined}>{yes}</span>
+    </div>
+  );
+}
+
+function Penalties({ mission, selected }: { mission: MissionSchema; selected?: string | null }) {
+  const t = useTranslations('pages.tools.scorer.future');
+  const { getClauseDescription } = useScoresheetMissionTranslations(
+    futureScoresheet.season,
+    mission.id
+  );
+  return (
+    <div className={`${styles.row} ${styles.penalties}`}>
+      <div className={styles.label}>{getClauseDescription(0)}</div>
+      <div>
+        {mission.clauses[0].options?.map(option => {
+          const points = mission.calculation(option);
+          return (
+            <div className={styles.penalty} key={option}>
+              <svg className={styles.box} viewBox="0 0 10 10">
+                {option === selected && (
+                  <path d="M1 5L4 8L9 2" fill="none" stroke="currentColor" strokeWidth={1.8} />
+                )}
+              </svg>
+              <bdi dir="ltr">{option}</bdi>
+              <span className={styles.points}>
+                {option === '3+' ? t('zero') : points ? t('points', { points }) : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// The official form combines both Central Haven counts into one box.
+function haven(species?: number | null, resources?: number | null) {
+  if (species == null && resources == null) return null;
+  const sum = species != null && resources != null ? '=' + (species + resources) : '';
+  return (species ?? '__') + '+' + (resources ?? '__') + sum;
+}
+
+// Printed scoring annotations. The practice total always comes from the shared scorer.
+const pointsByClause: Record<string, number[]> = {
+  m01: [0, 0, 0, 40],
+  m02: [5, 10],
+  m03: [5],
+  m04: [30, 20],
+  m05: [5],
+  luc: [20, 10]
+};
+
+function Mission({ mission }: { mission: MissionSchema }) {
+  const locale = useLocale();
+  const t = useTranslations('pages.tools.scorer.future');
+  const { id, clauses } = mission;
+  const { title, getClauseDescription, getClauseLabel } = useScoresheetMissionTranslations(
+    futureScoresheet.season,
+    id
+  );
+  const { missions } = useMissionContext();
+  const answers = missions.find(m => m.id === id)?.clauses.map(c => c.value) ?? [];
+  const name = title.slice(0, 1) + title.slice(1).toLocaleLowerCase(locale);
+  const habitats = [t('young'), t('grand'), t('hollow')];
+
+  return (
+    <section className={styles.taskGroup}>
+      <div className={styles.heading}>
+        {id.startsWith('m') ? t('mission', { number: id.slice(1), title: name }) : name}
+      </div>
+      {id === 'm01' && (
+        <div className={`${styles.row} ${styles.microbiomes}`}>
+          <div className={styles.label}>
+            {t('microbiomes')} <span className={styles.points}>{t('each', { points: 20 })}</span>
+          </div>
+        </div>
+      )}
+      {id === 'pt' ? (
+        <Penalties mission={mission} selected={answers[0] as string | null} />
+      ) : (
+        clauses.map((clause, index) => {
+          if (id === 'm05' && index > 0) return null;
+          const value = answers[index] ?? null;
+          const bonus = id === 'm01' && index === 3;
+          const points = pointsByClause[id][index];
+          const maximum =
+            clause.options?.at(-1) ??
+            (id === 'm03' || (id === 'm02' && index === 1) ? clause.max : null);
+          const label =
+            id === 'm05'
+              ? t('haven')
+              : id === 'm01' && !bonus
+                ? habitats[index]
+                : getClauseDescription(index);
+          return (
+            <div
+              className={`${styles.row} ${bonus ? styles.bonus : ''}`}
+              key={[id, index].join('-')}
+            >
+              <div className={styles.label}>
+                {label}{' '}
+                {points > 0 && (
+                  <span className={styles.points}>
+                    {t(bonus ? 'bonus' : id === 'm04' ? 'points' : 'each', { points })}
+                  </span>
+                )}
+              </div>
+              <div className={styles.answer}>
+                {clause.type === 'boolean' ? (
+                  <Choices value={value as boolean | null} />
+                ) : (
+                  <>
+                    <bdi dir="ltr" className={styles.quantity}>
+                      {id === 'm05'
+                        ? haven(answers[0] as number | null, answers[1] as number | null)
+                        : typeof value === 'string'
+                          ? getClauseLabel(index, value)
+                          : value}
+                    </bdi>
+                    {maximum != null && (
+                      <span className={styles.maximum}>{t('max', { count: maximum })}</span>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })
+      )}
+    </section>
+  );
+}
+
+export function FutureScoresheet({ children }: { children: ReactNode }) {
+  const t = useTranslations();
+  const sections = futureScoresheet.missions.map(m => <Mission key={m.id} mission={m} />);
+  return (
+    <Paper className={styles.futureSheet}>
+      <Image
+        className={styles.canopy}
+        src="/assets/print/canopy.webp"
+        alt=""
+        width={1644}
+        height={708}
+        loading="eager"
+        unoptimized
+      />
+      <div className={styles.firstColumn}>
+        <header>
+          <div className={styles.masthead}>
+            <Image
+              src="/assets/print/bioglow-future.webp"
+              alt="BIOGLOW"
+              width={708}
+              height={509}
+              loading="eager"
+              unoptimized
+            />
+            {t('pages.tools.scorer.future.sheet')}
+          </div>
+          <div className={styles.total}>{children}</div>
+        </header>
+        {sections.slice(0, 3)}
+      </div>
+      <div className={styles.secondColumn}>
+        {sections.slice(3)}
+        <div className={styles.professionalism}>
+          <strong>{t('pages.tools.scorer.gp')}</strong>
+          <div className={styles.levels}>
+            {(['developing', 'accomplished', 'exceeds'] as const).map(level => (
+              <span key={level}>{t('shared.rubrics.columns.' + level)}</span>
+            ))}
+          </div>
+          <div className={styles.ratings}>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+          </div>
+        </div>
+      </div>
+      <div dir="ltr" className={styles.copyright}>
+        {t('pages.tools.scorer.future.copyright')}
+      </div>
+    </Paper>
+  );
+}

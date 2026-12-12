@@ -1,4 +1,6 @@
 import express, { Response } from 'express';
+import type { EventSettings } from '@lems/database';
+import type { ScoreboardEntry } from '@lems/types/api/portal';
 import db from '../../../lib/database';
 import { PortalDivisionRequest } from '../../../types/express';
 import { attachDivision } from '../middleware/attach-division';
@@ -79,20 +81,23 @@ router.get(
   })
 );
 
-// TODO: Implement this properly
 router.get(
   '/:divisionId/scoreboard',
   asHandler<PortalDivisionRequest>(async (req, res: Response) => {
     const teams = await db.teams.byDivisionId(req.divisionId).getAll();
+    const settings: EventSettings = res.locals.eventSettings;
+    const { stage, rankings } = await calculateRobotGameRankings(
+      req.divisionId,
+      settings.completed || settings.published ? 'RANKING' : undefined
+    );
 
-    const rankings = await calculateRobotGameRankings(req.divisionId);
-
-    const scoreboard = teams.map(team => {
+    const scoreboard = teams.map<ScoreboardEntry>(team => {
       const rankingData = rankings.get(team.id);
 
       const scores = rankingData?.scores ?? [];
 
       return {
+        stage,
         team: {
           id: team.id,
           name: team.name,

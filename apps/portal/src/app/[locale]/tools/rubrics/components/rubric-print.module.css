@@ -1,0 +1,180 @@
+.sheet {
+  padding: 8mm;
+  color: #171717;
+  font-size: 9pt;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+.heading {
+  height: 26mm;
+  display: grid;
+  grid-template-columns: 37mm 1fr;
+  align-items: center;
+  gap: 6mm;
+}
+.heading img {
+  width: 37mm;
+  height: 24mm;
+  object-fit: contain;
+}
+.heading strong {
+  display: block;
+  font-size: 19pt;
+  margin-bottom: 2mm;
+}
+.identity {
+  display: grid;
+  grid-template-columns: 1fr 2.6fr 1fr;
+  border: 0.25mm solid;
+  border-radius: 2mm;
+  font-size: 8.5pt;
+}
+.identity div {
+  padding: 1mm 2mm;
+  height: 14mm;
+}
+.identity div + div {
+  border-inline-start: 0.25mm solid;
+}
+.guidance {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8mm;
+  height: 22mm;
+  font-size: 9.5pt;
+}
+.sheet table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.sheet th,
+.sheet td {
+  border: 0.25mm solid #434343;
+  padding: 0.6mm 1.05mm;
+  font-size: 9pt;
+  line-height: 1.15;
+}
+.sheet thead th {
+  height: 15mm;
+}
+.sheet th small {
+  display: block;
+  font-size: 8pt;
+  font-style: italic;
+  font-weight: 400;
+}
+.sheet .section {
+  font-weight: 400;
+  text-align: start;
+  height: 10mm;
+  padding-inline: 2mm;
+}
+.checkbox {
+  width: 4.8mm;
+  height: 4.8mm;
+  flex-shrink: 0;
+}
+.sheet .levels td {
+  height: 14.5mm;
+  font-size: 8.25pt;
+  padding: 0.4mm 1mm;
+  line-height: 1.12;
+}
+.sheet .levels td p {
+  font-size: inherit;
+  line-height: inherit;
+  text-align: start;
+  padding: 0;
+}
+.sheet .levels td:last-child > div {
+  justify-content: flex-start;
+}
+.criteria .criterion {
+  width: 39%;
+  text-align: start;
+}
+.criteria th:last-child {
+  width: 26.5%;
+}
+.criteria thead th {
+  font-size: 8pt;
+}
+.criteria td {
+  height: 15.5mm;
+  font-size: 8.75pt;
+}
+.criteria td div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+}
+.criteria td:last-child div {
+  justify-content: flex-start;
+}
+.cellNote,
+.feedback td div,
+.probe,
+.continuation p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.18;
+  text-align: start;
+}
+.cellNote {
+  color: #00447c;
+  font-size: 8pt;
+}
+.probe {
+  position: fixed;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-top: 3.5mm;
+  font-size: 8.5pt;
+  font-style: italic;
+}
+.feedback thead th {
+  height: 10mm;
+}
+.feedback td {
+  vertical-align: top;
+  height: 41mm;
+  padding: 2mm 3mm;
+  font-size: 10pt;
+  color: #00447c;
+}
+.awards p {
+  margin: 4mm 0 2mm;
+}
+.awards > div {
+  display: grid;
+  grid-template-columns: 6mm 32mm 1fr;
+  align-items: center;
+  gap: 1.5mm;
+  min-height: 13mm;
+  border-top: 0.2mm solid;
+  font-size: 8.2pt;
+}
+.continuation {
+  break-before: page;
+  padding: 12mm;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-size: 11pt;
+}
+.continuation h2,
+.answerLabel {
+  break-after: avoid;
+}
+.continuation p {
+  margin: 2mm 0 6mm;
+}

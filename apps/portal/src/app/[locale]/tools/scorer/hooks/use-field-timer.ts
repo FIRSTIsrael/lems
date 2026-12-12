@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback, useRef, useReducer, useMemo } from 'react';
 import { useTimerSounds } from '@lems/shared';
+import { usePracticeClock, type PracticeClockTick } from '../../hooks/use-practice-clock';
 
 const MATCH_TIME = 150; // Default match time in seconds (2.5 minutes)
 
@@ -24,38 +25,23 @@ type TimerState = {
   isRunning: boolean;
 };
 
-type TimerAction = 'START' | 'PAUSE' | 'RESUME' | 'STOP' | 'RESET' | 'TICK' | { type: 'TICK_BY'; count: number };
+type TimerAction = 'START' | 'PAUSE' | 'RESUME' | 'STOP' | 'RESET' | PracticeClockTick;
 
 const timerReducer = (state: TimerState, action: TimerAction): TimerState => {
-  switch (typeof action === 'object' ? action.type : action) {
+  if (typeof action === 'object') {
+    const timeRemaining = Math.max(0, state.timeRemaining - action.count);
+    return { timeRemaining, isRunning: state.isRunning && timeRemaining > 0 };
+  }
+
+  switch (action) {
     case 'START':
+    case 'RESUME':
       return { ...state, isRunning: true };
     case 'PAUSE':
       return { ...state, isRunning: false };
-    case 'RESUME':
-      return { ...state, isRunning: true };
     case 'STOP':
-      return { ...state, isRunning: false, timeRemaining: MATCH_TIME };
-    case 'RESET': {
+    case 'RESET':
       return { isRunning: false, timeRemaining: MATCH_TIME };
-    }
-    case 'TICK': {
-      const newTime = state.timeRemaining - 1;
-      if (newTime <= 0) {
-        return { ...state, isRunning: false, timeRemaining: 0 };
-      }
-      return { ...state, timeRemaining: newTime };
-    }
-    case 'TICK_BY': {
-      const count = (action as { type: 'TICK_BY'; count: number }).count;
-      const newTime = Math.max(0, state.timeRemaining - count);
-      if (newTime <= 0) {
-        return { ...state, isRunning: false, timeRemaining: 0 };
-      }
-      return { ...state, timeRemaining: newTime };
-    }
-    default:
-      return state;
   }
 };
 
@@ -67,8 +53,6 @@ export const useFieldTimer = (): [FieldTimerState, FieldTimerControls] => {
     isRunning: false
   });
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastTickAtRef = useRef<number | null>(null);
   const prevTimeRemainingRef = useRef<number>(MATCH_TIME);
 
   const start = useCallback(() => {
@@ -93,33 +77,7 @@ export const useFieldTimer = (): [FieldTimerState, FieldTimerControls] => {
     dispatch('RESET');
   }, []);
 
-  useEffect(() => {
-    if (state.isRunning) {
-      lastTickAtRef.current = Date.now();
-      intervalRef.current = setInterval(() => {
-        if (lastTickAtRef.current === null) return;
-        const now = Date.now();
-        const elapsedMs = now - lastTickAtRef.current;
-        const elapsedTicks = Math.floor(elapsedMs / 1000);
-        if (elapsedTicks > 0) {
-          lastTickAtRef.current += elapsedTicks * 1000;
-          dispatch({ type: 'TICK_BY', count: elapsedTicks });
-        }
-      }, 500);
-    } else {
-      lastTickAtRef.current = null;
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    }
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [state.isRunning]);
+  usePracticeClock(state.isRunning, dispatch);
 
   useEffect(() => {
     const prev = prevTimeRemainingRef.current;

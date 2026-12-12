@@ -1,11 +1,9 @@
 'use client';
 
-import { createContext, useContext, ReactNode, useEffect } from 'react';
+import { createContext, use, ReactNode, useEffect, useEffectEvent } from 'react';
 import { Mission } from '@lems/types/scoring';
 import { useScore, ErrorWithMessage } from '../hooks/use-score';
 import { useToolScoresheet } from '../hooks/use-tool-scoresheet';
-
-const ALLOW_DEFAULT_VALUES = false;
 
 interface MissionContextType {
   points: number;
@@ -18,43 +16,31 @@ interface MissionContextType {
     clauseIndex: number,
     value: string | number | boolean | null
   ) => void;
-  resetScore: () => void;
+  resetScore: () => Promise<void>;
 }
 
-export const MissionContext = createContext<MissionContextType>({
-  points: 0,
-  scoreOverridden: false,
-  missions: [] as Mission[],
-  missionErrors: [] as ErrorWithMessage[],
-  validatorErrors: [] as ErrorWithMessage[],
-  onUpdateClause: () => console.log('No context'),
-  resetScore: () => console.log('No context')
-});
+const MissionContext = createContext<MissionContextType | null>(null);
+
+export const useMissionContext = () => {
+  const context = use(MissionContext);
+  if (!context) throw new Error('useMissionContext must be used within a MissionProvider');
+  return context;
+};
 
 export function MissionProvider({ children }: { children: ReactNode }) {
   const scoresheet = useToolScoresheet();
   const { score, updateScore, resetScore, loading } = useScore();
 
-  const getDefaultScoresheet = () => {
-    const missions: Mission[] = scoresheet.missions.map(mission => {
-      return {
-        id: mission.id,
-        clauses: mission.clauses.map(clause => {
-          const value = ALLOW_DEFAULT_VALUES ? clause.default : null;
-          return { type: clause.type, value };
-        })
-      };
-    });
-
-    return missions;
-  };
+  const initializeScore = useEffectEvent(() => {
+    const missions: Mission[] = scoresheet.missions.map(mission => ({
+      id: mission.id,
+      clauses: mission.clauses.map(({ type }) => ({ type, value: null }))
+    }));
+    void updateScore(missions);
+  });
 
   useEffect(() => {
-    if (!loading && !score) {
-      const defaultScore = getDefaultScoresheet();
-      updateScore(defaultScore);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!loading && !score) initializeScore();
   }, [loading, score]);
 
   const onUpdateClause = (
@@ -69,7 +55,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <MissionContext.Provider
+    <MissionContext
       value={{
         points: score?.points ?? 0,
         scoreOverridden: score?.scoreOverridden ?? false,
@@ -81,30 +67,17 @@ export function MissionProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-    </MissionContext.Provider>
+    </MissionContext>
   );
 }
 
 export const useMission = (index: number) => {
-  const context = useContext(MissionContext);
-  if (!context) {
-    throw new Error('useMission must be used within a MissionProvider');
-  }
-
+  const context = useMissionContext();
   const mission = context.missions[index];
-  const errors = context.missionErrors.filter(error => error.mission === mission.id);
+  const errors = context.missionErrors.filter(error => error.mission === mission?.id);
   const updateClause = (clauseIndex: number, value: string | number | boolean | null) => {
     context.onUpdateClause(index, clauseIndex, value);
   };
 
   return { mission, errors, updateClause };
-};
-
-export const useScoresheetValidator = () => {
-  const context = useContext(MissionContext);
-  if (!context) {
-    throw new Error('useMissionContext must be used within a MissionProvider');
-  }
-
-  return { errors: context.validatorErrors };
 };

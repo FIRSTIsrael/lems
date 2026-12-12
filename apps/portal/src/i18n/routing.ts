@@ -1,5 +1,7 @@
 import { defineRouting } from 'next-intl/routing';
 
+export const localeCookie = { name: 'LEMS_LOCALE', maxAge: 60 * 60 * 24 * 365 };
+
 export const routing = defineRouting({
   // A list of all locales that are supported
   locales: ['he', 'en', 'pl'],
@@ -12,8 +14,5 @@ export const routing = defineRouting({
   // Used when no locale matches
   defaultLocale: 'he',
 
-  localeCookie: {
-    name: 'LEMS_LOCALE',
-    maxAge: 60 * 60 * 24 * 365
-  }
+  localeCookie
 });

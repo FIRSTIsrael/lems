@@ -1,0 +1,203 @@
+.sheet {
+  display: none;
+  box-sizing: border-box;
+  flex-direction: column;
+  width: min(100%, 210mm);
+  margin-inline: auto;
+  padding: 10mm 12mm 8mm;
+  background: white;
+  color: #121212;
+  font-size: 11pt;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  --cell: 3.1mm;
+}
+
+.sheet[data-density='compact'] {
+  font-size: 10pt;
+  --cell: 1.45mm;
+}
+
+.sheet[data-density='dense'] {
+  font-size: 9pt;
+  --cell: 0.8mm;
+}
+
+.sheet[data-measuring] {
+  display: flex;
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  /* Reserve space for printer margins before print media is active. */
+  width: 182mm;
+  height: 260mm;
+  inset: 0 auto auto 0;
+}
+
+.space {
+  flex: 1 0 auto;
+}
+
+.sheet[data-measuring] .space {
+  flex: 1;
+  min-height: 0;
+}
+
+.masthead,
+.update {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6mm;
+}
+
+.masthead {
+  border-bottom: 1.5pt solid #0066b3;
+  padding-bottom: 3mm;
+}
+
+.masthead strong {
+  font-size: 1.5em;
+}
+
+.masthead img {
+  flex-shrink: 0;
+}
+
+.team {
+  font-weight: 700;
+  padding-block: 4mm 2mm;
+  font-size: 1.7em;
+  line-height: 1.15;
+}
+
+.summary,
+.awards {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1mm 6mm;
+  padding-block: 1.5mm 3mm;
+}
+
+.summary strong {
+  font-size: 1.2em;
+  margin-inline-start: 1mm;
+}
+
+.sheet table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  text-align: start;
+}
+
+.sheet th,
+.sheet td {
+  text-align: start;
+  border-bottom: 0.5pt solid #aaa;
+  padding-block: var(--cell);
+  padding-inline: 1.5mm;
+}
+
+.sheet th {
+  border-block: 1pt solid #121212;
+  font-size: 0.93em;
+}
+
+.sheet td:first-child,
+.sheet td:nth-child(3),
+.sheet td:nth-child(4) {
+  font-weight: 600;
+}
+
+.sheet td small {
+  display: block;
+  font-weight: 600;
+  color: #004d88;
+}
+
+.sheet tr.newDay td {
+  border-top: 1pt solid #121212;
+}
+
+.time {
+  width: 22%;
+}
+.place {
+  width: 25%;
+}
+.points {
+  width: 13%;
+}
+
+.awards {
+  padding-top: 3mm;
+}
+
+.sheet footer {
+  flex-shrink: 0;
+  padding-top: 4mm;
+  break-inside: avoid;
+}
+
+.update {
+  border-top: 1pt solid #121212;
+  padding-block: 2mm;
+  font-size: 10pt;
+}
+
+.update svg {
+  width: 27mm;
+  height: 27mm;
+  flex-shrink: 0;
+}
+
+.update a {
+  display: inline-block;
+  max-width: 100%;
+  color: #004d88;
+  font-size: 9.5pt;
+  text-decoration: underline;
+  margin-top: 1mm;
+}
+
+.legal {
+  border-top: 0.5pt solid #aaa;
+  padding-top: 2.5mm;
+  font-size: 8.5pt;
+  color: #333;
+  text-align: start;
+}
+
+.legal strong {
+  font-size: 10pt;
+}
+.legal p {
+  margin: 1mm 0 0;
+}
+
+@media print {
+  html:has(.sheet),
+  body:has(.sheet),
+  main:has(.sheet) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto;
+  }
+
+  body:has(.sheet) > :not(:has(.sheet)),
+  header:has(+ main .sheet),
+  main:has(.sheet) [data-team-screen] {
+    display: none !important;
+  }
+
+  .sheet {
+    display: flex;
+    /* Print viewport units reflect the available page area, including custom margins. */
+    min-height: min(290mm, calc(100vh - 4mm));
+    break-inside: avoid;
+  }
+}
