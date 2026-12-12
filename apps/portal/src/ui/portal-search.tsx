@@ -18,6 +18,7 @@ import {
   teamHref,
   type TodayEvent
 } from './portal-search-targets';
+import { TeamIdentity } from './team-identity';
 import { colors, controlHeight } from './tokens';
 
 interface PortalSearchResult {
@@ -27,6 +28,7 @@ interface PortalSearchResult {
   location: string;
   slug: string;
   region: string;
+  logoUrl?: string | null;
   todayEvents?: TodayEvent[];
 }
 
@@ -286,59 +288,64 @@ export function PortalSearch({
       renderOption={({ key, ...props }, { result, event, href }) => {
         const optionProps: HTMLAttributes<HTMLElement> = props;
         const team = result.type === 'team';
-        const number = team && result.title.match(/ #\d+$/)?.[0];
-        const name = number ? result.title.slice(0, -number.length) : result.title;
+        const number = team && result.title.match(/ #(\d+)$/);
         const location = event ? event.location : result.location;
+        const secondary = (
+          <>
+            {event ? (
+              <>
+                <Box component="span" sx={{ color: 'primary.dark', fontWeight: 600 }}>
+                  {labels('today')} · {labels('schedule')}
+                </Box>
+                {' · '}
+                <bdi>{event.name}</bdi>
+              </>
+            ) : team ? (
+              labels('profile')
+            ) : (
+              t('type-event')
+            )}
+            {location && (
+              <>
+                {' · '}
+                <bdi>
+                  <Highlight text={location} term={term} />
+                </bdi>
+              </>
+            )}
+            {!number && result.region && (
+              <>
+                {' · '}
+                <bdi dir="ltr">{result.region}</bdi>
+              </>
+            )}
+          </>
+        );
         return (
           <Box key={key} component="a" {...optionProps} href={href}>
-            <Box component="span" sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
-              <Typography
-                component="span"
-                sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1, fontWeight: 700 }}
-              >
-                {number && (
-                  <Box
-                    component="bdi"
-                    dir="ltr"
-                    sx={{ color: 'primary.dark', fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    {result.region} <Highlight text={number.trim()} term={term} />
-                  </Box>
-                )}
-                <bdi>
-                  <Highlight text={name} term={term} />
-                </bdi>
-              </Typography>
-              <Typography component="span" variant="body2" color="text.secondary">
-                {event ? (
-                  <>
-                    <Box component="span" sx={{ color: 'primary.dark', fontWeight: 600 }}>
-                      {labels('today')} · {labels('schedule')}
-                    </Box>
-                    {' · '}
-                    <bdi>{event.name}</bdi>
-                  </>
-                ) : team ? (
-                  labels('profile')
-                ) : (
-                  t('type-event')
-                )}
-                {location && (
-                  <>
-                    {' · '}
-                    <bdi>
-                      <Highlight text={location} term={term} />
-                    </bdi>
-                  </>
-                )}
-                {!number && result.region && (
-                  <>
-                    {' · '}
-                    <bdi dir="ltr">{result.region}</bdi>
-                  </>
-                )}
-              </Typography>
-            </Box>
+            {number ? (
+              <TeamIdentity
+                team={{
+                  name: result.title.slice(0, number.index),
+                  number: Number(number[1]),
+                  logoUrl: result.logoUrl
+                }}
+                region={result.region}
+                highlight={text => <Highlight text={text} term={term} />}
+                secondary={secondary}
+              />
+            ) : (
+              <Box component="span" sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
+                <Typography component="span" sx={{ display: 'block', fontWeight: 700 }}>
+                  <bdi>
+                    <Highlight text={result.title} term={term} />
+                  </bdi>
+                </Typography>
+                <Typography component="span" variant="body2" color="text.secondary">
+                  {secondary}
+                </Typography>
+              </Box>
+            )}
           </Box>
         );
       }}

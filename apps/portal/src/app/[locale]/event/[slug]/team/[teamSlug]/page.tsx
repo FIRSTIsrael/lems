@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useNow, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
-import { Link } from '../../../../../../i18n/navigation';
+import { Link, usePathname } from '../../../../../../i18n/navigation';
+import { useEventVisit } from '../../components/event-visit';
 import { PageContainer } from '../../../../../../ui/page-container';
 import { TeamDay } from '../../../../../../ui/team-day';
 import type { TeamActivities } from '../../../../../../ui/team-day-plan';
@@ -23,6 +24,8 @@ function useTeamResource<T>(path: string) {
 
 function Day({ path }: { path: string }) {
   const t = useTranslations();
+  const pathname = usePathname();
+  const { visit } = useEventVisit();
   const now = useNow({ updateInterval: 30000 });
   const details = useTeamResource<TeamAtEventData>(path);
   useRememberTeam(details.data);
@@ -51,6 +54,7 @@ function Day({ path }: { path: string }) {
 
   return (
     <TeamDay
+      returnHref={visit?.to === pathname ? visit.from : undefined}
       details={details.data}
       activities={activities.data}
       performance={performance.data}

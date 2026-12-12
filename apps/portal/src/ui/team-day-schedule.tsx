@@ -25,16 +25,14 @@ function MatchName({ match }: { match: TeamRobotGameMatch }) {
   );
 }
 
-function entryLocation(entry: Activity) {
+function entryLocation(entry: Exclude<Activity, { kind: 'agenda' }>) {
   switch (entry.kind) {
     case 'judging':
       return entry.room;
     case 'match':
       return entry.match.table.name;
     case 'practice':
-      return [entry.assignment.tableNumber, entry.assignment.side].filter(Boolean).join(' ');
-    case 'agenda':
-      return entry.location;
+      return String(entry.assignment.tableNumber) + (entry.assignment.side ?? '');
   }
 }
 
@@ -55,7 +53,7 @@ function ActivityList({ entries, clock }: { entries: Activity[]; clock: Clock })
   return (
     <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
       {entries.map(entry => {
-        const location = entryLocation(entry);
+        const location = entry.kind === 'agenda' ? entry.location : entryLocation(entry);
         const label =
           entry.kind === 'judging' ? t('room') : entry.kind === 'match' ? t('table') : '';
         return (
@@ -108,7 +106,7 @@ function ActivityList({ entries, clock }: { entries: Activity[]; clock: Clock })
   );
 }
 
-export function NextMatch({
+export function NextActivity({
   plan,
   timezone,
   now
@@ -119,21 +117,27 @@ export function NextMatch({
 }) {
   const locale = useLocale();
   const t = useTranslations('teamDay');
-  const { next, before, today, day } = plan;
+  const schedule = useTranslations('eventSchedule');
+  const { next, today, day } = plan;
   if (!next)
     return (
       <Typography variant="h5" component="h2">
         {plan.matches.length ? t('noMore') : t(plan.entries.length ? 'noMatches' : 'noSchedule')}
       </Typography>
     );
-  const { match, time } = next;
-  const current = match.status === 'in-progress';
-  const hour = new Intl.DateTimeFormat(locale, {
+  const { time } = next;
+  const match = next.kind === 'match' ? next.match : undefined;
+  const current = match?.status === 'in-progress';
+  const title = match
+    ? t(current ? 'playing' : 'next')
+    : t(next.kind === 'judging' ? 'judging' : 'practiceTable');
+  const location = entryLocation(next);
+  const clock = new Intl.DateTimeFormat(locale, {
     timeZone: timezone,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23'
-  }).format(time);
+  });
   const date = new Intl.DateTimeFormat(locale, {
     timeZone: timezone,
     day: 'numeric',
@@ -149,7 +153,7 @@ export function NextMatch({
   return (
     <Box component="section">
       <Typography variant="h4" component="h2" sx={{ fontWeight: 700 }}>
-        {t(current ? 'playing' : 'next')}
+        {title}
         {day.format(time) !== today && <> · {date}</>}
       </Typography>
       <Box
@@ -162,7 +166,7 @@ export function NextMatch({
           </Typography>
           <Box component="dd" sx={{ m: 0, ...valueStyle }}>
             <time dateTime={new Date(time).toISOString()}>
-              <bdi dir="ltr">{hour}</bdi>
+              <bdi dir="ltr">{clock.format(time)}</bdi>
             </time>
           </Box>
         </Box>
@@ -175,7 +179,7 @@ export function NextMatch({
           }}
         >
           <Typography component="dt" color="text.secondary">
-            {t('table')}
+            {t(next.kind === 'judging' ? 'room' : 'table')}
           </Typography>
           <Box
             component="dd"
@@ -183,28 +187,27 @@ export function NextMatch({
               m: 0,
               ...valueStyle,
               overflowWrap: 'anywhere',
-              ...(match.table.name.length > 4 && { fontSize: '2rem' })
+              ...(location.length > 4 && { fontSize: '2rem' })
             }}
           >
-            <bdi dir="ltr">{match.table.name}</bdi>
+            <bdi dir="auto">{location}</bdi>
           </Box>
         </Box>
       </Box>
-      <Typography sx={{ fontSize: '1.0625rem' }}>
-        <MatchName match={match} /> · {t('round', { round: match.round })}
-      </Typography>
-      {!current && time + 60_000 < now && (
+      {match && (
+        <Typography sx={{ fontSize: '1.0625rem' }}>
+          <MatchName match={match} /> · {t('round', { round: match.round })}
+        </Typography>
+      )}
+      {next.kind === 'practice' && (
+        <Typography>
+          {schedule('until', { time: clock.format(new Date(next.assignment.endTime)) })}
+        </Typography>
+      )}
+      {match && !current && time + 60_000 < now && (
         <Typography sx={{ mt: 1 }} color="text.secondary">
           {t('behind')}
         </Typography>
-      )}
-      {!!before.length && (
-        <Box sx={{ mt: 2 }}>
-          <Typography variant="h6" component="h3">
-            {t('before')}
-          </Typography>
-          <ActivityList entries={before} clock={{ timezone, showDates: plan.multiDay }} />
-        </Box>
       )}
     </Box>
   );
@@ -213,11 +216,10 @@ export function NextMatch({
 export function TeamTimeline({ plan, timezone }: { plan: TeamDayPlan; timezone: string }) {
   const t = useTranslations('teamDay');
   const [expanded, setExpanded] = useState(false);
-  const { ended, earlier, later, next, today, day } = plan;
+  const { ended, earlier, later, next, laterToday } = plan;
   const clock = { timezone, showDates: plan.multiDay };
   if (!plan.entries.length) return ended ? <Typography>{t('noHistory')}</Typography> : null;
-  const full = ended || (!next && !later.length);
-  const laterToday = later.length > 0 && later.every(entry => day.format(entry.time) === today);
+  const full = ended || plan.upcoming || (!next && !later.length);
   const entries = full || expanded ? plan.entries : later;
   if (!entries.length && !earlier.length) return null;
   return (

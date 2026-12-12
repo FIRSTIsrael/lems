@@ -133,7 +133,6 @@ export function PortalHeader({
       </MenuItem>
     ));
   }
-  const titleId = useId();
   const closeSearch = () => setSearchOpen(false);
   const section = pathname.startsWith('/event/') ? '/events' : pathname;
 
@@ -240,7 +239,7 @@ export function PortalHeader({
             direction="row"
             sx={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: { sm: 1 } }}
           >
-            {pathname !== '/' && (
+            {pathname !== '/' && !/^\/event\/[^/]+\/?$/.test(pathname) && (
               <Tooltip title={searchTitle}>
                 <IconButton
                   sx={iconButton}
@@ -285,27 +284,46 @@ export function PortalHeader({
           </Button>
         </Container>
       )}
-      <Dialog
-        open={searchOpen}
-        onClose={closeSearch}
-        fullWidth
-        maxWidth="sm"
-        aria-labelledby={titleId}
-        slotProps={{
-          container: { sx: { alignItems: 'flex-start' } },
-          paper: { sx: { m: { xs: 1, sm: 4 }, width: '100%' } }
-        }}
-      >
-        <DialogTitle
-          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
-        >
-          <span id={titleId}>{searchTitle}</span>
-          <IconButton aria-label={t('close')} sx={iconButton} onClick={closeSearch}>
-            <Close />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>{renderSearch(closeSearch)}</DialogContent>
-      </Dialog>
+      <PortalSearchDialog open={searchOpen} onClose={closeSearch}>
+        {renderSearch(closeSearch)}
+      </PortalSearchDialog>
     </Box>
+  );
+}
+
+export function PortalSearchDialog({
+  open,
+  onClose,
+  children
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  const searchTitle = useTranslations('pages.index.search')('title');
+  const t = useTranslations('layouts.main.app-bar');
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      aria-labelledby={titleId}
+      slotProps={{
+        container: { sx: { alignItems: 'flex-start' } },
+        paper: { sx: { m: { xs: 1, sm: 4 }, width: '100%' } }
+      }}
+    >
+      <DialogTitle
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
+      >
+        <span id={titleId}>{searchTitle}</span>
+        <IconButton aria-label={t('close')} sx={iconButton} onClick={onClose}>
+          <Close />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent>{children}</DialogContent>
+    </Dialog>
   );
 }
