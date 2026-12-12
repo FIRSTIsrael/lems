@@ -21,10 +21,10 @@ const third = team(9103, 'Orbitals');
 const waiting = team(9104, 'Circuits');
 const future = team(9110, 'Nova');
 const scores: ResultScore[] = [
-  { team: waiting, robotGameRank: null, maxScore: null, scores: null },
-  { team: third, robotGameRank: 3, maxScore: 0, scores: [0, null, null] },
-  { team: first, robotGameRank: 1, maxScore: 345, scores: [345, 0, null] },
-  { team: tied, robotGameRank: 1, maxScore: 345, scores: [0, 345, null] }
+  { stage: 'RANKING', team: waiting, robotGameRank: null, maxScore: null, scores: null },
+  { stage: 'RANKING', team: third, robotGameRank: 3, maxScore: 0, scores: [0, null, null] },
+  { stage: 'RANKING', team: first, robotGameRank: 1, maxScore: 345, scores: [345, 0, null] },
+  { stage: 'RANKING', team: tied, robotGameRank: 1, maxScore: 345, scores: [0, 345, null] }
 ];
 const awards: Award[] = [
   { id: 'silver', name: 'champions', type: 'TEAM', showPlaces: true, place: 2, winner: tied.id },
@@ -53,7 +53,7 @@ function renderPanel(request: ResultRequest) {
       {...request}
       scores={
         request.division.futureEdition
-          ? [{ team: future, robotGameRank: 1, maxScore: 50, scores: [100, 0, null] }]
+          ? [{ stage: 'PRACTICE', team: future, robotGameRank: 1, maxScore: 50, scores: [100, 0] }]
           : scores
       }
       awards={awards}
@@ -123,6 +123,9 @@ export const AllDivisions: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getAllByRole('table')).toHaveLength(2);
     const table = within(canvas.getByRole('table', { name: /Forest/ }));
+    const practice = /אימון|practice|próbnych/i;
+    await expect(table.getByRole('columnheader', { name: practice })).toBeVisible();
+    await expect(canvas.getAllByRole('columnheader', { name: practice })).toHaveLength(1);
     await expect(table.getByRole('button')).toHaveTextContent('50.00');
     await expect(table.getByRole('link')).toHaveAttribute('href', '/event/demo-live/team/IL-9110');
   }
@@ -159,6 +162,7 @@ export const FullEvent: Story = {
       const standings = roster.slice(offset, offset + 42).map((team, index) => {
         const maxScore = 420 - index * 5;
         return {
+          stage: 'RANKING' as const,
           team,
           robotGameRank: index + 1,
           maxScore,

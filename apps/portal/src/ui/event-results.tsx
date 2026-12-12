@@ -33,10 +33,7 @@ import { controlHeight } from './tokens';
 type Division = Pick<EventDetailsDivision, 'id' | 'name' | 'futureEdition'>;
 type ResultTeam = Pick<Team, 'id' | 'name' | 'number' | 'slug'> & { logoUrl?: string | null };
 
-// The division API returns null until the first submitted score for a team.
-export type ResultScore = Omit<ScoreboardEntry, 'scores'> & {
-  scores: ScoreboardEntry['scores'] | null;
-};
+export type ResultScore = ScoreboardEntry;
 
 export interface ResultRequest {
   kind: 'scoreboard' | 'awards';
@@ -215,6 +212,10 @@ function Standings({ scores, ...request }: ResultRequest & { scores: ResultScore
   if (!scores.some(entry => entry.maxScore != null)) return <EmptyResults kind="scoreboard" />;
 
   const strategy = getRankingStrategy(getEdition(request.division));
+  const scoreLabel =
+    scores[0].stage === 'PRACTICE'
+      ? t(strategy === 'max' ? 'practiceMax' : 'practiceAverage')
+      : t(strategy);
   // The API assigns tied ranks and the edition-specific headline score.
   const ordered = [...scores].sort(
     (a, b) => (a.robotGameRank ?? Infinity) - (b.robotGameRank ?? Infinity)
@@ -257,7 +258,7 @@ function Standings({ scores, ...request }: ResultRequest & { scores: ResultScore
             {t('team')}
           </TableCell>
           <TableCell scope="col" sx={{ textAlign: 'end', width: { xs: 96, sm: 160 } }}>
-            {t(strategy)}
+            {scoreLabel}
           </TableCell>
         </TableRow>
       </TableHead>

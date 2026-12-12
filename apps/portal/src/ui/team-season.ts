@@ -7,11 +7,11 @@ import {
 import { eventDays } from './team-day-plan';
 
 export function selectTeamSeason(seasons: Season[], requested: string | null, now: Date) {
+  if (requested) return seasons.find(season => season.slug === requested);
+
   // The public season list is newest first and can include advance registrations.
   return (
-    seasons.find(season => season.slug === requested) ??
-    seasons.find(s => new Date(s.startDate) <= now && now <= new Date(s.endDate)) ??
-    seasons[0]
+    seasons.find(s => new Date(s.startDate) <= now && now <= new Date(s.endDate)) ?? seasons[0]
   );
 }
 

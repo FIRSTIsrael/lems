@@ -2,7 +2,7 @@
 
 import type { ElementType } from 'react';
 import { useNow } from 'next-intl';
-import useSWR from 'swr';
+import useSWR, { unstable_serialize, useSWRConfig } from 'swr';
 import { swrFetcher } from '@lems/shared';
 import type { EventDetails, EventDetailsDivision } from '@lems/types/api/portal';
 import { liveEventOptions } from '../../../hooks/use-realtime-data';
@@ -11,7 +11,10 @@ import type { ScheduleSource, ScheduleKind } from '../../../../../ui/event-sched
 
 export type { ScheduleFilter };
 
-async function fetchSchedule(division: EventDetailsDivision): Promise<ScheduleSource> {
+async function fetchSchedule(
+  division: EventDetailsDivision,
+  previous?: ScheduleSource
+): Promise<ScheduleSource> {
   const failed: ScheduleKind[] = [];
   const read = async <K extends ScheduleKind>(
     kind: K,
@@ -23,7 +26,7 @@ async function fetchSchedule(division: EventDetailsDivision): Promise<ScheduleSo
       )) as ScheduleSource[K];
     } catch {
       failed.push(kind);
-      return undefined;
+      return previous?.[kind];
     }
   };
   const [field, judging, practice, agenda] = await Promise.all([
@@ -47,9 +50,16 @@ interface Props {
 
 export function EventScheduleData({ event, divisions, ...props }: Props) {
   const now = useNow({ updateInterval: 60_000 });
+  const { cache } = useSWRConfig();
+  const key = ['event-schedule', event.slug, divisions];
   const { data, mutate, isValidating } = useSWR(
-    ['event-schedule', event.slug, divisions],
-    () => Promise.all(divisions.map(fetchSchedule)),
+    key,
+    () => {
+      const previous: ScheduleSource[] | undefined = cache.get(unstable_serialize(key))?.data;
+      return Promise.all(
+        divisions.map((division, index) => fetchSchedule(division, previous?.[index]))
+      );
+    },
     liveEventOptions
   );
   return (

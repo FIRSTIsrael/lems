@@ -187,10 +187,10 @@ export default function EventPage() {
     void status.mutate();
   };
   const error = details.error || status.error;
+  const missing = details.error?.status === 404 || status.error?.status === 404;
   const event = details.data;
   const summary = status.data?.[0];
-  if (!event?.divisions.length || !summary) {
-    const missing = error?.status === 404;
+  if (missing || !event?.divisions.length || !summary) {
     const loading = !error && (details.isLoading || status.isLoading);
     return (
       <PageContainer>

@@ -34,8 +34,10 @@ export default function EventsPage() {
       season={season.data}
       seasons={seasons.data}
       events={events.data}
+      seasonsError={!!seasons.error}
       error={!!season.error || !!events.error}
       onRetry={() => {
+        if (seasons.error) void seasons.mutate();
         if (season.error) void season.mutate();
         if (events.error) void events.mutate();
       }}
