@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, use } from 'react';
 import useSWR from 'swr';
 import { Division } from '@lems/types/api/portal';
 
@@ -25,11 +25,11 @@ export function DivisionProvider({ children, divisionId }: DivisionProviderProps
     return null;
   }
 
-  return <DivisionContext.Provider value={divisionData}>{children}</DivisionContext.Provider>;
+  return <DivisionContext value={divisionData}>{children}</DivisionContext>;
 }
 
 export const useDivision = (): Division => {
-  const data = useContext(DivisionContext);
+  const data = use(DivisionContext);
   if (!data) {
     throw new Error('useDivision must be used within a DivisionProvider');
   }

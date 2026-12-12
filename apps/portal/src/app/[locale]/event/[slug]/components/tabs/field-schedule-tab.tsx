@@ -88,8 +88,8 @@ export const FieldScheduleTab: React.FC = () => {
           mt: 2
         }}
       >
-        {Object.values(groupedMatches).map((roundObject, roundIndex) => (
-          <Paper key={roundIndex} sx={{ p: 0, bgcolor: 'white' }}>
+        {Object.entries(groupedMatches).map(([roundKey, roundObject]) => (
+          <Paper key={roundKey} sx={{ p: 0, bgcolor: 'white' }}>
             <TableContainer sx={{ overflowX: 'auto' }}>
               <Table
                 size="small"
@@ -162,8 +162,8 @@ export const FieldScheduleTab: React.FC = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {roundObject.matches.map((match, matchIndex) => (
-                    <TableRow key={matchIndex} sx={{ bgcolor: 'white' }}>
+                  {roundObject.matches.map(match => (
+                    <TableRow key={match.id} sx={{ bgcolor: 'white' }}>
                       <TableCell align="center">
                         <Typography
                           sx={{

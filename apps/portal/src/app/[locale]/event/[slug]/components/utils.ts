@@ -1,50 +1,22 @@
 import { JudgingSession } from '@lems/types/api/portal';
 
-export interface JudgingSessionTime {
-  time: Date;
-  rooms: Array<{
-    id: string;
-    name: string;
-    session: JudgingSession | null;
-    team: JudgingSession['team'];
-  }>;
-}
-
 export const groupSessionsByTime = (
   sessions: JudgingSession[],
   rooms: Array<{ id: string; name: string }>
-): JudgingSessionTime[] => {
-  const sessionsByTime = sessions.reduce(
-    (acc, session) => {
-      session.scheduledTime = new Date(session.scheduledTime);
-      const timeKey = session.scheduledTime.getTime();
-      if (!acc[timeKey]) {
-        acc[timeKey] = {
-          time: session.scheduledTime,
-          rooms: []
-        };
-      }
-      return acc;
-    },
-    {} as Record<string, JudgingSessionTime>
-  );
+) => {
+  const slots = new Map<number, Map<string, JudgingSession['team']>>();
 
-  // For each time slot, add all rooms with their teams
-  for (const timeKey in sessionsByTime) {
-    const timeSlot = sessionsByTime[timeKey];
-    timeSlot.rooms = rooms.map(room => {
-      const session = sessions.find(
-        s => s.room.id === room.id && new Date(s.scheduledTime).getTime() === Number(timeKey)
-      );
-      return {
-        id: room.id,
-        name: room.name,
-        session: session || null,
-        team: session?.team || null
-      };
-    });
+  for (const session of sessions) {
+    const time = new Date(session.scheduledTime).getTime();
+    const teams = slots.get(time) ?? new Map<string, JudgingSession['team']>();
+    if (!teams.has(session.room.id)) teams.set(session.room.id, session.team);
+    slots.set(time, teams);
   }
 
-  const sessionTimes = Object.values(sessionsByTime) as JudgingSessionTime[];
-  return sessionTimes.sort((a, b) => a.time.getTime() - b.time.getTime());
+  return Array.from(slots)
+    .sort(([a], [b]) => a - b)
+    .map(([time, teams]) => ({
+      time,
+      rooms: rooms.map(({ id }) => ({ id, team: teams.get(id) ?? null }))
+    }));
 };

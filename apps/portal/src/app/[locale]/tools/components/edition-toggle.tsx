@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ToggleButton, ToggleButtonGroup } from '@mui/material';
 import type { Edition } from '@lems/shared/edition';
+import { ChoiceGroup } from '../../../../ui/filter-controls';
 import { useToolEdition } from '../hooks/use-tool-edition';
 
 export const EditionToggle: React.FC = () => {
@@ -13,8 +13,7 @@ export const EditionToggle: React.FC = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const handleChange = (_: React.MouseEvent<HTMLElement>, value: Edition | null) => {
-    if (!value) return;
+  const handleChange = (value: Edition) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value === 'founders') params.delete('edition');
     else params.set('edition', value);
@@ -23,9 +22,14 @@ export const EditionToggle: React.FC = () => {
   };
 
   return (
-    <ToggleButtonGroup exclusive size="small" value={edition} onChange={handleChange}>
-      <ToggleButton value="founders">{t('founders')}</ToggleButton>
-      <ToggleButton value="future">{t('future')}</ToggleButton>
-    </ToggleButtonGroup>
+    <ChoiceGroup<Edition>
+      label={t('label')}
+      value={edition}
+      onChange={handleChange}
+      options={[
+        { value: 'founders', label: t('founders') },
+        { value: 'future', label: t('future') }
+      ]}
+    />
   );
 };

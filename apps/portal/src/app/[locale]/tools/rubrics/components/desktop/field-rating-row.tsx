@@ -2,11 +2,9 @@
 
 import { IconButton } from '@mui/material';
 import { JudgingCategory } from '@lems/types/judging';
-import { useRubricsTranslations } from '@lems/localization';
-import { getRubrics } from '@lems/shared/rubrics';
-import { RubricFieldRows, type RubricCellValue } from '@lems/shared/rubrics/rubric-field-rows';
-import { useToolEdition } from '../../../hooks/use-tool-edition';
-import { useRubricContext } from '../rubric-context';
+import { RubricFieldRows } from '@lems/shared/rubrics/rubric-field-rows';
+import { useRubricLabel } from '../../hooks/use-rubric-label';
+import { useRubricField } from '../rubric-context';
 import { RubricRadioIcon } from './rubric-radio-icon';
 
 interface FieldRatingRowProps {
@@ -24,40 +22,26 @@ export const FieldRatingRow: React.FC<FieldRatingRowProps> = ({
   coreValues = false,
   disabled = false
 }) => {
-  const edition = useToolEdition();
-  const { getFieldLevel, getFieldCriterion } = useRubricsTranslations(category, edition);
-  const isCriteria = getRubrics(edition)[category].layout === 'criteria';
-  const { rubric, updateRubric } = useRubricContext();
-
-  const currentValue = rubric.values.fields[fieldId]?.value;
-
-  const handleFieldUpdate = async (value: RubricCellValue) => {
-    const updatedValues = {
-      ...rubric.values,
-      fields: {
-        ...rubric.values.fields,
-        [fieldId]: {
-          ...rubric.values.fields[fieldId],
-          value
-        }
-      }
-    };
-
-    await updateRubric(updatedValues);
-  };
+  const { title, isCriteria, getColumnTitle, getFieldLevel } = useRubricLabel(
+    category,
+    sectionId,
+    fieldId
+  );
+  const { currentValue, setRating } = useRubricField(fieldId);
 
   return (
     <RubricFieldRows
-      criterion={isCriteria ? getFieldCriterion(sectionId, fieldId) : undefined}
+      criterion={isCriteria ? title : undefined}
       getLevelLabel={level => getFieldLevel(sectionId, fieldId, level)}
       cellSx={{ '@media print': { fontSize: '0.875em', p: '0.5em' } }}
-      renderControl={cellValue => (
+      renderControl={(cellValue, level) => (
         <IconButton
           disabled={disabled}
-          disableRipple
+          aria-label={[title, getColumnTitle(level)].join(' - ')}
+          aria-pressed={currentValue === cellValue}
           size="small"
-          onClick={() => handleFieldUpdate(cellValue)}
-          sx={{ p: '0.5em', flexShrink: 0, '&:hover': { backgroundColor: 'transparent' } }}
+          onClick={() => setRating(cellValue)}
+          sx={{ width: 44, height: 44, flexShrink: 0 }}
         >
           <RubricRadioIcon
             checked={currentValue === cellValue}

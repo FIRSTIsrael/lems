@@ -12,7 +12,9 @@ interface DivisionSelectorProps {
 export const DivisionSelector: React.FC<DivisionSelectorProps> = ({ divisions }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const selectedDivisionId = searchParams.get('division') || divisions[0]?.id;
+  const selectedDivisionId =
+    divisions.find(division => division.id === searchParams.get('division'))?.id ??
+    divisions[0]?.id;
 
   if (divisions.length <= 1 || !selectedDivisionId) {
     return null; // This component should only be shown on events with multiple divisions
@@ -40,6 +42,7 @@ export const DivisionSelector: React.FC<DivisionSelectorProps> = ({ divisions })
             <Button
               key={division.id}
               variant={isActive ? 'contained' : 'outlined'}
+              aria-pressed={isActive}
               onClick={() => handleDivisionChange(division.id)}
               fullWidth
               sx={{

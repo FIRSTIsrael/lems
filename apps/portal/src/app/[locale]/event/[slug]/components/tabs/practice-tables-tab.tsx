@@ -93,9 +93,10 @@ export const PracticeTablesTab: React.FC = () => {
 
   const { config, assignments } = data;
   const paired = getEdition(division) === 'future';
-  const positions = Array.from({ length: config.tableCount }, (_, tableIndex) =>
+  const tableIndices = Array.from({ length: config.tableCount }, (_, index) => index);
+  const positions = tableIndices.flatMap(tableIndex =>
     (paired ? TABLE_SIDES : [null]).map(side => ({ tableIndex, side }))
-  ).flat();
+  );
 
   // Generate time slots using shared utility
   const timeSlots = generatePracticeTableTimeSlots(
@@ -103,13 +104,6 @@ export const PracticeTablesTab: React.FC = () => {
     config.endTime,
     config.slotDurationMinutes
   );
-
-  // Check if a time slot is blocked
-  const isTimeBlocked = (time: string) => {
-    return config.blockedTimeSlots.some(blocked =>
-      isTimeSlotBlocked(time, blocked.start, blocked.end)
-    );
-  };
 
   // Get the blocked slot info for a time, including rowSpan
   const getBlockedSlotInfo = (time: string) => {
@@ -160,14 +154,14 @@ export const PracticeTablesTab: React.FC = () => {
               <TableCell rowSpan={paired ? 2 : 1} sx={{ fontWeight: 600, minWidth: 80 }}>
                 {t('time')}
               </TableCell>
-              {Array.from({ length: config.tableCount }, (_, i) => (
+              {tableIndices.map(tableIndex => (
                 <TableCell
-                  key={i}
+                  key={tableIndex}
                   align="center"
                   colSpan={paired ? TABLE_SIDES.length : 1}
                   sx={{ fontWeight: 600, minWidth: 120 }}
                 >
-                  {t('table')} {i + 1}
+                  {t('table')} {tableIndex + 1}
                 </TableCell>
               ))}
             </TableRow>
@@ -188,9 +182,7 @@ export const PracticeTablesTab: React.FC = () => {
           </TableHead>
           <TableBody>
             {timeSlots.map(time => {
-              const blocked = isTimeBlocked(time);
-              const blockedInfo = blocked ? getBlockedSlotInfo(time) : null;
-              const isFirstBlockedSlot = blockedInfo?.isFirstSlot || false;
+              const blocked = getBlockedSlotInfo(time);
 
               return (
                 <TableRow
@@ -208,16 +200,14 @@ export const PracticeTablesTab: React.FC = () => {
                   </TableCell>
                   {positions.map(({ tableIndex, side }, positionIndex) => {
                     const key = `${tableIndex}:${side ?? ''}`;
-                    const assignment = getAssignment(tableIndex, time, side);
-
-                    if (blocked && blockedInfo) {
+                    if (blocked) {
                       // Only render the merged cell on the first position column and first time slot of the blocked range
-                      if (positionIndex === 0 && isFirstBlockedSlot) {
+                      if (positionIndex === 0 && blocked.isFirstSlot) {
                         return (
                           <TableCell
                             key={key}
                             colSpan={positions.length}
-                            rowSpan={blockedInfo.rowSpan}
+                            rowSpan={blocked.rowSpan}
                             align="center"
                             sx={{
                               bgcolor: 'action.disabledBackground',
@@ -225,7 +215,7 @@ export const PracticeTablesTab: React.FC = () => {
                             }}
                           >
                             <Typography variant="h6" sx={{ fontWeight: 500 }}>
-                              {blockedInfo.reason || t('unavailable')}
+                              {blocked.reason || t('unavailable')}
                             </Typography>
                           </TableCell>
                         );
@@ -233,6 +223,8 @@ export const PracticeTablesTab: React.FC = () => {
                       // Skip all other cells in the blocked range
                       return null;
                     }
+
+                    const assignment = getAssignment(tableIndex, time, side);
 
                     if (assignment) {
                       const href = `/event/${eventSlug}/team/${assignment.team.slug}`;

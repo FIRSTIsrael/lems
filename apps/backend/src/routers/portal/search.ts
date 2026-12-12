@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
-import dayjs from 'dayjs';
 import db from '../../lib/database';
+import { makePortalTeamList, normalizeTeamSearch } from './teams/util';
 
 const router = express.Router({ mergeParams: true });
 
@@ -14,60 +14,48 @@ interface SearchQuery {
 router.get('/', async (req: Request<object, object, object, SearchQuery>, res: Response) => {
   const { q, type = 'all', status = 'all', limit = '50' } = req.query;
 
-  if (!q || q.trim().length < 2) {
+  const searchTerm = typeof q === 'string' ? normalizeTeamSearch(q).toLowerCase() : '';
+  if (searchTerm.length < 2) {
     res.status(400).json({ error: 'Search query must be at least 2 characters long' });
     return;
   }
 
-  const searchTerm = q.trim().toLowerCase();
-  const resultLimit = Math.min(Number.parseInt(limit) || 50, 100);
+  const resultLimit = Math.max(1, Math.min(Number.parseInt(limit) || 50, 100));
+  const groupLimit = type === 'all' ? Math.ceil(resultLimit / 2) : resultLimit;
   const results = [];
 
   try {
     if (type === 'all' || type === 'teams') {
-      const teamLimit = Math.floor(resultLimit / (type === 'all' ? 2 : 1));
-      const matchingTeams = await db.teams.search(searchTerm, { limit: teamLimit });
+      const matchingTeams = await db.teams.search(searchTerm, { limit: groupLimit });
 
-      const processedTeams = matchingTeams.map(team => ({
+      const teams = await makePortalTeamList(matchingTeams);
+      const processedTeams = teams.map(team => ({
         type: 'team' as const,
         id: `team-${team.id}`,
-        slug: `${team.region}-${team.number}`.toUpperCase(),
+        slug: team.slug,
         title: `${team.name} #${team.number}`,
-        location: [team.city, team.affiliation].filter(Boolean).join(' , '),
+        location: [team.city, team.affiliation].filter(Boolean).join(', '),
         description: team.affiliation || '',
-        logoUrl: team.logo_url || null,
+        logoUrl: team.logoUrl,
+        todayEvents: team.todayEvents,
         region: team.region
       }));
 
       results.push(...processedTeams);
     }
 
-    if (type === 'all' || type === 'events') {
-      const eventLimit = Math.floor(resultLimit / (type === 'all' ? 2 : 1));
-      const matchingEvents = await db.events.search(searchTerm, status, eventLimit);
-
-      const processedEvents = matchingEvents.map(event => {
-        let eventStatus = status;
-        if (status === 'all') {
-          const today = dayjs().startOf('day');
-          const eventDate = dayjs(event.start_date).startOf('day');
-          eventStatus = eventDate.isAfter(today)
-            ? 'upcoming'
-            : eventDate.isBefore(today)
-              ? 'past'
-              : 'active';
-        }
-
-        return {
-          type: 'event' as const,
-          id: `event-${event.id}`,
-          slug: event.slug,
-          title: event.name,
-          location: event.location || '',
-          description: `Event • ${eventStatus}`,
-          region: event.region
-        };
-      });
+    if ((type === 'all' || type === 'events') && results.length < resultLimit) {
+      const eventLimit = Math.min(groupLimit, resultLimit - results.length);
+      const matchingEvents = await db.events.searchVisible(searchTerm, status, eventLimit);
+      const processedEvents = matchingEvents.map(event => ({
+        type: 'event' as const,
+        id: `event-${event.id}`,
+        slug: event.slug,
+        title: event.name,
+        location: event.location || '',
+        description: `Event • ${event.status}`,
+        region: event.region
+      }));
 
       results.push(...processedEvents);
     }

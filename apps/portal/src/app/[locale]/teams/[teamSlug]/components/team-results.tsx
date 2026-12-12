@@ -1,70 +1,62 @@
 'use client';
 
-import React from 'react';
-import { useTranslations } from 'next-intl';
+import { useNow, useTranslations } from 'next-intl';
+import { Box, Stack, Typography } from '@mui/material';
 import useSWR from 'swr';
-import { useSearchParams } from 'next/navigation';
-import { Typography, Paper, Stack, Box } from '@mui/material';
-import { TeamEventResult } from '@lems/types/api/portal';
-import { Element } from 'react-scroll';
-import { TeamEventResultCard } from './team-event-result-card';
-import { UnpublishedEventCard } from './unpublished-event-card';
-import { useTeam } from './team-context';
+import type { TeamEventResult } from '@lems/types/api/portal';
+import { Feedback } from '../../../../../ui/feedback';
+import { liveEventOptions } from '../../../hooks/use-realtime-data';
+import { groupEvents, periods } from './participation';
+import { TeamEventRow } from './team-event-row';
 
-export const TeamResults: React.FC = () => {
-  const t = useTranslations('pages.team.events');
-
-  const searchParams = useSearchParams();
-  const team = useTeam();
-  // Default to the team's last competed season if they have one
-  const season = searchParams.get('season') ?? team.lastCompetedSeason?.slug;
-
-  const { data: eventResults } = useSWR<TeamEventResult[]>(
-    season ? () => `/portal/teams/${team.slug}/events/results?season=${season}` : null,
-    { suspense: true, fallbackData: [] }
+export function TeamResults({ teamSlug, season }: { teamSlug: string; season?: string }) {
+  const t = useTranslations('profile');
+  const events = useTranslations('pages.events');
+  const now = useNow({ updateInterval: 60000 });
+  const { data, error, mutate } = useSWR<TeamEventResult[]>(
+    season
+      ? `/portal/teams/${encodeURIComponent(teamSlug)}/events/results?season=${encodeURIComponent(season)}`
+      : null,
+    liveEventOptions
   );
 
-  // Don't render anything if the team has never competed and no season is selected
-  if (!season) {
-    return null;
-  }
+  if (error)
+    return (
+      <Feedback
+        kind="error"
+        message={events('error')}
+        action={{ label: t('retry'), onClick: () => mutate() }}
+      />
+    );
+  if (season && !data) return <Feedback kind="loading" message={events('loading')} />;
+  if (!data?.length) return <Feedback kind="empty" message={t('empty')} />;
 
+  const groups = groupEvents(data, now);
   return (
-    <Paper sx={{ p: 3 }}>
-      <Element name="event-results">
-        <Box>
-          <Typography variant="h2" sx={{ mb: 2, fontWeight: 600 }}>
-            {t('event-performance')}
-          </Typography>
-        </Box>
-      </Element>
-      {!eventResults || eventResults.length === 0 ? (
-        <Box sx={{ mt: 3, textAlign: 'center', py: 4 }}>
-          <Typography variant="body1" color="text.secondary">
-            {t('no-events-this-season')}
-          </Typography>
-        </Box>
-      ) : (
-        <Stack spacing={3} sx={{ mt: 3 }}>
-          {eventResults.map(eventResult => {
-            if (!eventResult.results) {
-              return (
-                <UnpublishedEventCard
-                  key={`event-${eventResult.eventSlug}`}
-                  eventResult={eventResult}
-                />
-              );
-            }
-
-            return (
-              <TeamEventResultCard
-                key={`event-${eventResult.eventSlug}`}
-                eventResult={eventResult}
-              />
-            );
-          })}
-        </Stack>
+    <Stack sx={{ gap: { xs: 3, sm: 4 } }}>
+      {periods.map(
+        period =>
+          groups[period].length > 0 && (
+            <Box key={period} component="section">
+              <Typography component="h2" variant="h4" sx={{ mb: 1 }}>
+                {t(period)}
+              </Typography>
+              <Box
+                component="ul"
+                sx={{ listStyle: 'none', p: 0, m: 0, borderBottom: 1, borderColor: 'divider' }}
+              >
+                {groups[period].map(event => (
+                  <TeamEventRow
+                    key={event.eventSlug}
+                    event={event}
+                    teamSlug={teamSlug}
+                    period={period}
+                  />
+                ))}
+              </Box>
+            </Box>
+          )
       )}
-    </Paper>
+    </Stack>
   );
-};
+}

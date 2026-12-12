@@ -10,7 +10,7 @@ export const ScorerOptions: React.FC = () => {
   const season = useToolSeason();
 
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', mt: 2 }}>
+    <Stack direction="row" sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
       <SeasonSelect />
       {season === DEFAULT_SCORESHEET_SEASON && <EditionToggle />}
     </Stack>

@@ -19,7 +19,7 @@ export const TableHeaderRow: React.FC<TableHeaderRowProps> = ({ category }) => {
     <TableRow>
       {rubricColumns.map((column, index) => (
         <TableCell
-          key={index}
+          key={column}
           align="center"
           sx={{
             bgcolor: colors[index],

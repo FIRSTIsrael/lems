@@ -10,6 +10,8 @@ import { getEdition } from '@lems/shared/edition';
 import { Scoresheet } from '@lems/database';
 import db from '../../../lib/database';
 
+type ScoringStage = 'RANKING' | 'PRACTICE';
+
 export interface RankingData {
   rank: number;
   /** Headline robot-game score for the team's ranking strategy (max attempt or average). */
@@ -29,23 +31,23 @@ export interface RankingData {
  * Identical score vectors share a rank.
  *
  * @param divisionId - The division ID
- * @returns Map of teamId -> RankingData
+ * @param requestedStage - Historical results always use ranking rounds. Current scores follow the field.
+ * @returns The scoring stage and rankings from the same division snapshot.
  */
 export async function calculateRobotGameRankings(
-  divisionId: string
-): Promise<Map<string, RankingData>> {
+  divisionId: string,
+  requestedStage?: ScoringStage
+) {
   const division = await db.divisions.byId(divisionId).get();
   if (!division) {
     throw new Error(`Division not found: ${divisionId}`);
   }
-  const divisionState = division.state;
-
-  if (!divisionState?.field?.currentStage) {
-    return new Map<string, RankingData>();
+  const stage = requestedStage ?? division.state?.field?.currentStage;
+  if (stage !== 'PRACTICE' && stage !== 'RANKING') {
+    return { stage: null, rankings: new Map<string, RankingData>() };
   }
 
   const strategy = getRankingStrategy(getEdition(division));
-  const stage = divisionState.field.currentStage;
   const rankingRoundCount = await db.robotGameMatches.byDivision(divisionId).getRankingRoundCount();
 
   const scoresheets = await db.scoresheets.byDivision(divisionId).byStage(stage).getAll();
@@ -84,48 +86,29 @@ export async function calculateRobotGameRankings(
 
   teamMetrics.sort((a, b) => compareRobotGameScores(a.scores, b.scores, strategy));
 
-  // Assign ranks, handling ties
-  let currentRank = 1;
+  // Competition ranking: tied teams share a place and the next rank skips those places.
+  let rank = 1;
   const rankingMap = new Map<string, RankingData>();
 
   for (let i = 0; i < teamMetrics.length; i++) {
-    const metrics = teamMetrics[i];
-    let rank = currentRank;
-
-    // Check if tied with previous team (same score arrays)
+    const { teamId, ...metrics } = teamMetrics[i];
     if (
       i > 0 &&
-      compareRobotGameScores(metrics.scores, teamMetrics[i - 1].scores, strategy) === 0
+      compareRobotGameScores(metrics.scores, teamMetrics[i - 1].scores, strategy) !== 0
     ) {
-      // Tied with previous team, use same rank
-      rank = (rankingMap.get(teamMetrics[i - 1].teamId) || { rank: currentRank }).rank;
+      rank = i + 1;
     }
-
-    rankingMap.set(metrics.teamId, {
-      rank,
-      maxScore: metrics.maxScore,
-      scores: metrics.scores,
-      scoresWithRounds: metrics.scoresWithRounds
-    });
-
-    currentRank++;
+    rankingMap.set(teamId, { rank, ...metrics });
   }
 
-  return rankingMap;
+  return { stage, rankings: rankingMap };
 }
 
-/**
- * Get ranking data for a specific team in a division.
- * Convenience wrapper for single team lookup.
- *
- * @param divisionId - The division ID
- * @param teamId - The team ID
- * @returns RankingData or null if team has no submitted scoresheets
- */
 export async function getTeamRankingData(
   divisionId: string,
-  teamId: string
-): Promise<RankingData | null> {
-  const rankings = await calculateRobotGameRankings(divisionId);
-  return rankings.get(teamId) ?? null;
+  teamId: string,
+  requestedStage?: ScoringStage
+) {
+  const { stage, rankings } = await calculateRobotGameRankings(divisionId, requestedStage);
+  return { stage, rankingData: rankings.get(teamId) ?? null };
 }

@@ -23,6 +23,7 @@ export const PortalEventSummaryResponseSchema = z.object({
   teamsRegistered: z.number(),
   status: z.enum(['upcoming', 'active', 'past']),
   completed: z.boolean(),
+  published: z.boolean(),
   official: z.boolean(),
   futureEdition: z.boolean()
 });

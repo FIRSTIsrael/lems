@@ -1,92 +1,77 @@
 {
   "pages": {
+    "season": {
+      "empty": "Nie opublikowano jeszcze sezonu. Wydarzenia pojawią się tutaj po jego publikacji.",
+      "error": "Nie udało się wczytać sezonu.",
+      "retry": "Spróbuj ponownie",
+      "loading": "Wczytywanie sezonu"
+    },
     "index": {
-      "hero": {
-        "title": "Witamy w Portalu Wydarzeń",
-        "subtitle": "Poznaj nadchodzące wydarzenia dla <i>FIRST</i> LEGO League Challenge"
-      },
       "events": {
-        "active-events": "Aktywne wydarzenia",
-        "no-active-events": "Brak aktywnych wydarzeń w tej chwili",
-        "no-events": "Nie znaleziono wydarzeń",
-        "upcoming-events": "Nadchodzące wydarzenia",
-        "past-events": "Minione wydarzenia",
-        "view-all-events": "Zobacz wszystkie wydarzenia",
-        "event-date": "Data wydarzenia",
-        "location": "Lokalizacja",
         "teams-registered": "{count} zarejestrowanych drużyn",
-        "registration-open": "Rejestracja otwarta",
-        "registration-closed": "Rejestracja zamknięta",
         "view-event": "Zobacz wydarzenie",
         "view-results": "Zobacz wyniki",
         "view-details": "Zobacz szczegóły",
-        "more-events": "I {count} więcej {variant} wydarzeń...",
         "status-completed": "Zakończone",
         "status-upcoming": "Nadchodzące",
-        "unofficial-event": "Nieoficjalne wydarzenie"
+        "unofficial-event": "Nieoficjalne wydarzenie",
+        "today": "Dzisiaj"
       },
       "search": {
-        "title": "Wyszukaj drużyny i wydarzenia",
-        "placeholder": "Wyszukaj drużyny lub wydarzenia...",
-        "start-typing": "Zacznij wpisywać, aby wyszukać",
-        "search-hint": "Szukaj po nazwie drużyny, numerze, mieście, nazwie wydarzenia lub lokalizacji",
+        "title": "Znajdź drużynę lub zawody",
+        "search-hint": "Możesz też wpisać numer drużyny",
         "searching": "Wyszukiwanie...",
-        "no-results": "Brak wyników",
-        "no-results-hint": "Brak wyników dla \"{query}\". Spróbuj innych słów kluczowych.",
-        "results-count": "{count} wyników",
-        "more-results": "+{count} więcej wyników",
-        "type-team": "Drużyna",
+        "no-results": "Brak wyników. Spróbuj innej nazwy lub numeru.",
         "type-event": "Wydarzenie",
-        "error": "Błąd wyszukiwania: {error}"
-      },
-      "quick-actions": {
-        "title": "Szybkie akcje",
-        "robot-scorer": "Punktator Robot Game",
-        "robot-scorer-description": "Punktuj mecze Robot Game",
-        "browse-events": "Przeglądaj wydarzenia",
-        "browse-events-description": "Znajdź i eksploruj wydarzenia"
+        "error": "Wyszukiwanie jest niedostępne. Spróbuj ponownie.",
+        "min-length": "Wpisz jeszcze jeden znak",
+        "clear": "Wyczyść wyszukiwanie"
       },
       "resources": {
-        "title": "Zasoby i linki",
-        "fll-website": "Mapa zasobów",
-        "fll-website-description": "Znajdź pomocne zasoby i przewodniki",
-        "fll-website-link": "https://www.firstlegoleague.org/challenge",
-        "github": "Repozytorium GitHub",
-        "github-description": "Zobacz kod źródłowy i wnieś wkład",
-        "resource-map": "Mapa zasobów",
-        "resource-map-description": "Znajdź pomocne zasoby i przewodniki"
+        "fll-website-link": "https://www.firstlegoleague.org/challenge"
+      },
+      "home": {
+        "title": "Dzień zawodów",
+        "intro": "Znajdź drużynę lub zawody, aby sprawdzić harmonogram i wyniki.",
+        "season": "Sezon <name>{season}</name>",
+        "today": "Dzisiaj",
+        "upcoming": "Wkrótce",
+        "recent": "Zakończone",
+        "results": "Wyniki",
+        "open": "Szczegóły zawodów",
+        "scoreboard": "Tabela wyników",
+        "viewResults": "Zobacz wyniki",
+        "all": "Wszystkie zawody",
+        "empty": "Nie ma jeszcze zawodów w tym sezonie.",
+        "stale": "Nie udało się odświeżyć listy zawodów. Widzisz ostatnią dostępną wersję.",
+        "back": "Wróć do drużyny <number>{numberValue}</number>",
+        "forget": "Usuń skrót do drużyny",
+        "resources": "Strona programu",
+        "source": "Kod źródłowy na GitHubie",
+        "teams": "{count, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}"
       }
     },
     "events": {
       "title": "Wydarzenia <i>FIRST</i> LEGO League Challenge",
       "select-season": "Wybierz sezon",
-      "stats": {
-        "active": "Aktywne",
-        "upcoming": "Nadchodzące"
-      },
       "search": {
-        "title": "Wyszukiwanie i filtrowanie wydarzeń",
-        "placeholder": "Wyszukaj wydarzenia po nazwie lub lokalizacji...",
-        "results-count": "Znaleziono {count} wydarzeń"
+        "placeholder": "Nazwa lub miejsce"
       },
       "filters": {
-        "all": "Wszystkie wydarzenia ({count})",
-        "active": "Aktywne ({count})",
+        "all": "Wszystkie ({count})",
+        "active": "Dzisiaj ({count})",
         "upcoming": "Nadchodzące ({count})",
         "past": "Minione ({count})"
-      },
-      "region": {
-        "label": "Region",
-        "all": "Wszystkie regiony",
-        "current-all": "Wyświetlane wydarzenia ze wszystkich regionów",
-        "current": "Wyświetlane wydarzenia z regionu {region}"
       },
       "no-events": {
         "title": "Nie znaleziono wydarzeń",
         "search-message": "Brak wydarzeń spełniających kryteria wyszukiwania. Spróbuj zmienić frazy.",
         "filter-message": "Brak wydarzeń dla wybranego filtra.",
         "clear-search": "Wyczyść wyszukiwanie"
-      }
+      },
+      "filter-label": "Filtruj wydarzenia",
+      "loading": "Wczytywanie wydarzeń",
+      "error": "Nie udało się wczytać wydarzeń."
     },
     "team": {
       "not-found": {
@@ -94,41 +79,15 @@
         "description": "Drużyna, której szukasz, nie istnieje w naszej bazie danych.",
         "back-to-teams": "Wróć do drużyn"
       },
-      "info": {
-        "from": "Z {city}",
-        "last-competed": "Ostatni start w sezonie {season}"
-      },
-      "navigation": {
-        "team-info": "Informacje o drużynie",
-        "event-results": "Wyniki wydarzeń"
-      },
-      "results": {
-        "title": "Wyniki wydarzeń",
-        "awards-title": "Nagrody i osiągnięcia",
-        "winner": "ZWYCIĘZCA"
-      },
-      "title": "{name} #{number}",
       "team-logo-alt": "Logo drużyny {number}",
       "events": {
-        "event-summary": "Podsumowanie wydarzenia",
-        "highest-score": "Najwyższy wynik",
-        "match-results": "Wyniki meczów",
-        "match-number": "Mecz {number}",
-        "robot-game-rank": "Ranking Robot Game",
-        "award": "Nagroda",
-        "event-performance": "Wyniki wydarzenia",
-        "view-details": "Zobacz szczegóły",
-        "event-in-progress": "Wydarzenie w toku",
-        "view-live-data": "Zobacz dane na żywo",
-        "view-event-details": "Zobacz szczegóły wydarzenia",
-        "view-event-results": "Zobacz wyniki wydarzenia",
-        "no-events-this-season": "Ta drużyna nie brała jeszcze udziału w żadnych wydarzeniach w tym sezonie."
+        "robot-game-rank": "Ranking Robot Game"
       }
     },
     "teams": {
       "title": "Drużyny <i>FIRST</i> LEGO League Challenge",
       "search": {
-        "placeholder": "Szukaj drużyny..."
+        "placeholder": "Nazwa lub numer drużyny"
       },
       "region": {
         "label": "Region",
@@ -141,12 +100,12 @@
       "no-results": {
         "title": "Brak drużyn pasujących do wyszukiwania",
         "message": "Spróbuj innych słów kluczowych lub innego regionu"
-      }
+      },
+      "loading": "Wczytywanie drużyn",
+      "error": "Nie udało się wczytać drużyn.",
+      "retry": "Spróbuj ponownie"
     },
     "event": {
-      "general-info": "Informacje ogólne",
-      "event-date": "Data wydarzenia",
-      "location": "Lokalizacja",
       "navigation": {
         "directions": "Wyznacz trasę",
         "show-map": "Pokaż na mapie",
@@ -154,7 +113,6 @@
       },
       "teams": "Drużyny",
       "team": "Drużyna",
-      "division": "Dywizja",
       "not-found": {
         "title": "Nie znaleziono wydarzenia",
         "description": "Wydarzenie, którego szukasz, nie istnieje w naszej bazie danych.",
@@ -173,12 +131,10 @@
         "field-schedule": "Harmonogram pola",
         "judging-schedule": "Harmonogram sędziowania",
         "agenda": "Agenda",
-        "general-schedule": "Ogólny harmonogram",
         "practice-tables": "Stoły Treningowe"
       },
       "scoreboard": {
         "rank": "Pozycja",
-        "best-score": "Najlepszy wynik",
         "match": "Mecz",
         "match-scores": "Wyniki meczów",
         "no-data": "Brak danych na tablicy wyników"
@@ -187,7 +143,6 @@
         "round": "{stage} Runda {number}",
         "match": "Mecz",
         "time": "Czas",
-        "table": "Stół",
         "no-data": "Brak harmonogramu pola"
       },
       "judging-schedule": {
@@ -195,10 +150,6 @@
         "no-data": "Brak harmonogramu sędziowania"
       },
       "awards": {
-        "team-awards": "Nagrody drużynowe",
-        "personal-awards": "Nagrody osobiste",
-        "advancement": "Uprawnione do awansu",
-        "place": "{place}. miejsce",
         "no-data": "Brak ogłoszonych nagród"
       },
       "agenda": {
@@ -208,14 +159,11 @@
           "teams": "Drużyny"
         }
       },
-      "division-teams": "Drużyny {divisionName}",
-      "region": "Region",
       "practice-tables": {
         "title": "Stoły Treningowe",
         "description": "{tables, plural, =1 {1 stół treningowy} other {# stoły treningowe}} dostępne ze slotami {duration} minutowymi",
         "time": "Czas",
         "table": "Stół",
-        "blocked": "Niedostępne",
         "available": "Dostępne",
         "unavailable": "Niedostępne",
         "side": "Strona {side}",
@@ -234,60 +182,19 @@
         "back-to-event": "Wróć do wydarzenia",
         "retry": "Spróbuj ponownie"
       },
-      "header": {
-        "back-to-event": "Wróć do wydarzenia",
-        "rank": "Miejsce #{rank}",
-        "best-score": "Najlepszy wynik: {score}"
-      },
-      "performance": {
-        "title": "Występ robota",
-        "event-summary": "Podsumowanie wydarzenia",
-        "match-scores": "Wyniki meczów",
-        "match-number": "Mecz {number}",
-        "match-results": "Wyniki meczów",
-        "points": "{score} punktów",
-        "best-score": "Najlepszy wynik",
-        "highest-score": "Najwyższy wynik",
-        "robot-rank": "Ranking Robot Game",
-        "robot-game-rank": "Ranking Robot Game",
-        "award": "Nagroda",
-        "no-scores": "Brak dostępnych wyników",
-        "no-data": "Brak dostępnych danych o wydajności"
-      },
       "awards": {
         "title": "Nagrody",
-        "place-suffix": {
-          "1": ". miejsce",
-          "2": ". miejsce",
-          "3": ". miejsce",
-          "other": ". miejsce"
-        },
-        "no-awards": "Brak nagród"
-      },
-      "schedule": {
-        "title": "Harmonogram",
-        "field-matches": "Mecze na polu",
-        "judging-sessions": "Sesje sędziowskie",
-        "match-type": "{stage} Mecz #{number} - Stół {table}",
-        "judging-session": "Sesja sędziowska - Pokój {room}",
-        "practice-table": "Stół Treningowy {tableNumber}",
-        "practice-table-location": "Stół Treningowy {tableNumber}",
-        "practice-table-side": "Stół Treningowy {tableNumber} – {side}",
-        "practice-table-side-location": "Stół Treningowy {tableNumber} – {side}",
-        "no-matches": "Brak zaplanowanych meczów",
-        "no-judging": "Brak zaplanowanych sesji sędziowskich",
-        "no-schedule": "Brak harmonogramu"
+        "place": "{place}. miejsce"
       }
     },
     "tools": {
       "edition": {
         "founders": "Edycja założycielska",
-        "future": "Edycja przyszłości"
+        "future": "Edycja przyszłości",
+        "label": "Edycja"
       },
       "scorer": {
         "title": "Punktator Robot Game",
-        "no-equipment-constraint-title": "Brak ograniczenia sprzętu:",
-        "no-equipment-constraint": "Gdy ten symbol pojawia się w prawym górnym rogu misji, obowiązuje następujące ograniczenie: \u201eNa końcu meczu żaden sprzęt nie może dotykać żadnej części modelu misji, aby zaliczyć tę misję.\u201d",
         "score": "{points} pkt",
         "season": "Sezon"
       },
@@ -296,12 +203,9 @@
         "navigation": {
           "title": "Kategorie rubryk"
         },
-        "actions": {
-          "reset": "Resetuj"
-        },
         "field-notes-label": "Notatki",
         "field-notes-placeholder": "Jak drużyna się wyróżniła?",
-        "mobile-placeholder": "Wybierz wartość...",
+        "mobile-placeholder": "Bez oceny",
         "mobile-feedback": "Informacja zwrotna"
       }
     }
@@ -309,10 +213,16 @@
   "layouts": {
     "main": {
       "app-bar": {
+        "home": "Strona główna FIRST",
+        "menu": "Menu nawigacyjne",
         "teams": "Drużyny",
         "events": "Wydarzenia",
         "scorer": "Punktator",
-        "rubrics": "Rubryki"
+        "rubrics": "Rubryki",
+        "skip": "Przejdź do treści",
+        "navigation": "Nawigacja główna",
+        "close": "Zamknij",
+        "language": "Język"
       }
     }
   },
@@ -321,5 +231,120 @@
       "max": "Najwyższy wynik",
       "average": "Średni wynik"
     }
+  },
+  "teamSearch": {
+    "placeholder": "Numer, nazwa lub miasto",
+    "today": "Dzisiaj",
+    "choose": "Wybierz dzisiejsze wydarzenie",
+    "schedule": "Harmonogram i wyniki",
+    "profile": "Profil drużyny"
+  },
+  "teamDay": {
+    "next": "Następny mecz",
+    "playing": "Trwający mecz",
+    "planned": "Planowana godzina",
+    "table": "Stół",
+    "judging": "Sesja sędziowska",
+    "room": "Sala",
+    "practiceTable": "Stół treningowy",
+    "before": "Przed meczem",
+    "match": "Mecz rankingowy {number}",
+    "practice": "Mecz próbny {number}",
+    "round": "Runda {round}",
+    "score": "Wynik drużyny",
+    "practiceScore": "Wynik treningowy",
+    "rank": "Miejsce w dywizji",
+    "awaitScore": "Nie ma jeszcze wyniku",
+    "noScore": "Nie zapisano wyniku",
+    "noMore": "Nie ma już zaplanowanych meczów",
+    "results": "Wyniki drużyny",
+    "pending": "Zawody się zakończyły. Czekamy na oficjalne wyniki.",
+    "later": "Dalszy plan dnia",
+    "schedule": "Harmonogram drużyny",
+    "more": "Pokaż cały harmonogram",
+    "less": "Ukryj wcześniejsze aktywności",
+    "noSchedule": "Harmonogram nie jest jeszcze dostępny",
+    "noHistory": "Brak harmonogramu dla tych zawodów",
+    "behind": "Planowana godzina minęła. Zapytaj obsługę stołu o zmiany.",
+    "updated": "Aktualizacja o {time}",
+    "refresh": "Odśwież",
+    "stale": "Nie udało się odświeżyć danych. Widzisz ostatnią dostępną wersję.",
+    "error": "Nie udało się wczytać danych drużyny.",
+    "scheduleError": "Nie udało się wczytać harmonogramu.",
+    "scoreError": "Nie udało się wczytać wyników.",
+    "awardsError": "Nie udało się wczytać nagród.",
+    "share": "Kopiuj link",
+    "copied": "Link skopiowany",
+    "copyFailed": "Skopiuj link z paska adresu",
+    "profile": "Profil drużyny",
+    "timezone": "Czas lokalny zawodów",
+    "tools": "Narzędzia treningowe",
+    "practiceNote": "Ćwiczenia są zapisywane tylko na tym urządzeniu. Nie wpływają na wyniki zawodów.",
+    "noMatches": "Ta drużyna nie ma jeszcze zaplanowanych meczów",
+    "backToTeam": "Wróć do harmonogramu i wyników drużyny"
+  },
+  "profile": {
+    "today": "Dzisiaj",
+    "upcoming": "Nadchodzące wydarzenia",
+    "past": "Minione wydarzenia",
+    "results": "Wyniki drużyny",
+    "details": "Szczegóły wydarzenia",
+    "schedule": "Harmonogram drużyny",
+    "unpublished": "Wyniki nie zostały jeszcze opublikowane",
+    "empty": "Brak wydarzeń dla tej drużyny.",
+    "retry": "Spróbuj ponownie"
+  },
+  "roster": {
+    "teams": "Drużyny na wydarzeniu",
+    "all": "Drużyny ze wszystkich dywizji",
+    "search": "Wpisz numer lub nazwę drużyny",
+    "noMatches": "Nie znaleziono drużyn. Wpisz inny numer lub nazwę.",
+    "empty": "Lista drużyn na to wydarzenie jest jeszcze pusta."
+  },
+  "practiceTools": {
+    "resetScore": "Wyzeruj wynik",
+    "resetRubrics": "Wyczyść wszystkie arkusze",
+    "scoreWarning": "Wszystkie odpowiedzi z bieżącego arkusza punktacji zostaną usunięte z tego urządzenia. Tej czynności nie można cofnąć.",
+    "rubricWarning": "Oceny, notatki i opinie ze wszystkich kategorii tej edycji zostaną usunięte z tego urządzenia. Tej czynności nie można cofnąć.",
+    "reset": "Wyczyść",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "failed": "Nie udało się usunąć danych. Spróbuj ponownie.",
+    "timer": "Minutnik",
+    "start": "Uruchom minutnik",
+    "pause": "Wstrzymaj minutnik",
+    "resume": "Wznów odliczanie",
+    "stop": "Zatrzymaj i wyzeruj minutnik",
+    "resetTimer": "Wyzeruj minutnik",
+    "next": "Następny etap",
+    "previous": "Poprzedni etap",
+    "restartStage": "Rozpocznij etap od nowa",
+    "remaining": "Do końca sesji",
+    "missions": "Misje",
+    "jump": "Przejdź do misji",
+    "errors": "Błędy punktacji",
+    "equipment": "Aby zdobyć punkty, na koniec meczu sprzęt nie może dotykać żadnej części modelu tej misji.",
+    "fields": {
+      "problem": "Określenie problemu",
+      "research": "Badania i źródła informacji",
+      "plan": "Plan projektu",
+      "participation": "Udział całej drużyny w pracach",
+      "innovation": "Innowacyjność rozwiązania",
+      "model": "Model lub rysunek rozwiązania",
+      "share": "Prezentacja rozwiązania innym",
+      "improve": "Ulepszenia na podstawie opinii",
+      "explanation": "Rozwiązanie i jego możliwy wpływ",
+      "pride": "Duma i entuzjazm drużyny",
+      "strategy": "Strategia realizacji misji",
+      "resources": "Materiały do budowy i programowania",
+      "contribution": "Pomysły wszystkich członków drużyny",
+      "skills": "Umiejętności budowania i programowania",
+      "attachments": "Innowacyjne przystawki i ich zastosowanie",
+      "code": "Kod i wykorzystanie czujników",
+      "test": "Wielokrotne testy robota i kodu",
+      "robotImprove": "Ulepszenia na podstawie testów",
+      "robotExplanation": "Przebieg prac i wnioski"
+    },
+    "progress": "Oceniono {done} z {total} kryteriów"
   }
 }

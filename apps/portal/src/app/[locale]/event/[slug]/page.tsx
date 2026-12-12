@@ -2,43 +2,47 @@
 
 import { useState } from 'react';
 import useSWR from 'swr';
-import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import { Collapse, Container } from '@mui/material';
-import { EventDetails } from '@lems/types/api/portal';
-import { DivisionSelector } from './components/division-selector';
+import { useParams } from 'next/navigation';
+import { Collapse } from '@mui/material';
+import { useTranslations } from 'next-intl';
+import type { EventDetails } from '@lems/types/api/portal';
+import { Feedback } from '../../../../ui/feedback';
+import { PageContainer } from '../../../../ui/page-container';
 import { EventHeader } from './components/event-header';
 import { EventLocationCard } from './components/event-location-card';
 import { DivisionTabBar } from './components/division-tab-bar';
 
 const EventPage = () => {
+  const t = useTranslations('pages.events');
   const params = useParams();
-  const searchParams = useSearchParams();
-  const router = useRouter();
   const slug = params.slug as string;
 
   const { data: eventData, error } = useSWR<EventDetails | null>(`/portal/events/${slug}`, {
     suspense: true,
     fallbackData: null
   });
-  const [isLocationOpen, setIsLocationOpen] = useState(true);
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
 
   if (error) throw new Error(`Failed to load event data. Status: ${error.status || 500}`);
 
-  if (!eventData || !eventData.divisions || eventData.divisions.length === 0) {
-    return null; // Should be handled by suspense
+  if (!eventData) {
+    return (
+      <PageContainer>
+        <Feedback kind="loading" message={t('loading')} />
+      </PageContainer>
+    );
   }
 
-  const selectedDivisionId = searchParams.get('division') || eventData.divisions[0]?.id;
-  const selectedDivision = eventData.divisions.find(division => division.id === selectedDivisionId);
-
-  if (!selectedDivision) {
-    // Should never happen but here as a failsafe
-    router.replace(`/event/${slug}?division=${eventData.divisions[0]?.id}`);
-    return null;
+  if (!eventData.divisions?.length) {
+    return (
+      <PageContainer>
+        <Feedback kind="error" message={t('error')} />
+      </PageContainer>
+    );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <PageContainer>
       <EventHeader
         eventData={eventData}
         onShowLocation={
@@ -57,10 +61,8 @@ const EventPage = () => {
         </Collapse>
       )}
 
-      <DivisionSelector divisions={eventData.divisions} />
-
-      <DivisionTabBar divisionId={selectedDivision.id} />
-    </Container>
+      <DivisionTabBar divisions={eventData.divisions} />
+    </PageContainer>
   );
 };
 

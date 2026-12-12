@@ -36,6 +36,7 @@ export interface EventSummary {
   name: string;
   slug: string;
   date: string;
+  end_date: string;
   location: string;
   region: string;
   timezone: string;

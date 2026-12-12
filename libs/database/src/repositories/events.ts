@@ -1,4 +1,4 @@
-import { Kysely } from 'kysely';
+import { Kysely, sql } from 'kysely';
 import dayjs from 'dayjs';
 import { KyselyDatabaseSchema } from '../schema/kysely';
 import {
@@ -313,10 +313,10 @@ class EventSelector {
 class EventsSelector {
   constructor(
     private db: Kysely<KyselyDatabaseSchema>,
-    private selector: {
-      type: 'after' | 'bySeason' | 'byTeam';
-      value: number | string;
-    }
+    private selector:
+      | { type: 'all' }
+      | { type: 'after'; value: number }
+      | { type: 'bySeason' | 'byTeam'; value: string }
   ) {}
 
   private getEventsQuery() {
@@ -326,7 +326,7 @@ class EventsSelector {
         .selectFrom('events')
         .innerJoin('divisions', 'divisions.event_id', 'events.id')
         .innerJoin('team_divisions', 'team_divisions.division_id', 'divisions.id')
-        .where('team_divisions.team_id', '=', this.selector.value as string)
+        .where('team_divisions.team_id', '=', this.selector.value)
         .select([
           'events.pk',
           'events.id',
@@ -349,9 +349,9 @@ class EventsSelector {
     let query = this.db.selectFrom('events').selectAll();
 
     if (this.selector.type === 'after') {
-      query = query.where('start_date', '>=', dayjs.unix(this.selector.value as number).toDate());
+      query = query.where('start_date', '>=', dayjs.unix(this.selector.value).toDate());
     } else if (this.selector.type === 'bySeason') {
-      query = query.where('season_id', '=', this.selector.value as string);
+      query = query.where('season_id', '=', this.selector.value);
     }
 
     return query.orderBy('start_date', 'asc');
@@ -373,6 +373,7 @@ class EventsSelector {
         'events.name',
         'events.slug',
         'events.start_date',
+        'events.end_date',
         'events.location',
         'events.region',
         'events.season_id',
@@ -394,15 +395,11 @@ class EventsSelector {
       .select(eb => eb.fn.count('team_divisions.team_id').as('team_count'));
 
     if (this.selector.type === 'after') {
-      query = query.where(
-        'events.start_date',
-        '>=',
-        dayjs.unix(this.selector.value as number).toDate()
-      );
+      query = query.where('events.start_date', '>=', dayjs.unix(this.selector.value).toDate());
     } else if (this.selector.type === 'bySeason') {
-      query = query.where('events.season_id', '=', this.selector.value as string);
+      query = query.where('events.season_id', '=', this.selector.value);
     } else if (this.selector.type === 'byTeam') {
-      query = query.where('team_divisions.team_id', '=', this.selector.value as string);
+      query = query.where('team_divisions.team_id', '=', this.selector.value);
     }
 
     query = query
@@ -411,6 +408,7 @@ class EventsSelector {
         'events.name',
         'events.slug',
         'events.start_date',
+        'events.end_date',
         'events.location',
         'events.region',
         'events.season_id',
@@ -442,15 +440,15 @@ class EventsSelector {
       adminQuery = adminQuery.where(
         'events.start_date',
         '>=',
-        dayjs.unix(this.selector.value as number).toDate()
+        dayjs.unix(this.selector.value).toDate()
       );
     } else if (this.selector.type === 'bySeason') {
-      adminQuery = adminQuery.where('events.season_id', '=', this.selector.value as string);
+      adminQuery = adminQuery.where('events.season_id', '=', this.selector.value);
     } else if (this.selector.type === 'byTeam') {
       adminQuery = adminQuery
         .innerJoin('divisions', 'divisions.event_id', 'events.id')
         .innerJoin('team_divisions', 'team_divisions.division_id', 'divisions.id')
-        .where('team_divisions.team_id', '=', this.selector.value as string);
+        .where('team_divisions.team_id', '=', this.selector.value);
     }
 
     const adminAssignments = await adminQuery.execute();
@@ -474,6 +472,7 @@ class EventsSelector {
           name: row.name,
           slug: row.slug,
           date: row.start_date.toISOString(),
+          end_date: row.end_date.toISOString(),
           location: row.location,
           timezone: row.timezone,
           region: row.region,
@@ -530,6 +529,11 @@ class EventsSelector {
   }
 }
 
+// Calendar days are inclusive at the venue, including multi-day events and DST changes.
+const localToday = sql`(CURRENT_TIMESTAMP AT TIME ZONE events.timezone)::date`;
+const localStart = sql`(events.start_date AT TIME ZONE events.timezone)::date`;
+const localEnd = sql`(events.end_date AT TIME ZONE events.timezone)::date`;
+
 export class EventsRepository {
   constructor(private db: Kysely<KyselyDatabaseSchema>) {}
 
@@ -558,185 +562,84 @@ export class EventsRepository {
     return events.map(toEvent);
   }
 
-  async search(
+  async visibleTodayByTeamIds(teamIds: string[]) {
+    const byTeam = new Map<string, Pick<Event, 'slug' | 'name' | 'location'>[]>();
+    if (!teamIds.length) return byTeam;
+
+    const rows = await this.db
+      .selectFrom('team_divisions')
+      .innerJoin('divisions', 'divisions.id', 'team_divisions.division_id')
+      .innerJoin('events', 'events.id', 'divisions.event_id')
+      .innerJoin('event_settings', 'event_settings.event_id', 'events.id')
+      .select(['team_divisions.team_id', 'events.slug', 'events.name', 'events.location'])
+      .distinct()
+      .where('event_settings.visible', '=', true)
+      .where(sql<boolean>`team_divisions.team_id = ANY(${teamIds}::uuid[])`)
+      .where(sql<boolean>`${localToday} BETWEEN ${localStart} AND ${localEnd}`)
+      .orderBy('events.name')
+      .orderBy('events.slug')
+      .execute();
+
+    for (const { team_id, ...event } of rows) {
+      const events = byTeam.get(team_id) ?? [];
+      events.push(event);
+      byTeam.set(team_id, events);
+    }
+    return byTeam;
+  }
+
+  async searchVisible(
     searchTerm: string,
     status: 'active' | 'upcoming' | 'past' | 'all',
     limit: number
-  ): Promise<Event[]> {
+  ) {
+    const eventStatus = sql<'past' | 'upcoming' | 'active'>`CASE
+      WHEN event_settings.completed OR ${localEnd} < ${localToday} THEN 'past'
+      WHEN ${localStart} > ${localToday} THEN 'upcoming'
+      ELSE 'active' END`;
+
     let query = this.db
       .selectFrom('events')
-      .selectAll()
+      .innerJoin('event_settings', 'event_settings.event_id', 'events.id')
+      .select([
+        'events.id',
+        'events.slug',
+        'events.name',
+        'events.location',
+        'events.region',
+        eventStatus.as('status')
+      ])
+      .where('event_settings.visible', '=', true)
       .where(eb =>
         eb.or([
-          eb('name', 'ilike', `%${searchTerm}%`),
-          eb('location', 'ilike', `%${searchTerm}%`),
-          eb('slug', 'ilike', `%${searchTerm}%`)
+          eb('events.name', 'ilike', `%${searchTerm}%`),
+          eb('events.location', 'ilike', `%${searchTerm}%`),
+          eb('events.slug', 'ilike', `%${searchTerm}%`)
         ])
       );
 
-    if (status !== 'all') {
-      const now = new Date();
-      if (status === 'upcoming') {
-        query = query.where('start_date', '>', now);
-      } else if (status === 'past') {
-        query = query.where('end_date', '<', now);
-      } else if (status === 'active') {
-        query = query.where('start_date', '<=', now).where('end_date', '>=', now);
-      }
-    }
+    if (status !== 'all') query = query.where(eventStatus, '=', status);
 
-    const events = await query
+    return query
       .orderBy(
         eb =>
           eb
             .case()
-            .when('name', 'ilike', searchTerm)
+            .when('events.name', 'ilike', searchTerm)
             .then(100)
-            .when('name', 'ilike', `${searchTerm}%`)
+            .when('events.name', 'ilike', `${searchTerm}%`)
             .then(80)
             .else(50)
             .end(),
         'desc'
       )
+      .orderBy('events.start_date', 'desc')
       .limit(limit)
       .execute();
-
-    const now = new Date();
-    return events.map(event => ({
-      ...toEvent(event),
-      status: event.start_date > now ? 'upcoming' : event.end_date < now ? 'past' : 'active'
-    }));
   }
 
-  async getAllSummaries(): Promise<EventSummary[]> {
-    const query = this.db
-      .selectFrom('events')
-      .innerJoin('event_settings', 'event_settings.event_id', 'events.id')
-      .innerJoin('divisions', 'divisions.event_id', 'events.id')
-      .leftJoin('team_divisions', 'team_divisions.division_id', 'divisions.id')
-      .select([
-        'events.id',
-        'events.name',
-        'events.slug',
-        'events.start_date',
-        'events.location',
-        'events.region',
-        'events.season_id',
-        'events.timezone',
-        'events.latitude',
-        'events.longitude',
-        'divisions.id as division_id',
-        'divisions.name as division_name',
-        'divisions.color as division_color',
-        'divisions.future_edition as division_future_edition',
-        'divisions.has_awards',
-        'divisions.has_users',
-        'divisions.has_schedule',
-        'event_settings.visible',
-        'event_settings.published'
-      ])
-      .select(eb => eb.fn.count('team_divisions.team_id').as('team_count'))
-      .groupBy([
-        'events.id',
-        'events.name',
-        'events.slug',
-        'events.start_date',
-        'events.location',
-        'events.region',
-        'events.season_id',
-        'events.timezone',
-        'events.latitude',
-        'events.longitude',
-        'divisions.id',
-        'divisions.name',
-        'divisions.color',
-        'divisions.future_edition',
-        'divisions.has_awards',
-        'divisions.has_users',
-        'divisions.has_schedule',
-        'event_settings.visible',
-        'event_settings.published'
-      ])
-      .orderBy('events.start_date', 'asc');
-
-    const eventRows = await query.execute();
-
-    const adminAssignments = await this.db
-      .selectFrom('admin_events')
-      .innerJoin('events', 'events.id', 'admin_events.event_id')
-      .select(['admin_events.event_id', 'admin_events.admin_id'])
-      .execute();
-
-    const adminsByEvent = new Map<string, string[]>();
-    for (const assignment of adminAssignments) {
-      if (!adminsByEvent.has(assignment.event_id)) {
-        adminsByEvent.set(assignment.event_id, []);
-      }
-      adminsByEvent.get(assignment.event_id)!.push(assignment.admin_id);
-    }
-
-    const eventsMap = new Map();
-
-    for (const row of eventRows) {
-      const eventId = row.id;
-
-      if (!eventsMap.has(eventId)) {
-        eventsMap.set(eventId, {
-          id: row.id,
-          name: row.name,
-          slug: row.slug,
-          date: row.start_date.toISOString(),
-          timezone: row.timezone,
-          location: row.location,
-          region: row.region,
-          coordinates: toCoordinates(row),
-          visible: row.visible,
-          published: row.published,
-          team_count: 0,
-          divisions: [],
-          assigned_admin_ids: adminsByEvent.get(eventId) || [],
-          season_id: row.season_id
-        });
-      }
-
-      const event = eventsMap.get(eventId);
-      event.team_count += Number(row.team_count);
-
-      const divisionExists = event.divisions.some(
-        (div: { id: string; name: string; color: string }) => div.id === row.division_id
-      );
-      if (!divisionExists) {
-        event.divisions.push({
-          id: row.division_id,
-          name: row.division_name,
-          color: row.division_color,
-          future_edition: row.division_future_edition,
-          has_awards: row.has_awards,
-          has_users: row.has_users,
-          has_schedule: row.has_schedule
-        });
-      }
-    }
-
-    return Array.from(eventsMap.values()).map(event => {
-      const isFullySetUp = event.divisions.every(
-        (division: { has_awards: boolean; has_users: boolean; has_schedule: boolean }) =>
-          division.has_awards && division.has_users && division.has_schedule
-      );
-
-      return {
-        ...event,
-        divisions: event.divisions.map(
-          (division: { id: string; name: string; color: string; future_edition: boolean }) => ({
-            id: division.id,
-            name: division.name,
-            color: division.color,
-            futureEdition: division.future_edition
-          })
-        ),
-        is_fully_set_up: isFullySetUp
-      };
-    });
+  getAllSummaries(): Promise<EventSummary[]> {
+    return new EventsSelector(this.db, { type: 'all' }).getAllSummaries();
   }
 
   async create(event: InsertableEvent): Promise<Event> {

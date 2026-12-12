@@ -85,7 +85,7 @@ router.get(
   asHandler<PortalDivisionRequest>(async (req, res: Response) => {
     const teams = await db.teams.byDivisionId(req.divisionId).getAll();
 
-    const rankings = await calculateRobotGameRankings(req.divisionId);
+    const { rankings } = await calculateRobotGameRankings(req.divisionId);
 
     const scoreboard = teams.map(team => {
       const rankingData = rankings.get(team.id);

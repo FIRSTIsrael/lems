@@ -1,45 +1,45 @@
 'use client';
 
 import useSWR from 'swr';
-import { useParams } from 'next/navigation';
-import { Box, Container } from '@mui/material';
-import { TeamSummary } from '@lems/types/api/portal';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useNow, useTranslations } from 'next-intl';
+import type { Season, TeamSummary } from '@lems/types/api/portal';
+import { Feedback } from '../../../../ui/feedback';
+import { PageContainer } from '../../../../ui/page-container';
 import { TeamHeader } from './components/team-header';
 import { TeamResults } from './components/team-results';
-import { TeamContents } from './components/team-contents';
-import { TeamProvider } from './components/team-context';
 
 export default function TeamPage() {
-  const params = useParams();
-  const teamSlug = params.teamSlug && typeof params.teamSlug === 'string' ? params.teamSlug : null;
+  const { teamSlug } = useParams<{ teamSlug: string }>();
+  const requestedSeason = useSearchParams().get('season');
+  const now = useNow();
+  const t = useTranslations('pages');
+  const base = `/portal/teams/${encodeURIComponent(teamSlug)}`;
+  const { data: team, error } = useSWR<TeamSummary>(`${base}/summary`);
+  const { data: seasons, error: seasonError, mutate } = useSWR<Season[]>(`${base}/seasons`);
 
-  const { data: team, error } = useSWR<TeamSummary | null>(
-    teamSlug ? `/portal/teams/${teamSlug}/summary` : null,
-    {
-      suspense: true,
-      fallbackData: null
-    }
-  );
+  if (error) throw error;
 
-  if (error) throw new Error('Failed to load team data.');
-
-  // Should never happen due to the suspense option
-  if (!team) return null;
+  // The team's public seasons come back newest first. Prefer the current season over advance registrations.
+  const season =
+    seasons?.find(s => s.slug === requestedSeason) ??
+    seasons?.find(s => new Date(s.startDate) <= now && now <= new Date(s.endDate)) ??
+    seasons?.[0];
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <Container maxWidth="xl" sx={{ py: 2 }}>
-        <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
-          <TeamProvider value={team}>
-            <TeamContents />
-
-            <Box sx={{ flex: 1 }}>
-              <TeamHeader />
-              <TeamResults />
-            </Box>
-          </TeamProvider>
-        </Box>
-      </Container>
-    </Box>
+    <PageContainer maxWidth="md">
+      {team && <TeamHeader team={team} seasons={seasons ?? []} season={season} />}
+      {seasonError ? (
+        <Feedback
+          kind="error"
+          message={t('season.error')}
+          action={{ label: t('season.retry'), onClick: () => mutate() }}
+        />
+      ) : !team || !seasons ? (
+        <Feedback kind="loading" message={t('teams.loading')} />
+      ) : (
+        <TeamResults teamSlug={team.slug} season={season?.slug} />
+      )}
+    </PageContainer>
   );
 }

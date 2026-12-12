@@ -34,8 +34,7 @@ export const DesktopScoreboard: React.FC<DesktopScoreboardProps> = ({
         return row.robotGameRank ?? Infinity;
       },
       renderCell: params => {
-        const rank = params.row.robotGameRank as number;
-        console.log(rank);
+        const rank = params.row.robotGameRank;
         return Number.isFinite(rank) ? rank : '-';
       }
     },
