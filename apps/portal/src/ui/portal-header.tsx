@@ -20,7 +20,6 @@ import MenuRounded from '@mui/icons-material/MenuRounded';
 import Search from '@mui/icons-material/Search';
 import Close from '@mui/icons-material/Close';
 import { Locales, type Locale } from '@lems/localization';
-import { competitionPath } from './portal-search-targets';
 import { colors, controlHeight, headerHeight } from './tokens';
 
 const destinations = [
@@ -99,7 +98,6 @@ function LanguageMenu({ onChange }: { onChange: (locale: Locale) => void }) {
 
 export interface PortalHeaderProps {
   pathname: string;
-  fromTeam?: string;
   linkComponent?: ElementType;
   onLocaleChange: (locale: Locale) => void;
   renderSearch: (close: () => void) => ReactNode;
@@ -107,23 +105,19 @@ export interface PortalHeaderProps {
 
 export function PortalHeader({
   pathname,
-  fromTeam,
   linkComponent: Link = 'a',
   onLocaleChange,
   renderSearch
 }: PortalHeaderProps) {
   const t = useTranslations('layouts.main.app-bar');
-  const tReturn = useTranslations('teamDay');
   const searchTitle = useTranslations('pages.index.search')('title');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const menuId = useId();
-  const origin = competitionPath(pathname) ?? competitionPath(fromTeam ?? null);
   const section = pathname.startsWith('/event/') ? '/events' : pathname;
   const links = destinations.map(({ key, href }) => ({
     key,
-    href:
-      origin && href.startsWith('/tools/') ? href + '?from=' + encodeURIComponent(origin) : href,
+    href,
     active: section === href || section.startsWith(href + '/')
   }));
   const closeSearch = () => setSearchOpen(false);
@@ -244,13 +238,6 @@ export function PortalHeader({
           </Stack>
         </Stack>
       </Container>
-      {fromTeam && origin && pathname.startsWith('/tools/') && (
-        <Container maxWidth="md">
-          <Button component={Link} href={origin}>
-            {tReturn('backToTeam')}
-          </Button>
-        </Container>
-      )}
       <PortalSearchDialog open={searchOpen} onClose={closeSearch}>
         {renderSearch(closeSearch)}
       </PortalSearchDialog>
