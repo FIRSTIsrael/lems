@@ -266,8 +266,7 @@
     "profile": "Profil drużyny",
     "timezone": "Czas lokalny zawodów",
     "practiceNote": "Ćwiczenia są zapisywane tylko na tym urządzeniu. Nie wpływają na wyniki zawodów.",
-    "noMatches": "Ta drużyna nie ma jeszcze zaplanowanych meczów",
-    "backToTeam": "Wróć do harmonogramu i wyników drużyny"
+    "noMatches": "Ta drużyna nie ma jeszcze zaplanowanych meczów"
   },
   "profile": {
     "today": "Dzisiaj",
