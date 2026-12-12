@@ -51,6 +51,7 @@
     "events": {
       "title": "<i>FIRST</i> LEGO League Challenge Events",
       "select-season": "Select Season",
+      "seasonsError": "Couldn’t load the list of seasons.",
       "loading": "Loading events",
       "error": "Unable to load events right now.",
       "upcoming": "Upcoming",
@@ -379,6 +380,7 @@
     "empty": "No activities to show.",
     "failed": "Could not load the schedule.",
     "partial": "Part of the schedule could not be loaded.",
+    "stale": "Part of the schedule couldn’t be refreshed. Showing the latest available information.",
     "loading": "Loading schedule",
     "retry": "Try again",
     "unpublished": "The schedule hasn’t been published yet."
@@ -390,6 +392,8 @@
     "team": "Team",
     "max": "Best score",
     "average": "Average",
+    "practiceMax": "Best practice score",
+    "practiceAverage": "Practice average",
     "round": "Round {number}",
     "details": "Round scores for team {team}",
     "missing": "No score",

@@ -20,6 +20,7 @@ export interface EventDirectoryProps {
   season?: SeasonOption | null;
   seasons?: SeasonOption[];
   events?: CatalogEvent[];
+  seasonsError?: boolean;
   error?: boolean;
   onRetry: () => void;
   onSeasonChange: (slug: string) => void;
@@ -158,6 +159,7 @@ export function EventDirectory({
   season,
   seasons = [],
   events,
+  seasonsError,
   error,
   onRetry,
   onSeasonChange
@@ -212,11 +214,15 @@ export function EventDirectory({
         </>
       }
     >
-      {error && (
+      {(error || seasonsError) && (
         <Box sx={{ mb: 2 }}>
           <Feedback
             kind="error"
-            message={t(events ? 'index.home.stale' : season ? 'events.error' : 'season.error')}
+            message={
+              error
+                ? t(events ? 'index.home.stale' : season ? 'events.error' : 'season.error')
+                : t('events.seasonsError')
+            }
             action={{ label: t('season.retry'), onClick: onRetry }}
           />
         </Box>

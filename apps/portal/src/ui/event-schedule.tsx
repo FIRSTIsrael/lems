@@ -283,7 +283,7 @@ export function EventSchedule({
     sources?.flatMap(source =>
       (source.failed ?? [])
         .filter(kind => showsActivity(filter, kind))
-        .map(kind => ({ division: source.division, kind }))
+        .map(kind => ({ division: source.division, kind, stale: source[kind] !== undefined }))
     ) ?? [];
   const clock = new Intl.DateTimeFormat(locale, {
     timeZone: event.timezone,
@@ -328,7 +328,9 @@ export function EventSchedule({
       {!sources && <Feedback kind="loading" message={t('loading')} />}
       {issues.length > 0 && (
         <Box role="alert" sx={{ mb: 1 }}>
-          <Typography sx={{ fontWeight: 600 }}>{t(slots.length ? 'partial' : 'failed')}</Typography>
+          <Typography sx={{ fontWeight: 600 }}>
+            {t(issues.some(issue => issue.stale) ? 'stale' : slots.length ? 'partial' : 'failed')}
+          </Typography>
           {issues.map(({ division, kind }) => (
             <Typography key={division.id + kind} variant="body2" color="text.secondary">
               <bdi>{division.name}</bdi> · {t(kind)}

@@ -192,6 +192,14 @@ export const JudgingFirst: Story = {
     await expect(main.getByText('13:00').closest('li')).toHaveTextContent('1A');
   }
 };
+export const JudgingStillWaiting: Story = {
+  ...JudgingFirst,
+  args: {
+    ...JudgingFirst.args,
+    now: at('08:31').getTime(),
+    updatedAt: at('08:31').getTime()
+  }
+};
 export const PracticeTableFirst: Story = {
   args: {
     activities: { ...activities, practiceAssignments: [practiceTable('12:50', '13:00')] }

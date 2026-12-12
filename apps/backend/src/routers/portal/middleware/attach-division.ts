@@ -30,6 +30,7 @@ export const attachDivision = () => {
       }
 
       (req as PortalDivisionRequest).divisionId = division.id;
+      res.locals.eventSettings = eventSettings;
 
       next();
     } catch (error) {

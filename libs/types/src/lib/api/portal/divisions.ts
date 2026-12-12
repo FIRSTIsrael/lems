@@ -73,10 +73,11 @@ export type JudgingSession = z.infer<typeof PortalDivisionJudgingSessionSchema>;
 export const PortalDivisionJudgingScheduleSchema = z.array(PortalDivisionJudgingSessionSchema);
 
 export const PortalScoreboardEntrySchema = z.object({
+  stage: z.enum(['PRACTICE', 'RANKING']).nullable(),
   team: Team,
   robotGameRank: z.number().nullable(),
   maxScore: z.number().nullable(),
-  scores: z.array(z.number().nullable())
+  scores: z.array(z.number().nullable()).nullable()
 });
 
 export type ScoreboardEntry = z.infer<typeof PortalScoreboardEntrySchema>;
