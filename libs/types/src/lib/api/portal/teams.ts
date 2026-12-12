@@ -40,6 +40,10 @@ export const PortalTeamEventResultSchema = z.object({
   eventDate: z.string(),
   endDate: z.string(),
   timezone: z.string(),
+  location: z.string(),
+  official: z.boolean(),
+  divisionName: z.string().nullable(),
+  hasTeamSchedule: z.boolean(),
   completed: z.boolean(),
   published: z.boolean(),
   results: z
@@ -130,6 +134,7 @@ export const PortalTeamAtEventDataSchema = z.object({
     id: z.string(),
     name: z.string(),
     slug: z.string(),
+    seasonSlug: z.string(),
     timezone: z.string(),
     startDate: z.coerce.date(),
     endDate: z.coerce.date(),

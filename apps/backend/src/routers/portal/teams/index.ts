@@ -130,60 +130,53 @@ router.get(
   asHandler<PortalTeamWithSeasonRequest>(async (req, res) => {
     const teamEvents = await visibleTeamEvents(req.teamId, req.seasonId);
 
+    // byTeam already limits each event's divisions to this team's registrations.
+    const schedules = await db.teams.scheduledRoundsByDivision(
+      req.teamId,
+      teamEvents.flatMap(event => event.divisions.map(division => division.id))
+    );
     const eventResults: TeamEventResult[] = [];
 
     for (const event of teamEvents) {
+      const [division] = event.divisions;
+      const rounds = division && schedules.get(division.id);
       const eventResult: TeamEventResult = {
         eventName: event.name,
         eventSlug: event.slug,
         eventDate: event.date,
         endDate: event.end_date,
         timezone: event.timezone,
+        location: event.location,
+        official: event.official,
+        divisionName: division?.name ?? null,
+        hasTeamSchedule: !!rounds,
         completed: event.completed,
         published: event.published,
         results: null
       };
 
-      if (!event.published) {
+      if (!event.published || !division) {
         eventResults.push(eventResult);
         continue;
       }
 
-      // TODO: This isn't the most efficient way to check division registration,
-      // we should improve this sometime by batch-requesting
-      const teamDivision = await db.teams.byId(req.teamId).isInEvent(event.id);
-      if (!teamDivision) {
-        eventResults.push(eventResult);
-        continue;
-      }
-
-      const awards = await db.awards.byDivisionId(teamDivision).getAll();
-      const teamAwards = awards.filter(award => award.winner_id === req.teamId);
-
-      const matches = await db.robotGameMatches.byDivision(teamDivision).getByTeam(req.teamId);
-      const rankingMatches = matches.filter(match => match.stage === 'RANKING');
-
-      // Use the same submitted scoresheets for the displayed scores and their rank.
-      const { rankingData } = await getTeamRankingData(teamDivision, req.teamId, 'RANKING');
-      const scoresByRound = new Map(rankingData?.scoresWithRounds.map(s => [s.round, s.score]));
-
-      const teamMatchResults = rankingMatches
-        .map(match => ({
-          number: match.round,
-          score: scoresByRound.get(match.round)
-        }))
-        .filter((match): match is { number: number; score: number } => match.score != null);
-
-      const division = event.divisions.find(division => division.id === teamDivision);
+      const [teamAwards, { rankingData }] = await Promise.all([
+        db.awards.byDivisionId(division.id).getByTeam(req.teamId),
+        getTeamRankingData(division.id, req.teamId, 'RANKING')
+      ]);
+      const scores = rankingData?.scores ?? [];
 
       eventResult.results = {
         awards: teamAwards.map(award => ({
           name: award.name,
           place: award.show_places ? award.place : null
         })),
-        matches: teamMatchResults,
+        matches: scores.flatMap((score, index) => {
+          const number = index + 1;
+          return score != null && rounds?.has(number) ? [{ number, score }] : [];
+        }),
         robotGameRank: rankingData?.rank ?? null,
-        futureEdition: division?.futureEdition ?? false
+        futureEdition: division.futureEdition
       };
 
       eventResults.push(eventResult);

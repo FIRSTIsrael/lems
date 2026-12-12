@@ -32,7 +32,7 @@ router.get(
       res.status(404).json({ error: 'Division not found' });
       return;
     }
-    const event = await db.events.byId(division.event_id).get();
+    const event = await db.events.byId(division.event_id).getWithSeasonSlug();
     if (!event) {
       res.status(404).json({ error: 'Event not found' });
       return;
@@ -45,6 +45,7 @@ router.get(
         id: event.id,
         name: event.name,
         slug: event.slug,
+        seasonSlug: event.season_slug,
         timezone: event.timezone,
         startDate: event.start_date,
         endDate: event.end_date,

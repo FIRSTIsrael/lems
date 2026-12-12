@@ -35,12 +35,22 @@ class EventSelector {
   ) {}
 
   private getEventQuery() {
-    const query = this.db.selectFrom('events').selectAll();
-    return query.where(this.selector.type, '=', this.selector.value);
+    return this.db
+      .selectFrom('events')
+      .selectAll('events')
+      .where(`events.${this.selector.type}`, '=', this.selector.value);
   }
 
   async get(): Promise<Event | null> {
     const event = await this.getEventQuery().executeTakeFirst();
+    return event ? toEvent(event) : null;
+  }
+
+  async getWithSeasonSlug(): Promise<(Event & { season_slug: string }) | null> {
+    const event = await this.getEventQuery()
+      .innerJoin('seasons', 'seasons.id', 'events.season_id')
+      .select('seasons.slug as season_slug')
+      .executeTakeFirst();
     return event ? toEvent(event) : null;
   }
 

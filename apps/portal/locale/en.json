@@ -215,7 +215,6 @@
     "noHistory": "No schedule is available for this event",
     "behind": "The scheduled time has passed. Check with the field crew for updates.",
     "updated": "Updated at {time}",
-    "refresh": "Refresh",
     "stale": "Could not refresh. Showing the last update.",
     "error": "We couldn’t load the team details.",
     "scheduleError": "We couldn’t load the schedule.",
@@ -233,14 +232,20 @@
   },
   "profile": {
     "today": "Today",
-    "upcoming": "Upcoming events",
-    "past": "Past events",
     "results": "Team results",
     "details": "Event details",
     "schedule": "Team schedule",
     "unpublished": "Results have not been published yet",
     "empty": "No events are available for this team yet.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "next": "Next event",
+    "events": "Team events",
+    "seasonResults": "Season results",
+    "moreResults": "Show more results",
+    "best": "Season best",
+    "bestAverage": "Best season average",
+    "award": "{name} Award",
+    "stale": "Could not refresh. Showing the last update."
   },
   "roster": {
     "teams": "Event teams",
