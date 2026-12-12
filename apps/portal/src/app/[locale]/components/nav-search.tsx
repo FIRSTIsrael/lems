@@ -10,11 +10,17 @@ interface NavSearchProps {
   size?: PortalSearchProps['size'];
   onSelect?: () => void;
   eventsFirst?: boolean;
+  initialQuery?: string;
 }
 
-export function NavSearch({ size = 'nav', onSelect, eventsFirst }: NavSearchProps) {
+export function NavSearch({
+  size = 'nav',
+  onSelect,
+  eventsFirst,
+  initialQuery = ''
+}: NavSearchProps) {
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const term = normalizeQuery(query);
   const deferredTerm = useDeferredValue(term);
   const params = new URLSearchParams({ q: deferredTerm, type: 'all', limit: '12' });

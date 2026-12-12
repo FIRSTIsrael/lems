@@ -96,11 +96,8 @@
     "event": {
       "navigation": {
         "directions": "Get directions",
-        "show-map": "Show on map",
         "close": "Close"
       },
-      "teams": "Teams",
-      "team": "Team",
       "not-found": {
         "title": "Event Not Found",
         "description": "The event you're looking for doesn't exist in our database.",
@@ -111,51 +108,6 @@
         "description": "We encountered an unexpected error while loading the event. Please try again later or contact support if the problem persists.",
         "back-to-events": "Back to Events",
         "retry": "Try Again"
-      },
-      "quick-links": {
-        "title": "Quick Links",
-        "scoreboard": "Scoreboard",
-        "awards": "Awards",
-        "field-schedule": "Field Schedule",
-        "judging-schedule": "Judging Schedule",
-        "agenda": "Agenda",
-        "practice-tables": "Practice Tables"
-      },
-      "scoreboard": {
-        "rank": "Rank",
-        "match": "Match",
-        "match-scores": "Match Scores",
-        "no-data": "No scoreboard data available"
-      },
-      "field-schedule": {
-        "round": "{stage} Round {number}",
-        "match": "Match",
-        "time": "Time",
-        "no-data": "No field schedule available"
-      },
-      "judging-schedule": {
-        "start-time": "Start",
-        "no-data": "No judging schedule available"
-      },
-      "awards": {
-        "no-data": "No awards announced yet"
-      },
-      "agenda": {
-        "no-data": "No agenda events available",
-        "visibility": {
-          "public": "Public",
-          "teams": "Teams"
-        }
-      },
-      "practice-tables": {
-        "title": "Practice Tables",
-        "description": "{tables, plural, =1 {1 practice table} other {# practice tables}} available with {duration} minute slots",
-        "time": "Time",
-        "table": "Table",
-        "available": "Available",
-        "unavailable": "Unavailable",
-        "side": "Side {side}",
-        "not-configured": "Practice tables have not been configured for this division."
       }
     },
     "team-in-event": {
@@ -235,7 +187,6 @@
     "judging": "Judging session",
     "room": "Room",
     "practiceTable": "Practice table",
-    "before": "Before the match",
     "match": "Ranking match {number}",
     "practice": "Practice match {number}",
     "round": "Round {round}",
@@ -334,5 +285,65 @@
       "robotExplanation": "Process and lessons learned"
     },
     "progress": "{done} of {total} criteria rated"
+  },
+  "eventPage": {
+    "find": "Team number or name",
+    "portal": "Search the entire portal",
+    "partial": "Some teams could not be loaded.",
+    "notFound": "No matching team at this event.",
+    "empty": "No teams are listed yet.",
+    "division": "Division",
+    "allDivisions": "All divisions",
+    "resume": "Back to team",
+    "day": "Team schedule",
+    "navigation": "More at this event",
+    "schedule": "Full schedule",
+    "teams": "Teams",
+    "results": "Results",
+    "awards": "Awards"
+  },
+  "eventSchedule": {
+    "title": "Full schedule",
+    "judgingRound": "Judging round {round}",
+    "practiceRound": "Practice round {round}",
+    "rankingRound": "Ranking round {round}",
+    "matchNumbers": "{count, plural, one {Match} other {Matches}}",
+    "field": "Robot Game",
+    "judging": "Judging",
+    "practice": "Practice tables",
+    "agenda": "Event agenda",
+    "match": "Match {number} · Round {round}",
+    "practiceMatch": "Practice match {number} · Round {round}",
+    "table": "Table",
+    "room": "Room",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "unassigned": "No team assigned",
+    "free": "{count, plural, one {# spot available} other {# spots available}}",
+    "until": "Until {time}",
+    "earlier": "Earlier times",
+    "empty": "No activities to show.",
+    "failed": "Could not load the schedule.",
+    "partial": "Part of the schedule could not be loaded.",
+    "loading": "Loading schedule",
+    "retry": "Try again",
+    "unpublished": "The schedule hasn’t been published yet."
+  },
+  "eventResults": {
+    "scoreboard": "Scoreboard",
+    "awards": "Awards",
+    "rank": "Rank",
+    "team": "Team",
+    "max": "Best score",
+    "average": "Average",
+    "round": "Round {number}",
+    "details": "Round scores for team {team}",
+    "missing": "No score",
+    "emptyScores": "No scores yet.",
+    "emptyAwards": "No awards have been published yet.",
+    "unknownTeam": "Team details unavailable",
+    "scoreError": "Couldn’t load the scores.",
+    "awardError": "Couldn’t load the awards.",
+    "stale": "Couldn’t refresh. Showing the last available data."
   }
 }

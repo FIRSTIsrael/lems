@@ -61,7 +61,7 @@ export const Directory: Story = {
 };
 
 export const SearchDialog: Story = {
-  args: { pathname: '/event/demo-live' },
+  args: { pathname: '/teams' },
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
     const button = canvasElement.querySelector<HTMLButtonElement>(

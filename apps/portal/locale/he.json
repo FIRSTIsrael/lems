@@ -96,11 +96,8 @@
     "event": {
       "navigation": {
         "directions": "ניווט למקום",
-        "show-map": "הצגה במפה",
         "close": "סגירה"
       },
-      "teams": "קבוצות",
-      "team": "קבוצה",
       "not-found": {
         "title": "האירוע לא נמצא",
         "description": "האירוע שאתה מחפש לא קיים במסד הנתונים שלנו.",
@@ -111,51 +108,6 @@
         "description": "נתקלנו בשגיאה בלתי צפויה בעת טעינת האירוע. אנא נסה שוב מאוחר יותר או צור קשר עם התמיכה אם הבעיה נמשכת.",
         "back-to-events": "חזרה לאירועים",
         "retry": "ניסיון נוסף"
-      },
-      "quick-links": {
-        "title": "קישורים מהירים",
-        "scoreboard": "לוח תוצאות",
-        "awards": "פרסים",
-        "field-schedule": "לוח זמנים זירה",
-        "judging-schedule": "לוח זמנים שיפוט",
-        "agenda": "סדר יום",
-        "practice-tables": "שולחנות אימונים"
-      },
-      "scoreboard": {
-        "rank": "דירוג",
-        "match": "מקצה",
-        "match-scores": "תוצאות מקצים",
-        "no-data": "אין נתוני לוח תוצאות זמינים"
-      },
-      "field-schedule": {
-        "round": "סיבוב {number} - {stage}",
-        "match": "מקצה",
-        "time": "שעה",
-        "no-data": "אין לוח זמנים זמין לזירה"
-      },
-      "judging-schedule": {
-        "start-time": "התחלה",
-        "no-data": "אין לוח זמנים זמין לשיפוט"
-      },
-      "awards": {
-        "no-data": "טרם הוכרזו פרסים"
-      },
-      "agenda": {
-        "no-data": "אין אירועי סדר יום זמינים",
-        "visibility": {
-          "public": "ציבורי",
-          "teams": "קבוצות"
-        }
-      },
-      "practice-tables": {
-        "title": "שולחנות אימונים",
-        "description": "{tables, plural, =1 {שולחן אימון אחד} other {#שולחנות אימונים}} זמינים עם סלוטים של {duration} דקות",
-        "time": "שעה",
-        "table": "שולחן",
-        "available": "זמין",
-        "unavailable": "לא זמין",
-        "side": "צד {side}",
-        "not-configured": "שולחנות אימונים לא הוגדרו עבור בית זה."
       }
     },
     "team-in-event": {
@@ -235,7 +187,6 @@
     "judging": "מפגש שיפוט",
     "room": "חדר",
     "practiceTable": "שולחן אימון",
-    "before": "לפני המקצה",
     "match": "מקצה דירוג {number}",
     "practice": "מקצה אימון {number}",
     "round": "סבב {round}",
@@ -334,5 +285,65 @@
       "robotExplanation": "הסבר התהליך והלקחים"
     },
     "progress": "דירגתם {done} מתוך {total} סעיפים"
+  },
+  "eventPage": {
+    "find": "חיפוש קבוצה לפי מספר או שם",
+    "portal": "חיפוש בכל הפורטל",
+    "partial": "חלק מרשימת הקבוצות לא נטען.",
+    "notFound": "לא מצאנו קבוצה כזו באירוע.",
+    "empty": "עדיין אין קבוצות באירוע.",
+    "division": "בית",
+    "allDivisions": "כל הבתים",
+    "resume": "חזרה לקבוצה",
+    "day": "ללוח הקבוצה",
+    "navigation": "עוד באירוע",
+    "schedule": "לוח זמנים מלא",
+    "teams": "קבוצות",
+    "results": "תוצאות",
+    "awards": "פרסים"
+  },
+  "eventSchedule": {
+    "title": "לוח זמנים מלא",
+    "judgingRound": "סבב שיפוט {round}",
+    "practiceRound": "סבב אימון {round}",
+    "rankingRound": "סבב דירוג {round}",
+    "matchNumbers": "{count, plural, one {מקצה} other {מקצים}}",
+    "field": "משחקי הרובוט",
+    "judging": "שיפוט",
+    "practice": "שולחנות אימון",
+    "agenda": "תוכנית האירוע",
+    "match": "משחק {number} · סבב {round}",
+    "practiceMatch": "משחק אימון {number} · סבב {round}",
+    "table": "שולחן",
+    "room": "חדר",
+    "available": "פנוי",
+    "unavailable": "לא זמין",
+    "unassigned": "טרם שובצה קבוצה",
+    "free": "{count, plural, one {מקום פנוי אחד} other {# מקומות פנויים}}",
+    "until": "עד {time}",
+    "earlier": "שעות קודמות",
+    "empty": "אין פעילויות להצגה.",
+    "failed": "לא הצלחנו לטעון את לוח הזמנים.",
+    "partial": "חלק מלוח הזמנים לא נטען.",
+    "loading": "טוענים את לוח הזמנים",
+    "retry": "ניסיון נוסף",
+    "unpublished": "לוח הזמנים עדיין לא פורסם."
+  },
+  "eventResults": {
+    "scoreboard": "לוח תוצאות",
+    "awards": "פרסים",
+    "rank": "דירוג",
+    "team": "קבוצה",
+    "max": "ניקוד שיא",
+    "average": "ממוצע",
+    "round": "מקצה {number}",
+    "details": "ניקוד לפי מקצים לקבוצה {team}",
+    "missing": "אין ניקוד",
+    "emptyScores": "עדיין אין תוצאות להצגה.",
+    "emptyAwards": "עדיין לא פורסמו פרסים.",
+    "unknownTeam": "פרטי הקבוצה לא זמינים",
+    "scoreError": "לא ניתן לטעון את התוצאות.",
+    "awardError": "לא ניתן לטעון את הפרסים.",
+    "stale": "העדכון נכשל. מוצגים הנתונים האחרונים שהתקבלו."
   }
 }

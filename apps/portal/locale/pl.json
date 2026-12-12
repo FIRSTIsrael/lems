@@ -96,11 +96,8 @@
     "event": {
       "navigation": {
         "directions": "Wyznacz trasę",
-        "show-map": "Pokaż na mapie",
         "close": "Zamknij"
       },
-      "teams": "Drużyny",
-      "team": "Drużyna",
       "not-found": {
         "title": "Nie znaleziono wydarzenia",
         "description": "Wydarzenie, którego szukasz, nie istnieje w naszej bazie danych.",
@@ -111,51 +108,6 @@
         "description": "Wystąpił nieoczekiwany błąd podczas wczytywania wydarzenia. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną, jeśli problem będzie się powtarzał.",
         "back-to-events": "Wróć do wydarzeń",
         "retry": "Spróbuj ponownie"
-      },
-      "quick-links": {
-        "title": "Szybkie linki",
-        "scoreboard": "Tablica wyników",
-        "awards": "Nagrody",
-        "field-schedule": "Harmonogram pola",
-        "judging-schedule": "Harmonogram sędziowania",
-        "agenda": "Agenda",
-        "practice-tables": "Stoły Treningowe"
-      },
-      "scoreboard": {
-        "rank": "Pozycja",
-        "match": "Mecz",
-        "match-scores": "Wyniki meczów",
-        "no-data": "Brak danych na tablicy wyników"
-      },
-      "field-schedule": {
-        "round": "{stage} Runda {number}",
-        "match": "Mecz",
-        "time": "Czas",
-        "no-data": "Brak harmonogramu pola"
-      },
-      "judging-schedule": {
-        "start-time": "Start",
-        "no-data": "Brak harmonogramu sędziowania"
-      },
-      "awards": {
-        "no-data": "Brak ogłoszonych nagród"
-      },
-      "agenda": {
-        "no-data": "Brak wydarzeń w agendzie",
-        "visibility": {
-          "public": "Publiczne",
-          "teams": "Drużyny"
-        }
-      },
-      "practice-tables": {
-        "title": "Stoły Treningowe",
-        "description": "{tables, plural, =1 {1 stół treningowy} other {# stoły treningowe}} dostępne ze slotami {duration} minutowymi",
-        "time": "Czas",
-        "table": "Stół",
-        "available": "Dostępne",
-        "unavailable": "Niedostępne",
-        "side": "Strona {side}",
-        "not-configured": "Stoły treningowe nie zostały skonfigurowane dla tej dywizji."
       }
     },
     "team-in-event": {
@@ -235,7 +187,6 @@
     "judging": "Sesja sędziowska",
     "room": "Sala",
     "practiceTable": "Stół treningowy",
-    "before": "Przed meczem",
     "match": "Mecz rankingowy {number}",
     "practice": "Mecz próbny {number}",
     "round": "Runda {round}",
@@ -334,5 +285,65 @@
       "robotExplanation": "Przebieg prac i wnioski"
     },
     "progress": "Oceniono {done} z {total} kryteriów"
+  },
+  "eventPage": {
+    "find": "Numer lub nazwa drużyny",
+    "portal": "Szukaj w całym portalu",
+    "partial": "Nie udało się wczytać wszystkich drużyn.",
+    "notFound": "Nie znaleziono takiej drużyny na tych zawodach.",
+    "empty": "Nie ma jeszcze zgłoszonych drużyn.",
+    "division": "Dywizja",
+    "allDivisions": "Wszystkie dywizje",
+    "resume": "Wróć do drużyny",
+    "day": "Plan drużyny",
+    "navigation": "Na zawodach",
+    "schedule": "Pełny harmonogram",
+    "teams": "Drużyny",
+    "results": "Wyniki",
+    "awards": "Nagrody"
+  },
+  "eventSchedule": {
+    "title": "Pełny harmonogram",
+    "judgingRound": "Sesja sędziowska {round}",
+    "practiceRound": "Runda próbna {round}",
+    "rankingRound": "Runda rankingowa {round}",
+    "matchNumbers": "{count, plural, one {Mecz} other {Mecze}}",
+    "field": "Robot Game",
+    "judging": "Sesje sędziowskie",
+    "practice": "Stoły treningowe",
+    "agenda": "Program wydarzenia",
+    "match": "Mecz {number} · Runda {round}",
+    "practiceMatch": "Mecz próbny {number} · Runda {round}",
+    "table": "Stół",
+    "room": "Sala",
+    "available": "Wolne",
+    "unavailable": "Niedostępne",
+    "unassigned": "Nie przypisano drużyny",
+    "free": "{count, plural, one {# wolne miejsce} few {# wolne miejsca} other {# wolnych miejsc}}",
+    "until": "Do {time}",
+    "earlier": "Wcześniejsze godziny",
+    "empty": "Brak zaplanowanych aktywności.",
+    "failed": "Nie udało się wczytać harmonogramu.",
+    "partial": "Nie udało się wczytać części harmonogramu.",
+    "loading": "Wczytywanie harmonogramu",
+    "retry": "Spróbuj ponownie",
+    "unpublished": "Harmonogram nie został jeszcze opublikowany."
+  },
+  "eventResults": {
+    "scoreboard": "Tablica wyników",
+    "awards": "Nagrody",
+    "rank": "Miejsce",
+    "team": "Drużyna",
+    "max": "Najlepszy wynik",
+    "average": "Średnia",
+    "round": "Runda {number}",
+    "details": "Wyniki drużyny {team} w poszczególnych rundach",
+    "missing": "Brak wyniku",
+    "emptyScores": "Nie ma jeszcze wyników.",
+    "emptyAwards": "Nie ogłoszono jeszcze nagród.",
+    "unknownTeam": "Brak danych drużyny",
+    "scoreError": "Nie udało się wczytać wyników.",
+    "awardError": "Nie udało się wczytać nagród.",
+    "stale": "Nie udało się odświeżyć danych. Wyświetlamy ostatnie dostępne dane."
   }
 }

@@ -69,6 +69,7 @@ export function planTeamDay(
   const { day, today, start, end } = eventDays(event.timezone, event.startDate, event.endDate, now);
   const multiDay = start !== end;
   const ended = event.completed || event.published || end < today;
+  const upcoming = !ended && today < start;
   const matches = (activities?.matches ?? []).filter(m => m.stage !== 'TEST');
   const entries: Activity[] = [];
   for (const match of matches) {
@@ -114,24 +115,42 @@ export function planTeamDay(
     });
   }
   entries.sort((a, b) => a.time - b.time);
+  // Agenda items belong in the timeline. Only a team's assignments need a destination.
   const pending = entries.filter(
-    (entry): entry is Activity & { kind: 'match' } => entry.kind === 'match' && !entry.earlier
+    (entry): entry is Exclude<Activity, { kind: 'agenda' }> =>
+      !entry.earlier && entry.kind !== 'agenda'
   );
-  const next = pending.find(entry => entry.match.status === 'in-progress') ?? pending[0];
+  const liveMatch = pending.find(
+    entry => entry.kind === 'match' && entry.match.status === 'in-progress'
+  );
   // A live signal takes precedence over older slots whose scores haven't arrived yet.
-  if (next?.match.status === 'in-progress') {
+  if (liveMatch) {
     for (const entry of pending) {
-      if (entry.time < next.time) entry.earlier = true;
+      if (entry.kind === 'match' && entry.time < liveMatch.time) entry.earlier = true;
     }
   }
-  const upcoming = entries.filter(entry => !entry.earlier && entry !== next);
-  const before = upcoming.filter(
-    entry =>
-      next && entry.time <= next.time && (entry.kind === 'practice' || entry.kind === 'judging')
-  );
-  const later = upcoming.filter(entry => !before.includes(entry));
+  const next =
+    liveMatch ??
+    pending.find(entry => entry.kind === 'match' && entry.time <= now) ??
+    pending.find(entry => entry.kind === 'judging' && session?.status === 'in-progress') ??
+    pending[0];
+  const later = entries.filter(entry => !entry.earlier && entry !== next);
+  const laterToday =
+    later.length > 0 && later.every(entry => entry.time > now && day.format(entry.time) === today);
   const earlier = entries.filter(entry => entry.earlier);
-  return { ended, multiDay, matches, entries, next, before, later, earlier, today, day };
+  return {
+    ended,
+    upcoming,
+    multiDay,
+    matches,
+    entries,
+    next,
+    later,
+    laterToday,
+    earlier,
+    today,
+    day
+  };
 }
 
 export type TeamDayPlan = ReturnType<typeof planTeamDay>;
