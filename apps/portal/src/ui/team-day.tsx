@@ -1,18 +1,19 @@
 'use client';
 
-import { useState, type ElementType } from 'react';
+import type { ElementType } from 'react';
 import { Box, Button, Container, Stack, Typography, useTheme } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import Refresh from '@mui/icons-material/Refresh';
-import LinkIcon from '@mui/icons-material/Link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
+import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
-import { NextMatch, TeamTimeline } from './team-day-schedule';
+import { TeamIdentity } from './team-identity';
+import { NextActivity, TeamTimeline } from './team-day-schedule';
 import { matchForRound, planTeamDay, type TeamActivities, type TeamDayPlan } from './team-day-plan';
 
 export interface TeamDayProps {
@@ -26,6 +27,7 @@ export interface TeamDayProps {
   errors?: { details?: boolean; activities?: boolean; performance?: boolean; awards?: boolean };
   refresh: () => void;
   linkComponent?: ElementType;
+  returnHref?: string;
 }
 
 function TeamScore({
@@ -144,27 +146,6 @@ function TeamScore({
   );
 }
 
-function CopyLink() {
-  const [status, setStatus] = useState<'share' | 'copied' | 'copyFailed'>('share');
-  const t = useTranslations('teamDay');
-  return (
-    <Button
-      aria-label={t(status)}
-      startIcon={<LinkIcon />}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          setStatus('copied');
-        } catch {
-          setStatus('copyFailed');
-        }
-      }}
-    >
-      <span role="status">{t(status)}</span>
-    </Button>
-  );
-}
-
 export function TeamDay({
   details,
   activities,
@@ -175,6 +156,7 @@ export function TeamDay({
   refresh,
   refreshing,
   updatedAt,
+  returnHref,
   linkComponent: Link = 'a'
 }: TeamDayProps) {
   const t = useTranslations('teamDay');
@@ -226,7 +208,7 @@ export function TeamDay({
         <Container maxWidth="md">
           <Box
             component={Link}
-            href={`/event/${event.slug}?division=${encodeURIComponent(division.id)}`}
+            href={returnHref ?? `/event/${event.slug}?division=${encodeURIComponent(division.id)}`}
             sx={{
               display: 'flex',
               alignItems: 'center',
@@ -289,10 +271,7 @@ export function TeamDay({
                   '&:hover': { textDecoration: 'underline' }
                 }}
               >
-                <bdi>{team.name}</bdi>{' '}
-                <Box component="bdi" dir="ltr" sx={{ fontWeight: 500 }}>
-                  #{team.number}
-                </Box>
+                <TeamIdentity team={team} size="large" />
               </Box>
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 0.5 }}>
@@ -325,7 +304,7 @@ export function TeamDay({
           {plan.ended ? (
             score
           ) : activities ? (
-            <NextMatch plan={plan} timezone={event.timezone} now={now} />
+            <NextActivity plan={plan} timezone={event.timezone} now={now} />
           ) : (
             schedule
           )}
