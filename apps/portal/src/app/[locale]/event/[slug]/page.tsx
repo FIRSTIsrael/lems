@@ -10,7 +10,13 @@ import { Link, useRouter } from '../../../../i18n/navigation';
 import { Feedback } from '../../../../ui/feedback';
 import { PageContainer } from '../../../../ui/page-container';
 import { EventFrame } from '../../../../ui/event-frame';
-import { eventHref, eventView, type EventView, type Registration } from '../../../../ui/event-view';
+import {
+  eventHref,
+  eventView,
+  searchesScoreboard,
+  type EventView,
+  type Registration
+} from '../../../../ui/event-view';
 import { teamHref } from '../../../../ui/portal-search-targets';
 import { NavSearch } from '../../components/nav-search';
 import { useRecentTeam } from '../../hooks/use-recent-team';
@@ -94,7 +100,7 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
       saveOrigin(anchor.pathname, anchor.closest('li[id],tr[id]'));
   }
   function chooseTeam({ team, division }: Registration) {
-    if (view.section === 'results' || view.section === 'awards') {
+    if (searchesScoreboard(view.section)) {
       setQuery('');
       changeView({ section: 'results', filter: 'all', team: team.slug, division: division.id });
       return;

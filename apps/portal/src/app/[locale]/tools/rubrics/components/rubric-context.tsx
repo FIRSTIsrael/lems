@@ -3,13 +3,14 @@
 import React, { createContext, use, useState } from 'react';
 import type { RubricCellValue } from '@lems/shared/rubrics/rubric-field-rows';
 import { JudgingCategory } from '@lems/types/judging';
-import { useRubric, RubricData } from '../hooks/use-rubric';
+import { useRubric, type RubricData, type RubricDrafts } from '../hooks/use-rubric';
 import { RubricFormValues } from '../rubric-types';
 
 interface RubricContextType {
   category: JudgingCategory;
   setCategory: (category: JudgingCategory) => void;
   rubric: RubricData;
+  drafts: RubricDrafts;
   updateRubric: (values: RubricFormValues) => Promise<void>;
   resetRubric: () => Promise<void>;
   loading: boolean;
@@ -19,13 +20,9 @@ const RubricContext = createContext<RubricContextType | undefined>(undefined);
 
 export const RubricProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [category, setCategory] = useState<JudgingCategory>('innovation-project');
-  const { rubric, updateRubric, resetRubric, loading } = useRubric(category);
+  const state = useRubric(category);
 
-  return (
-    <RubricContext value={{ category, setCategory, rubric, updateRubric, resetRubric, loading }}>
-      {children}
-    </RubricContext>
-  );
+  return <RubricContext value={{ category, setCategory, ...state }}>{children}</RubricContext>;
 };
 
 export const useRubricContext = () => {
