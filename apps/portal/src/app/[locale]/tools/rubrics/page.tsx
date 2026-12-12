@@ -7,6 +7,7 @@ import { MobileRubricForm } from './components/mobile/rubric-form';
 import { RubricProvider } from './components/rubric-context';
 import { JudgingTimer } from './components/judging-timer';
 import { RubricHeader } from './components/rubric-header';
+import { RubricPrint } from './components/rubric-print';
 
 export default function RubricsPage() {
   return (
@@ -16,6 +17,7 @@ export default function RubricsPage() {
         <ResponsiveComponent desktop={<RubricTable />} mobile={<MobileRubricForm />} />
       </PageContainer>
       <JudgingTimer />
+      <RubricPrint />
     </RubricProvider>
   );
 }

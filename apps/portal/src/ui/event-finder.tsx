@@ -13,6 +13,7 @@ import { findRegistrations, type Registration } from './event-view';
 type Option = Registration | 'portal' | 'message';
 
 interface Props {
+  label: string;
   roster: Registration[];
   loading: boolean;
   partial: boolean;
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export function EventFinder({
+  label,
   roster,
   loading,
   partial,
@@ -85,8 +87,8 @@ export function EventFinder({
             sx: {
               py: 0,
               maxHeight: 'min(46dvh,380px)',
-              scrollPaddingBlockEnd: 48,
-              '& .MuiAutocomplete-option:last-child': {
+              // MUI scrolls to the list edge. A pinned action would cover keyboard focus.
+              '&:not(:has(.Mui-focusVisible)) .MuiAutocomplete-option:last-child': {
                 position: 'sticky',
                 bottom: 0,
                 backgroundColor: 'background.paper',
@@ -108,8 +110,8 @@ export function EventFinder({
           <TextField
             {...params}
             inputRef={inputRef}
-            placeholder={t('find')}
-            label={t('find')}
+            placeholder={label}
+            label={label}
             slotProps={{
               inputLabel: { ...slotProps.inputLabel, shrink: true, sx: visuallyHidden },
               htmlInput: {

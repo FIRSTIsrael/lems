@@ -1,0 +1,219 @@
+.sheet {
+  padding: 5.5mm 9mm;
+  font-size: 8.25pt;
+  line-height: 1.14;
+  color: #202020;
+}
+
+/* The official forms have different column breaks. Keep every box aligned across locales. */
+.bioglow,
+.unearthed {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+  --accent: #007f3c;
+  --first: 49fr 15fr 11fr 19fr 11fr 18fr 24fr 12fr 18fr;
+  --second: 20fr 12fr 23fr 18fr 12fr 18fr 14fr 18fr 30fr 18fr;
+}
+
+.unearthed {
+  --accent: #df0012;
+  --first: 46fr 16fr 20fr 13fr 21fr 19fr 13fr 15fr 14fr;
+  --second: 14fr 20fr 20fr 21fr 20fr 13fr 19fr 17fr 14fr 19fr;
+}
+
+.column {
+  display: grid;
+  grid-template-rows: var(--first);
+  gap: 1.85mm;
+  min-height: 0;
+}
+
+.column + .column {
+  grid-template-rows: var(--second);
+}
+
+.header,
+.mission {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.header {
+  justify-content: space-between;
+}
+
+.header > strong {
+  color: #00447c;
+  font-size: 10pt;
+}
+
+.header .warning {
+  color: #a4141c;
+  font-size: 8.5pt;
+}
+
+.identification,
+.legend,
+.title,
+.clause,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+
+.identification {
+  gap: 3.5mm;
+  justify-content: space-between;
+}
+
+.identification img {
+  width: 21%;
+  height: 20mm;
+  object-fit: contain;
+}
+
+.identification img:first-child {
+  width: 24%;
+}
+
+.fields {
+  flex: 1;
+  font-size: 7.5pt;
+}
+
+.fields > * {
+  display: flex;
+  border: 0.32mm solid;
+  border-radius: 1.7mm;
+}
+.fields span {
+  flex: 1;
+  padding: 0.8mm 1mm;
+  min-height: 9.8mm;
+}
+
+.fields strong {
+  margin-top: 1.4mm;
+  padding: 0.8mm 1mm;
+  min-height: 8.2mm;
+  font-size: 8.5pt;
+}
+
+.fields span + span {
+  border-inline-start: 0.25mm solid;
+}
+
+.legend {
+  font-size: 8pt;
+  line-height: 1.22;
+}
+
+.legend img {
+  width: 10mm;
+  height: 10mm;
+}
+
+.legend div div {
+  color: #0067a6;
+  font-style: italic;
+  margin-top: 0.6mm;
+}
+
+.mission,
+.gp {
+  border: 0.32mm solid var(--accent);
+  border-radius: 2.6mm;
+}
+
+.mission {
+  padding-block-end: 0.4mm;
+  border-start-start-radius: 0;
+}
+
+.title {
+  min-height: 4.75mm;
+  font-size: 8.6pt;
+  font-weight: 700;
+  padding-inline-start: 1.7mm;
+}
+
+.title span {
+  margin-inline-start: -1.7mm;
+  padding: 0.5mm 2mm;
+  background: var(--accent);
+  color: white;
+}
+
+.title img {
+  margin-inline: auto 8mm;
+  width: 4.2mm;
+  height: 4.2mm;
+}
+
+.clause,
+.description {
+  padding-inline: 1.8mm;
+}
+
+.clause {
+  flex: 1;
+  justify-content: space-between;
+}
+
+.choices {
+  flex-shrink: 0;
+  gap: 0.4mm;
+  color: #d3111c;
+  font-weight: bold;
+}
+.choices span {
+  border: 0.45mm solid transparent;
+  border-radius: 50%;
+  padding: 0.1mm 1.1mm;
+}
+
+.choices .selected {
+  border-color: #00447c;
+}
+
+.number {
+  min-width: 15mm;
+  border-bottom: 0.3mm solid;
+  color: #00447c;
+  text-align: center;
+}
+
+.gp {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  color: #cf141e;
+  border-color: currentColor;
+}
+
+.gp strong {
+  align-self: center;
+  padding-inline: 2mm;
+  font-size: 9pt;
+}
+.gp div {
+  display: flex;
+  color: #222;
+  font-weight: bold;
+  text-align: center;
+}
+
+.gp span {
+  flex: 1;
+  line-height: 5.2mm;
+  background: linear-gradient(#fac5b7 50%, transparent 50%);
+}
+.gp span:nth-child(2) {
+  background: linear-gradient(#fb9e84 50%, transparent 50%);
+}
+.gp span:nth-child(3) {
+  background: linear-gradient(#f78066 50%, transparent 50%);
+}

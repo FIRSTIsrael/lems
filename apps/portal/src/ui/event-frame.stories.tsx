@@ -6,6 +6,7 @@ import { live, orbits, StoryLink, StorySearch } from '../../.storybook/fixtures'
 import { EventFrame, type EventFrameProps } from './event-frame';
 import type { Registration } from './event-view';
 import { PortalHeader } from './portal-header';
+import { colors } from './tokens';
 
 // The API can return SQL counts as strings despite the numeric DTO.
 const teamCount = '42' as unknown as number;
@@ -149,5 +150,21 @@ export const Division: Story = {
       )
     );
     await expect(links[6]).toHaveAttribute('aria-current', 'page');
+    await expect(links[6]).toHaveStyle({ color: colors.ink, fontWeight: '700' });
+  }
+};
+
+export const SelectedScore: Story = {
+  args: {
+    view: { section: 'results', filter: 'all', team: orbits.slug, division: 'ocean' }
+  },
+  play: async ({ canvas, userEvent, args }) => {
+    const main = within(canvas.getByRole('main'));
+    await expect(main.getByRole('combobox')).toHaveAccessibleName(/תוצאות|scoreboard|wynikach/i);
+    await userEvent.click(
+      main.getByRole('button', { name: /ניקוי בחירת|Clear team|Wyczyść wybór/i })
+    );
+    await expect(args.onViewChange).toHaveBeenCalledWith({ ...args.view, team: undefined });
+    await expect(args.onForget).not.toHaveBeenCalled();
   }
 };
