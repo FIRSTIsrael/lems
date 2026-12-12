@@ -25,7 +25,13 @@ import Close from '@mui/icons-material/Close';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
 import { scheduleFilters } from './event-schedule-model';
 import { EventFinder } from './event-finder';
-import { eventHref, type EventSection, type EventView, type Registration } from './event-view';
+import {
+  eventHref,
+  searchesScoreboard,
+  type EventSection,
+  type EventView,
+  type Registration
+} from './event-view';
 import { Feedback } from './feedback';
 import { PortalFooter } from './portal-footer';
 import { CopyLink } from './copy-link';
@@ -111,15 +117,12 @@ function EventNavigation({
           paddingInlineEnd: 1,
           textDecoration: 'none',
           fontSize: sub ? '1rem' : '1.0625rem',
-          fontWeight: active || !sub ? 600 : 400,
-          color: active ? colors.darkBlue : 'text.primary',
-          borderInlineStart: '3px solid',
-          borderColor: active ? 'primary.main' : 'transparent',
+          fontWeight: active ? 700 : sub ? 400 : 600,
+          color: 'text.primary',
           bgcolor: active ? 'background.paper' : 'transparent',
-          '&:hover': { textDecoration: 'underline', textUnderlineOffset: 4 },
+          '&:hover:not([aria-current])': { bgcolor: 'rgba(255,255,255,0.55)' },
           '&:focus-visible': {
-            outline: '2px solid',
-            outlineColor: 'primary.main',
+            outline: '2px solid currentColor',
             outlineOffset: -2
           }
         }}
@@ -225,14 +228,14 @@ function EventNavigation({
               <FormControlLabel
                 value=""
                 label={t('allDivisions')}
-                control={<Radio size="small" />}
+                control={<Radio size="small" color="default" />}
               />
               {event.divisions.map(d => (
                 <FormControlLabel
                   key={d.id}
                   value={d.id}
                   label={<bdi>{d.name}</bdi>}
-                  control={<Radio size="small" />}
+                  control={<Radio size="small" color="default" />}
                 />
               ))}
             </RadioGroup>
@@ -483,6 +486,7 @@ export function EventFrame({
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <EventFinder
+              label={t(searchesScoreboard(view.section) ? 'findResults' : 'find')}
               roster={roster}
               loading={loading}
               partial={partial}
@@ -515,11 +519,9 @@ export function EventFrame({
                   </Box>
                 </Box>
                 <IconButton
-                  aria-label={ui('index.home.forget')}
+                  aria-label={view.team ? t('clearTeam') : ui('index.home.forget')}
                   onClick={() =>
-                    view.team
-                      ? onViewChange({ ...view, team: undefined, division: undefined })
-                      : onForget()
+                    view.team ? onViewChange({ ...view, team: undefined }) : onForget()
                   }
                   sx={{ width: 44, height: 44 }}
                 >

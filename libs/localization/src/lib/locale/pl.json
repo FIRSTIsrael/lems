@@ -33,12 +33,12 @@
     }
   },
   "judging-categories": {
-    "core-values": "Wartości Podstawowe",
+    "core-values": "Podstawowe Wartości",
     "innovation-project": "Projekt Innowacyjny",
-    "robot-design": "Robot Design",
+    "robot-design": "Projekt Robota",
     "future": {
       "innovation-project": "Projekt",
-      "robot-design": "Engineering Design"
+      "robot-design": "Projektowanie Inżynierskie"
     }
   },
   "judging-session-stages": {
@@ -166,34 +166,34 @@
       "bioglow": {
         "missions": {
           "eib": {
-            "title": "KONTROLA SPRZĘTU",
+            "title": "INSPEKCJA SPRZĘTU",
             "clauses": {
               "0": {
-                "description": "(Przed meczem) Robot i cały sprzęt mieszczą się całkowicie w jednej strefie startowej i pod limitem wysokości:"
+                "description": "(Przed meczem) Robot i cały sprzęt mieszczą się całkowicie w jednym polu startowym i nie przekraczają limitu wysokości:"
               }
             }
           },
           "m01": {
-            "title": "",
+            "title": "BADANIE DRONEM",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Dron nie dotyka już maty:"
               },
               "1": {
-                "description": ""
+                "description": "<b>Bonus</b>: mapa LiDAR jest całkowicie odwrócona, a znacznik skanu znajduje się co najmniej częściowo w obszarze badania:"
               }
             },
             "errors": {
               "m01-e1": {
-                "description": ""
+                "description": "Bonus można otrzymać tylko wtedy, gdy dron nie dotyka już maty."
               }
             }
           },
           "m02": {
-            "title": "",
+            "title": "WYBUCHOWE NASIONA",
             "clauses": {
               "0": {
-                "description": "",
+                "description": "Liczba nasion, które nie dotykają już łodygi:",
                 "labels": {
                   "0": "0",
                   "1": "1",
@@ -204,26 +204,26 @@
             }
           },
           "m03": {
-            "title": "",
+            "title": "ODWRÓĆ KAMIEŃ",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Flaga badawcza jest opuszczona:"
               },
               "1": {
-                "description": ""
+                "description": "<b>Bonus</b>: kamień wrócił do pozycji początkowej:"
               }
             },
             "errors": {
               "m03-e1": {
-                "description": ""
+                "description": "Bonus można otrzymać tylko wtedy, gdy flaga badawcza jest opuszczona."
               }
             }
           },
           "m04": {
-            "title": "",
+            "title": "SZCZĘŚLIWE LIŚCIE",
             "clauses": {
               "0": {
-                "description": "",
+                "description": "Liczba liści, które nie dotykają już gniazda:",
                 "labels": {
                   "0": "0",
                   "1": "1",
@@ -231,45 +231,45 @@
                 }
               },
               "1": {
-                "description": ""
+                "description": "Pasikonik znajduje się co najmniej częściowo w siedlisku liściowym:"
               },
               "2": {
-                "description": ""
+                "description": "<b>Bonus</b>: pasikonik jest w pozycji początkowej i przez cały mecz pozostawał co najmniej częściowo w siedlisku liściowym:"
               }
             },
             "errors": {
               "m04-e1": {
-                "description": ""
+                "description": "Pasikonik nie może być jednocześnie poza siedliskiem liściowym i w pozycji początkowej."
               }
             },
             "remarks": {
-              "0": "",
-              "1": "",
-              "2": "",
-              "3": ""
+              "0": "Gniazdo to model misji, na którym znajdują się liście i pasikonik.",
+              "1": "Siedlisko liściowe obejmuje gniazdo i otaczający je obszar zaznaczony na macie.",
+              "2": "Jeśli w dowolnym momencie meczu pasikonik znajdzie się całkowicie poza siedliskiem liściowym, drużyna traci możliwość zdobycia bonusu.",
+              "3": "Jeśli na koniec meczu pasikonik znajduje się całkowicie poza siedliskiem liściowym, drużyna otrzymuje za tę misję zero punktów."
             }
           },
           "m05": {
-            "title": "",
+            "title": "SIĘGAJĄCE KORZENIE",
             "clauses": {
               "0": {
-                "description": "",
+                "description": "Korzeń rośliny jest wysunięty:",
                 "labels": {
-                  "none": "",
-                  "partially-extended": "",
-                  "fully-extended": ""
+                  "none": "Nie",
+                  "partially-extended": "Częściowo",
+                  "fully-extended": "Całkowicie"
                 }
               }
             }
           },
           "m06": {
-            "title": "",
+            "title": "MRÓWCZA GORĄCZKA",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Mrówka dotyka gniazda:"
               },
               "1": {
-                "description": "",
+                "description": "Liczba fragmentów liści wewnątrz gniazda:",
                 "labels": {
                   "0": "0",
                   "1": "1",
@@ -281,13 +281,13 @@
             }
           },
           "m07": {
-            "title": "",
+            "title": "GIGANTYCZNA GRZYBNIA",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Grzybnia jest całkowicie rozwinięta:"
               },
               "1": {
-                "description": "",
+                "description": "<b>Bonus</b>: liczba połączeń między rozwiniętą grzybnią jednej drużyny a całkowicie wysuniętym korzeniem rośliny drugiej drużyny:",
                 "labels": {
                   "0": "0",
                   "1": "1",
@@ -297,79 +297,79 @@
             },
             "errors": {
               "m07-e1": {
-                "description": ""
+                "description": "Bonus można otrzymać tylko wtedy, gdy grzybnia jest całkowicie rozwinięta."
               }
             },
             "remarks": {
-              "0": "",
-              "1": ""
+              "0": "Grzybnia i korzeń rośliny nie muszą się stykać, aby powstało połączenie. Jeśli grzybnia jest całkowicie rozwinięta, a korzeń całkowicie wysunięty, obie drużyny otrzymują bonus.",
+              "1": "Nie można zdobyć bonusu podczas zawodów zdalnych ani wtedy, gdy po drugiej stronie stołu nie ma drużyny."
             }
           },
           "m08": {
-            "title": "",
+            "title": "ZAPLĄTANE",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Pnącze dotyka maty:"
               }
             }
           },
           "m09": {
-            "title": "",
+            "title": "PLATFORMA BADAWCZA",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Platforma badawcza jest podniesiona:"
               },
               "1": {
-                "description": ""
+                "description": "Fotopułapka jest rozstawiona:"
               },
               "2": {
-                "description": ""
+                "description": "Nasiono nie dotyka już drzewa:"
               }
             }
           },
           "m10": {
-            "title": "",
+            "title": "DELIKATNE MIKROSIEDLISKA",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Siedlisko pająka jest w pozycji początkowej:"
               },
               "1": {
-                "description": ""
+                "description": "Siedlisko ślimaka jest w pozycji początkowej:"
               }
             }
           },
           "m11": {
-            "title": "",
+            "title": "OKNO NA PRZESZŁOŚĆ",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Pokrywa korzeni jest opuszczona i dotyka maty:"
               }
             }
           },
           "m12": {
-            "title": "",
+            "title": "LEŚNY STARZEC",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Podpora jest całkowicie podniesiona i dotyka drzewa:"
               },
               "1": {
-                "description": ""
+                "description": "Wiązanie otacza słupek:"
               }
             }
           },
           "m13": {
-            "title": "",
+            "title": "GATUNEK KLUCZOWY",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Wasz gatunek kluczowy znajduje się na platformie odnowy, a młode drzewa są podniesione:"
               }
             }
           },
           "m14": {
-            "title": "",
+            "title": "NASIONA ODNOWY",
             "clauses": {
               "0": {
-                "description": "",
+                "description": "Liczba nasion w stacji nasadzeń:",
                 "labels": {
                   "0": "0",
                   "1": "1",
@@ -379,7 +379,7 @@
                 }
               },
               "1": {
-                "description": "",
+                "description": "<b>Bonus</b>: liczba nasion dotykających maty:",
                 "labels": {
                   "0": "0",
                   "1": "1",
@@ -391,28 +391,28 @@
             },
             "errors": {
               "m14-e1": {
-                "description": ""
+                "description": "Liczba nasion dotykających maty nie może przekraczać liczby nasion w stacji nasadzeń."
               }
             }
           },
           "m15": {
-            "title": "",
+            "title": "ARCHITEKTURA BIOCENTRYCZNA",
             "clauses": {
               "0": {
-                "description": ""
+                "description": "Zadaszenie lęgowe jest podniesione:"
               },
               "1": {
-                "description": ""
+                "description": "Świetlik ogrodowy jest całkowicie wsunięty:"
               },
               "2": {
-                "description": ""
+                "description": "Klapa kompostowa jest całkowicie otwarta i dotyka maty:"
               },
               "3": {
-                "description": "",
+                "description": "Lokalizacja doku:",
                 "labels": {
-                  "mine": "",
-                  "city": "",
-                  "farm": ""
+                  "mine": "Kopalnia",
+                  "city": "Miasto",
+                  "farm": "Farma"
                 }
               }
             }
@@ -437,7 +437,7 @@
         },
         "errors": {
           "e1": {
-            "description": ""
+            "description": "W misji M14 zaznaczono więcej nasion, niż jest dostępnych."
           }
         }
       },
@@ -707,7 +707,7 @@
               "0": "0",
               "1": "1",
               "2": "2",
-              "3": "3"
+              "3": "3+"
             }
           },
           "1": {
@@ -716,7 +716,7 @@
               "0": "0",
               "1": "1",
               "2": "2",
-              "3": "3"
+              "3": "3+"
             }
           },
           "2": {
@@ -725,16 +725,16 @@
               "0": "0",
               "1": "1",
               "2": "2",
-              "3": "3"
+              "3": "3+"
             }
           },
           "3": {
-            "description": "<b>Bonus</b>: co najmniej trzy gatunki kluczowe znajdują się w młodym lesie, a inwazyjna królowa po drugiej stronie pola została przewrócona:"
+            "description": "<b>Bonus</b>: w mikrobiomie młodego lasu są co najmniej trzy gatunki kluczowe, a inwazyjna królowa po drugiej stronie pola jest przewrócona:"
           }
         },
         "errors": {
           "m01-e1": {
-            "description": "Bonus można otrzymać tylko wtedy, gdy w młodym lesie znajdują się co najmniej trzy gatunki kluczowe."
+            "description": "Bonus można otrzymać tylko wtedy, gdy w mikrobiomie młodego lasu są co najmniej trzy gatunki kluczowe."
           }
         }
       },
@@ -895,20 +895,20 @@
   },
   "rubrics": {
     "columns": {
-      "beginning": "BEGINNING",
-      "developing": "DEVELOPING",
-      "accomplished": "ACCOMPLISHED",
-      "exceeds": "EXCEEDS"
+      "beginning": "POCZĄTKUJĄCY",
+      "developing": "ROZWIJAJĄCY SIĘ",
+      "accomplished": "KOMPETENTNY",
+      "exceeds": "WYKRACZAJĄCY"
     },
     "categories": {
       "core-values": {
-        "title": "Wartości Podstawowe"
+        "title": "Podstawowe Wartości"
       },
       "innovation-project": {
         "title": "Projekt Innowacyjny",
         "sections": {
           "identify": {
-            "title": "IDENTYFIKACJA",
+            "title": "ZIDENTYFIKUJ",
             "description": "Drużyna miała jasno zdefiniowany problem, który został solidnie zbadany.",
             "fields": {
               "problem": {
@@ -924,7 +924,7 @@
             }
           },
           "design": {
-            "title": "PROJEKTOWANIE",
+            "title": "ZAPROJEKTUJ",
             "description": "Drużyna współpracowała przy tworzeniu planu projektu i rozwijaniu swoich pomysłów.",
             "fields": {
               "plan": {
@@ -940,7 +940,7 @@
             }
           },
           "create": {
-            "title": "TWORZENIE",
+            "title": "STWÓRZ",
             "description": "Drużyna opracowała oryginalny pomysł lub rozwinęła istniejący, przedstawiając rozwiązanie za pomocą prototypu/modelu lub rysunku.",
             "fields": {
               "innovation": {
@@ -956,7 +956,7 @@
             }
           },
           "iterate": {
-            "title": "ITERACJE",
+            "title": "ITERUJ",
             "description": "Drużyna dzieliła się swoimi pomysłami, zebrała opinie i włączyła ulepszenia do swojego rozwiązania.",
             "fields": {
               "share": {
@@ -972,8 +972,8 @@
             }
           },
           "communicate": {
-            "title": "KOMUNIKACJA",
-            "description": "Drużyna przedstawiła skuteczną prezentację swojego rozwiązania, jego wpływu na innych oraz uczciwie świętowała swoje postępy.",
+            "title": "ZAPREZENTUJ",
+            "description": "Drużyna jasno zaprezentowała swoje rozwiązanie i jego wpływ na innych oraz świętowała swoje postępy.",
             "fields": {
               "explanation": {
                 "beginning": "Niejasne wyjaśnienie rozwiązania i jego potencjalnego wpływu",
@@ -990,10 +990,10 @@
         }
       },
       "robot-design": {
-        "title": "Robot Design",
+        "title": "Projekt Robota",
         "sections": {
           "identify": {
-            "title": "IDENTYFIKACJA",
+            "title": "ZIDENTYFIKUJ",
             "description": "Drużyna określiła, które misje będzie realizować, zapoznała się z zasobami dotyczącymi budowy i programowania oraz szukała wskazówek w razie potrzeby.",
             "fields": {
               "strategy": {
@@ -1009,7 +1009,7 @@
             }
           },
           "design": {
-            "title": "PROJEKTOWANIE",
+            "title": "ZAPROJEKTUJ",
             "description": "Członkowie drużyny wspólnie pracowali nad projektami oraz rozwijali umiejętności budowania i programowania.",
             "fields": {
               "contribution": {
@@ -1025,13 +1025,13 @@
             }
           },
           "create": {
-            "title": "TWORZENIE",
+            "title": "STWÓRZ",
             "description": "Drużyna opracowała oryginalne projekty lub ulepszyła istniejące, zgodnie ze swoją strategią misji.",
             "fields": {
               "attachments": {
-                "beginning": "Niejasne wyjaśnienie osprzętu i jego zastosowania",
-                "developing": "Proste wyjaśnienie osprzętu i jego zastosowania",
-                "accomplished": "Jasne wyjaśnienie innowacyjnego osprzętu i jego zastosowania"
+                "beginning": "Niejasne wyjaśnienie przystawek i ich zastosowania",
+                "developing": "Proste wyjaśnienie przystawek i ich zastosowania",
+                "accomplished": "Jasne wyjaśnienie innowacyjnych przystawek i ich zastosowania"
               },
               "code": {
                 "beginning": "Niejasne wyjaśnienie kodu lub użycia czujników",
@@ -1041,7 +1041,7 @@
             }
           },
           "iterate": {
-            "title": "ITERACJE",
+            "title": "ITERUJ",
             "description": "Drużyna wielokrotnie testowała robota i kod, aby zidentyfikować obszary wymagające ulepszeń i wdrożyła znalezione usprawnienia.",
             "fields": {
               "test": {
@@ -1057,7 +1057,7 @@
             }
           },
           "communicate": {
-            "title": "KOMUNIKACJA",
+            "title": "ZAPREZENTUJ",
             "description": "Drużyna skutecznie wyjaśniła, czego nauczyła się w procesie tworzenia robota, i świętowała swoje postępy.",
             "fields": {
               "explanation": {
@@ -1075,26 +1075,26 @@
         }
       }
     },
-    "core-values-explanation": "Kryteria na tej stronie oznaczone tym stylem pola wyboru liczą się jednocześnie do klasyfikacji nagród Innovation Project i Wartości Podstawowych. Wartości Podstawowe stanowią 25% wyniku drużyny w Nagrodzie Champion i powinny być widoczne w całej pracy drużyny oraz podczas wydarzenia.",
+    "core-values-explanation": "Tak oznaczone kryteria liczą się zarówno przy ocenie tej kategorii, jak i Podstawowych Wartości. Podstawowe Wartości stanowią 25% wyniku drużyny w klasyfikacji do Nagrody Champion. Drużyna powinna kierować się nimi podczas całej pracy i na zawodach.",
     "feedback": {
       "great-job": "Świetna robota...",
-      "think-about": "Zastanówcie się nad..."
+      "think-about": "Pomyśl o..."
     }
   },
   "rubrics-future": {
     "columns": {
-      "beginning": "BEGINNING",
-      "developing": "DEVELOPING",
-      "accomplished": "ACHIEVES",
-      "exceeds": "EXCEEDS"
+      "beginning": "POCZĄTKI",
+      "developing": "ROZWÓJ",
+      "accomplished": "SPEŁNIA WYMAGANIA",
+      "exceeds": "PONAD WYMAGANIA"
     },
-    "core-values-explanation": "Kryteria oznaczone tym stylem pola wyboru liczą się jednocześnie do klasyfikacji nagród Projekt lub Engineering Design oraz Wartości Podstawowych. Wartości Podstawowe stanowią 25% wyniku drużyny w Nagrodzie Champion i powinny być widoczne w całej pracy drużyny oraz podczas wydarzenia.",
+    "core-values-explanation": "Tak oznaczone kryteria liczą się przy ocenie Projektu lub Projektowania Inżynierskiego, a także Podstawowych Wartości. Podstawowe Wartości stanowią 25% wyniku drużyny w klasyfikacji do Nagrody Champion. Drużyna powinna kierować się nimi podczas całej pracy i na zawodach.",
     "feedback": {
       "great-job": "Świetna robota z...",
       "think-about": "Jako kolejny krok zastanówcie się nad..."
     },
     "categories": {
-      "core-values": { "title": "Wartości Podstawowe" },
+      "core-values": { "title": "Podstawowe Wartości" },
       "innovation-project": {
         "title": "Projekt",
         "sections": {
@@ -1155,7 +1155,7 @@
         }
       },
       "robot-design": {
-        "title": "Engineering Design",
+        "title": "Projektowanie Inżynierskie",
         "sections": {
           "identify": {
             "title": "IDENTYFIKACJA",
@@ -1207,7 +1207,7 @@
                 "criterion": "Drużyna jasno wyjaśnia strategię współpracy w grze między rolami graczy oraz z drugą drużyną"
               },
               "contribution": {
-                "criterion": "Drużyna wyjaśnia, w jaki sposób wszyscy jej członkowie znacząco przyczyniają się do procesu Engineering Design"
+                "criterion": "Drużyna wyjaśnia, jaki istotny wkład w projektowanie inżynierskie wnosi każdy z jej członków"
               }
             }
           }

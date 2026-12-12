@@ -38,11 +38,13 @@ type Links = Pick<ScheduleProps, 'linkComponent' | 'event'>;
 function Places({
   places,
   kind,
+  available = false,
   linkComponent: Link,
   event
 }: Links & {
   places: Place[];
   kind: 'field' | 'judging' | 'practice';
+  available?: boolean;
 }) {
   const t = useTranslations('eventSchedule');
   return (
@@ -86,9 +88,7 @@ function Places({
               <TeamIdentity team={team} size="small" />
             </Box>
           ) : (
-            <Typography variant="body2">
-              {t(kind === 'practice' ? 'available' : 'unassigned')}
-            </Typography>
+            <Typography variant="body2">{t(available ? 'available' : 'unassigned')}</Typography>
           )}
         </Box>
       ))}
@@ -124,32 +124,91 @@ function MatchNumbers({ numbers }: { numbers: number[] }) {
   );
 }
 
+function PracticePlaces({
+  entry,
+  compact,
+  now,
+  ...links
+}: Links & {
+  entry: Extract<ScheduleEntry, { kind: 'practice' }>;
+  compact: boolean;
+  now: number;
+}) {
+  const t = useTranslations('eventSchedule');
+  const home = useTranslations('pages.index.home');
+  if (entry.blocked !== undefined) {
+    return (
+      <Typography variant="body2" color="text.secondary">
+        {t('unavailable')}
+        {entry.blocked && (
+          <>
+            {' '}
+            · <bdi>{entry.blocked}</bdi>
+          </>
+        )}
+      </Typography>
+    );
+  }
+  const ended = entry.end <= now;
+  const places = <Places kind="practice" places={entry.places} available={!ended} {...links} />;
+  if (!compact) return places;
+  const vacancies = entry.places.filter(place => !place.team).length;
+  return (
+    <Box component="details">
+      <Box
+        component="summary"
+        sx={{
+          cursor: 'pointer',
+          color: 'primary.main',
+          py: 0.75,
+          typography: 'body2',
+          fontWeight: 600
+        }}
+      >
+        {ended
+          ? home('teams', { count: entry.places.length - vacancies })
+          : t('free', { count: vacancies })}
+      </Box>
+      {places}
+    </Box>
+  );
+}
+
 function Activity({
   entry,
   divisionCount,
   clock,
   compactPractice,
+  now,
   ...links
 }: Links & {
   entry: ScheduleEntry;
   divisionCount: number;
   clock: Intl.DateTimeFormat;
   compactPractice: boolean;
+  now: number;
 }) {
   const t = useTranslations('eventSchedule');
   const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
+  const practiceOnly = entry.kind === 'practice' && !compactPractice;
   return (
     <Box sx={{ minWidth: 0 }}>
       <Stack
         direction="row"
         sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25 }}
       >
-        <Typography component="span" sx={{ fontWeight: 700 }}>
-          <ActivityTitle entry={entry} />
-        </Typography>
+        {!practiceOnly && (
+          <Typography component="span" sx={{ fontWeight: 700 }}>
+            <ActivityTitle entry={entry} />
+          </Typography>
+        )}
         {entry.kind === 'round' && entry.matches && <MatchNumbers numbers={entry.matches} />}
         {divisionCount > 1 && divisions.length < divisionCount && (
-          <Typography component="span" variant="body2" color="text.secondary">
+          <Typography
+            component="span"
+            variant={practiceOnly ? 'body1' : 'body2'}
+            sx={practiceOnly ? { fontWeight: 700 } : { color: 'text.secondary' }}
+          >
             {divisions.map((division, index) => (
               <Fragment key={division.id}>
                 {index > 0 && ' · '}
@@ -172,38 +231,34 @@ function Activity({
       {entry.kind === 'field' &&
         entry.pairs.map(pair => <Places key={pair[0].id} kind="field" places={pair} {...links} />)}
       {entry.kind === 'judging' && <Places kind="judging" places={entry.rooms} {...links} />}
-      {entry.kind === 'practice' &&
-        (entry.blocked !== undefined ? (
-          <Typography variant="body2" color="text.secondary">
-            {t('unavailable')}
-            {entry.blocked && (
-              <>
-                {' '}
-                · <bdi>{entry.blocked}</bdi>
-              </>
-            )}
-          </Typography>
-        ) : compactPractice ? (
-          <Box component="details">
-            <Box
-              component="summary"
-              sx={{
-                cursor: 'pointer',
-                color: 'primary.main',
-                py: 0.75,
-                typography: 'body2',
-                fontWeight: 600
-              }}
-            >
-              {t('free', { count: entry.places.filter(place => !place.team).length })}
-            </Box>
-            <Places kind="practice" places={entry.places} {...links} />
-          </Box>
-        ) : (
-          <Places kind="practice" places={entry.places} {...links} />
-        ))}
+      {entry.kind === 'practice' && (
+        <PracticePlaces entry={entry} compact={compactPractice} now={now} {...links} />
+      )}
     </Box>
   );
+}
+
+function collapsedSchedule(
+  slots: ReturnType<typeof scheduleSlots>,
+  filter: ScheduleFilter,
+  now: number
+) {
+  if (filter === 'practice') {
+    // Concurrent divisions can share a start time but have different slot lengths.
+    let hiddenCount = 0;
+    const remaining = slots.flatMap(slot => {
+      const entries = slot.entries.filter(entry => entry.kind === 'practice' && entry.end > now);
+      if (entries.length < slot.entries.length) hiddenCount++;
+      return entries.length ? [{ ...slot, entries }] : [];
+    });
+    return remaining.length ? { hiddenCount, remaining } : { hiddenCount: 0, remaining: slots };
+  }
+  // A scheduled start alone doesn't establish match status. Keep the preceding time visible.
+  const firstUpcoming = slots.findIndex(
+    slot => slot.time >= now || slot.entries.some(e => 'end' in e && e.end > now)
+  );
+  const hiddenCount = filter !== 'agenda' && firstUpcoming > 3 ? firstUpcoming - 1 : 0;
+  return { hiddenCount, remaining: slots.slice(hiddenCount) };
 }
 
 export function EventSchedule({
@@ -243,12 +298,11 @@ export function EventSchedule({
     month: 'long'
   });
   const multiDay = date.format(new Date(event.startDate)) !== date.format(new Date(event.endDate));
-  // Keep the last scheduled time visible too. A scheduled start does not establish match status.
-  const firstUpcoming = slots.findIndex(
-    slot => slot.time >= now || slot.entries.some(e => 'end' in e && e.end > now)
-  );
-  const hiddenCount = filter !== 'agenda' && firstUpcoming > 3 ? firstUpcoming - 1 : 0;
-  const visible = expanded ? slots : slots.slice(hiddenCount);
+  const { hiddenCount, remaining } = collapsedSchedule(slots, filter, now);
+  const visible = expanded ? slots : remaining;
+  const headingDivision =
+    divisionName ??
+    (filter === 'practice' && sources?.length === 1 ? sources[0].division.name : undefined);
   return (
     <Box component="section" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
       <Typography
@@ -265,9 +319,9 @@ export function EventSchedule({
         }}
       >
         {t(filter === 'all' ? 'title' : filter)}
-        {divisionName && (
+        {headingDivision && (
           <Typography component="bdi" variant="body1" color="text.secondary">
-            {divisionName}
+            {headingDivision}
           </Typography>
         )}
       </Typography>
@@ -363,6 +417,7 @@ export function EventSchedule({
                       }
                       entry={entry}
                       clock={clock}
+                      now={now}
                       event={event}
                       divisionCount={sources?.length ?? 0}
                       linkComponent={linkComponent}

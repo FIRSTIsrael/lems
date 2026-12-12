@@ -15,8 +15,6 @@ import {
   Stack,
   Tooltip
 } from '@mui/material';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import ListSubheader from '@mui/material/ListSubheader';
 import Language from '@mui/icons-material/Language';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import Search from '@mui/icons-material/Search';
@@ -27,14 +25,22 @@ import { colors, controlHeight, headerHeight } from './tokens';
 
 const destinations = [
   { key: 'events', href: '/events' },
-  { key: 'teams', href: '/teams' }
-] as const;
-const practiceLinks = [
+  { key: 'teams', href: '/teams' },
   { key: 'scorer', href: '/tools/scorer' },
   { key: 'rubrics', href: '/tools/rubrics' }
 ] as const;
 
 const iconButton = { width: controlHeight, height: controlHeight, color: 'text.primary' };
+const menuItem = {
+  color: 'text.primary',
+  '&.Mui-selected': { fontWeight: 700, bgcolor: colors.surface },
+  '&:hover, &.Mui-selected:hover': { bgcolor: 'action.focus' },
+  '&.Mui-focusVisible, &.Mui-selected.Mui-focusVisible': {
+    bgcolor: colors.surface,
+    outline: '2px solid currentColor',
+    outlineOffset: -2
+  }
+};
 
 function LanguageMenu({ onChange }: { onChange: (locale: Locale) => void }) {
   const locale = useLocale() as Locale;
@@ -75,7 +81,7 @@ function LanguageMenu({ onChange }: { onChange: (locale: Locale) => void }) {
             selected={key === locale}
             role="menuitemradio"
             aria-checked={key === locale}
-            sx={{ minWidth: 144 }}
+            sx={{ ...menuItem, minWidth: 144 }}
             onClick={() => {
               setAnchor(null);
               if (locale !== key) onChange(key);
@@ -108,33 +114,19 @@ export function PortalHeader({
 }: PortalHeaderProps) {
   const t = useTranslations('layouts.main.app-bar');
   const tReturn = useTranslations('teamDay');
-  const toolsTitle = tReturn('tools');
   const searchTitle = useTranslations('pages.index.search')('title');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [toolsAnchor, setToolsAnchor] = useState<HTMLElement | null>(null);
-  const toolsId = useId();
   const menuId = useId();
   const origin = competitionPath(pathname) ?? competitionPath(fromTeam ?? null);
-  function links(items: readonly { key: string; href: string }[], close: () => void) {
-    return items.map(({ key, href }) => (
-      <MenuItem
-        key={key}
-        component={Link}
-        href={
-          origin && href.startsWith('/tools/') ? href + '?from=' + encodeURIComponent(origin) : href
-        }
-        sx={{ minWidth: 230, color: 'text.primary' }}
-        aria-current={section.startsWith(href) ? 'page' : undefined}
-        selected={section.startsWith(href)}
-        onClick={close}
-      >
-        {t(key)}
-      </MenuItem>
-    ));
-  }
-  const closeSearch = () => setSearchOpen(false);
   const section = pathname.startsWith('/event/') ? '/events' : pathname;
+  const links = destinations.map(({ key, href }) => ({
+    key,
+    href:
+      origin && href.startsWith('/tools/') ? href + '?from=' + encodeURIComponent(origin) : href,
+    active: section === href || section.startsWith(href + '/')
+  }));
+  const closeSearch = () => setSearchOpen(false);
 
   return (
     <Box
@@ -180,60 +172,27 @@ export function PortalHeader({
             direction="row"
             sx={{ display: { xs: 'none', md: 'flex' }, alignSelf: 'stretch', gap: 3 }}
           >
-            {destinations.map(({ key, href }) => (
+            {links.map(({ key, href, active }) => (
               <Box
                 component={Link}
                 key={key}
                 href={href}
-                aria-current={section.startsWith(href) ? 'page' : undefined}
+                aria-current={active ? 'page' : undefined}
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
                   color: 'text.primary',
-                  fontWeight: 400,
+                  fontWeight: active ? 700 : 400,
                   fontSize: '1.0625rem',
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
-                  position: 'relative',
-                  '&:hover, &[aria-current]': { color: 'primary.main' },
-                  '&[aria-current]::after': {
-                    content: '""',
-                    position: 'absolute',
-                    insetInline: 0,
-                    bottom: 0,
-                    height: 3,
-                    bgcolor: 'primary.main'
-                  },
-                  '&:focus-visible': { outlineOffset: -1 }
+                  '&:hover:not([aria-current])': { color: 'text.secondary' },
+                  '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: -2 }
                 }}
               >
                 {t(key)}
               </Box>
             ))}
-            <Button
-              color="inherit"
-              endIcon={<ExpandMore />}
-              aria-haspopup="menu"
-              aria-expanded={!!toolsAnchor}
-              aria-controls={toolsAnchor ? toolsId : undefined}
-              onClick={event => setToolsAnchor(event.currentTarget)}
-              sx={{
-                fontSize: '1.0625rem',
-                fontWeight: 400,
-                px: 0,
-                color: section.startsWith('/tools/') ? 'primary.main' : 'text.primary'
-              }}
-            >
-              {toolsTitle}
-            </Button>
-            <Menu
-              anchorEl={toolsAnchor}
-              open={!!toolsAnchor}
-              onClose={() => setToolsAnchor(null)}
-              slotProps={{ list: { id: toolsId, 'aria-label': toolsTitle } }}
-            >
-              {links(practiceLinks, () => setToolsAnchor(null))}
-            </Menu>
           </Stack>
           <Stack
             direction="row"
@@ -268,11 +227,19 @@ export function PortalHeader({
               onClose={() => setMenu(null)}
               slotProps={{ list: { id: menuId, 'aria-label': t('navigation') } }}
             >
-              {links(destinations, () => setMenu(null))}
-              <ListSubheader sx={{ borderTop: 1, borderColor: 'divider', color: 'text.secondary' }}>
-                {toolsTitle}
-              </ListSubheader>
-              {links(practiceLinks, () => setMenu(null))}
+              {links.map(({ key, href, active }) => (
+                <MenuItem
+                  key={key}
+                  component={Link}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  selected={active}
+                  onClick={() => setMenu(null)}
+                  sx={{ ...menuItem, minWidth: 230, minHeight: controlHeight }}
+                >
+                  {t(key)}
+                </MenuItem>
+              ))}
             </Menu>
           </Stack>
         </Stack>

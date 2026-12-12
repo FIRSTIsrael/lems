@@ -1,0 +1,50 @@
+.document {
+  display: none;
+}
+
+@media print {
+  html:has(.document),
+  body:has(.document),
+  main:has(> .document) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body:has(.document) > :not(:has(.document)),
+  main:has(> .document) > :not(.document) {
+    display: none !important;
+  }
+
+  .document {
+    display: block;
+    color: #111;
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    --paper-width: 209.8mm;
+    --paper-height: 296.8mm;
+  }
+
+  .document[data-orientation='landscape'] {
+    --paper-width: 296.8mm;
+    --paper-height: 209.8mm;
+  }
+
+  /* Leave a fraction of a millimetre for browser rounding at the page boundary. */
+  .paper {
+    position: relative;
+    isolation: isolate;
+    width: min(100%, var(--paper-width));
+    height: min(calc(100vh - 0.2mm), var(--paper-height));
+    box-sizing: border-box;
+    margin-inline: auto;
+    break-inside: avoid;
+  }
+
+  .paper + .paper {
+    break-before: page;
+  }
+}

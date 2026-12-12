@@ -227,6 +227,74 @@ export const PairedPractice: Story = {
   }
 };
 
+const available = /^(פנוי|Available|Wolne)$/;
+const unassigned = /^(ללא שיבוץ|No team assigned|Nie przypisano drużyny)$/;
+const afterPractice = Date.parse('2026-12-12T10:30:00+02:00');
+
+export const PracticeCutoff: Story = {
+  args: {
+    filter: 'practice',
+    now: Date.parse('2026-12-12T10:10:00+02:00'),
+    sources: [
+      sources[0],
+      {
+        division: south,
+        practice: {
+          config: {
+            tableCount: 1,
+            startTime: '2026-12-12T08:00:00Z',
+            endTime: '2026-12-12T08:30:00Z',
+            slotDurationMinutes: 10,
+            blockedTimeSlots: []
+          },
+          assignments: []
+        }
+      }
+    ]
+  },
+  play: async ({ canvas, userEvent }) => {
+    const current = within(canvas.getAllByRole('listitem')[0]);
+    await expect(current.getByText('10:10')).toBeVisible();
+    await expect(current.getByText('North')).toBeVisible();
+    await expect(current.getByText('Break')).toBeVisible();
+    await expect(current.getByText('South')).toBeVisible();
+    await expect(current.getByText(available)).toBeVisible();
+    await expect(canvas.queryByText('10:00')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { expanded: false }));
+    const earlier = within(canvas.getAllByRole('listitem')[0]);
+    await expect(earlier.getByText('10:00')).toBeVisible();
+    await expect(earlier.getByRole('link')).toHaveAttribute(
+      'href',
+      '/event/demo-live/team/IL-9101'
+    );
+    await expect(earlier.getAllByText(unassigned)).toHaveLength(2);
+    await expect(earlier.queryByText(available)).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { expanded: true }));
+  }
+};
+
+export const FinishedPractice: Story = {
+  args: { filter: 'practice', now: afterPractice, sources: [sources[0]] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
+    await expect(canvas.getByText('10:00')).toBeVisible();
+    await expect(canvas.getByText(unassigned)).toBeVisible();
+    await expect(canvas.queryByText(available)).toBeNull();
+    await expect(canvas.queryByRole('button')).toBeNull();
+  }
+};
+
+export const PastPracticeSummary: Story = {
+  args: { now: afterPractice },
+  play: async ({ canvas, userEvent }) => {
+    const summary = canvas.getByText(/^(קבוצה אחת|1 team|1 drużyna)$/);
+    await expect(summary).toBeVisible();
+    await userEvent.click(summary);
+    await expect(canvas.getByText(unassigned)).toBeVisible();
+    await expect(canvas.queryByText(available)).toBeNull();
+  }
+};
+
 export const MultipleDays: Story = {
   args: {
     event: { ...live, endDate: new Date('2026-12-13T16:00:00Z') },

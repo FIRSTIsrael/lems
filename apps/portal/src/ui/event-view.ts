@@ -16,6 +16,10 @@ export interface EventView {
   team?: string;
 }
 
+export function searchesScoreboard(section: EventSection) {
+  return section === 'results' || section === 'awards';
+}
+
 // Old shared links identify the event sections with tab numbers 0 through 6.
 const scheduleTabs: Record<ScheduleFilter, string> = {
   all: 'schedule',

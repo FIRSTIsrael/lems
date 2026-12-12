@@ -4,6 +4,7 @@ import { expect, fn, within } from 'storybook/test';
 import { eventExamples, StoryLink, StorySearch } from '../../.storybook/fixtures';
 import { EventDirectory } from './event-directory';
 import { PortalHeader } from './portal-header';
+import { colors } from './tokens';
 
 const meta = {
   title: 'Frame/Portal',
@@ -87,10 +88,30 @@ export const HomeHeader: Story = {
 
 export const ReturnToCompetition: Story = {
   args: { pathname: '/tools/scorer', fromTeam: '/event/demo-live/team/IL-9101' },
-  play: async ({ canvas, args }) => {
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
     const header = within(canvas.getByRole('banner'));
     await expect(
       header.getByRole('link', { name: /חזרה ללו|Back to the team|Wróć do harmonogramu/ })
     ).toHaveAttribute('href', args.fromTeam);
+
+    const nav = header.queryByRole('navigation');
+    const body = within(canvasElement.ownerDocument.body);
+    if (!nav) {
+      const toggle = header.getByRole('button', { name: /תפריט|menu/i });
+      await userEvent.click(toggle);
+    }
+    const menu = within(nav ?? (await body.findByRole('menu')));
+    const links = menu.getAllByRole(nav ? 'link' : 'menuitem');
+    const from = '?from=' + encodeURIComponent(args.fromTeam!);
+    await expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/events',
+      '/teams',
+      '/tools/scorer' + from,
+      '/tools/rubrics' + from
+    ]);
+    await expect(links[2]).toHaveAttribute('aria-current', 'page');
+    await expect(links[2]).toHaveStyle({ color: colors.ink, fontWeight: '700' });
+    await expect(menu.queryByRole('button')).toBeNull();
+    if (!nav) await userEvent.keyboard('{Escape}');
   }
 };
