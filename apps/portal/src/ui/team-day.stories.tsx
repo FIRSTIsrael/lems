@@ -19,6 +19,7 @@ const details = {
     id: 'haifa',
     name: live.name,
     slug: live.slug,
+    seasonSlug: 'bioglow',
     startDate: at('08:00'),
     endDate: at('16:30'),
     timezone: live.timezone,
@@ -142,11 +143,24 @@ async function checkFullSchedule(
 }
 
 const standardTimes = ['08:30', '12:00', '13:00', '14:00', '15:00', '16:00'];
+const refreshLabel = /^(רענון|Refresh|Odśwież)$/;
+const retryLabel = /^(נסו שוב|Try again|Spróbuj ponownie)$/;
 
 export const BeforeFirstMatch: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const main = await checkNext(canvasElement, '13:00');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveTextContent('#9101');
+    const heading = main.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveTextContent('#9101');
+    await expect(within(heading).getByRole('link')).toHaveAttribute(
+      'href',
+      '/teams/IL-9101?season=bioglow'
+    );
+    await expect(main.queryByRole('button', { name: refreshLabel })).toBeNull();
+    await expect(main.queryByRole('button', { name: retryLabel })).toBeNull();
+    await expect(main.getByText(/12:39/)).toBeVisible();
+    await expect(
+      main.getByRole('button', { name: /העתקת קישור|Copy link|Kopiuj link/ })
+    ).toBeVisible();
     const sheet = canvasElement.querySelector('article[data-team-print]')!;
     await expect(sheet.querySelectorAll('th')).toHaveLength(3);
     await expect(sheet).not.toHaveTextContent(
@@ -253,13 +267,23 @@ export const WaitingForPublication: Story = {
 };
 export const Published: Story = {
   args: {
-    details: { ...details, event: { ...details.event, completed: true, published: true } },
+    details: {
+      ...details,
+      event: { ...details.event, seasonSlug: 'unearthed', completed: true, published: true }
+    },
     performance: { stage: 'RANKING', scores: [325, 380, 370], highestScore: 380, robotGameRank: 1 },
     awards: [{ id: '1', name: 'advancement', type: 'TEAM', place: 1, showPlaces: false }]
   },
   play: async ({ canvasElement }) => {
     const main = teamScreen(canvasElement);
     await checkFullSchedule(main, standardTimes);
+    await expect(within(main.getByRole('heading', { level: 1 })).getByRole('link')).toHaveAttribute(
+      'href',
+      '/teams/IL-9101?season=unearthed'
+    );
+    await expect(main.queryByText(/12:39/)).toBeNull();
+    await expect(main.queryByRole('button', { name: refreshLabel })).toBeNull();
+    await expect(main.queryByRole('button', { name: retryLabel })).toBeNull();
     await expect(main.getByText('370')).toBeVisible();
     await expect(main.getAllByText('380')).toHaveLength(2);
   }
@@ -267,16 +291,45 @@ export const Published: Story = {
 export const EmptySchedule: Story = {
   args: { activities: { session: null, matches: [], agenda: [], practiceAssignments: [] } }
 };
+
+const checkRetry: Story['play'] = async ({ canvasElement, args, userEvent }) => {
+  const main = teamScreen(canvasElement);
+  await expect(main.getAllByRole('alert')[0]).toBeVisible();
+  await expect(main.queryByRole('button', { name: refreshLabel })).toBeNull();
+  const retry = main.getByRole('button', { name: retryLabel });
+  await userEvent.click(retry);
+  await expect(args.refresh).toHaveBeenCalledTimes(1);
+};
+
 export const ScheduleUnavailable: Story = {
-  args: { activities: undefined, errors: { activities: true }, updatedAt: undefined }
+  args: { activities: undefined, errors: { activities: true }, updatedAt: undefined },
+  play: checkRetry
+};
+export const ScoresUnavailable: Story = {
+  args: { performance: undefined, errors: { performance: true }, updatedAt: undefined },
+  play: checkRetry
+};
+export const ScheduleAndScoresUnavailable: Story = {
+  args: {
+    activities: undefined,
+    performance: undefined,
+    errors: { activities: true, performance: true },
+    updatedAt: undefined
+  },
+  play: checkRetry
 };
 export const Offline: Story = {
   args: { errors: { performance: true } },
+  play: checkRetry
+};
+export const Retrying: Story = {
+  args: { errors: { activities: true }, refreshing: true },
   play: async ({ canvasElement, args, userEvent }) => {
     const main = teamScreen(canvasElement);
-    await expect(main.getByRole('alert')).toBeVisible();
-    await userEvent.click(main.getByRole('button', { name: /רענון|Refresh|Odśwież/ }));
-    await expect(args.refresh).toHaveBeenCalled();
+    const retry = main.getByRole('button', { name: retryLabel });
+    await expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(retry);
+    await expect(args.refresh).not.toHaveBeenCalled();
   }
 };
 

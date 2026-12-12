@@ -216,6 +216,45 @@ export class TeamsRepository {
     return new TeamsSelector(this.db, this.space, divisionId);
   }
 
+  /** Each division with a team assignment gets an entry, even before ranking rounds exist. */
+  async scheduledRoundsByDivision(teamId: string, divisionIds: string[]) {
+    const schedules = new Map<string, Set<number>>();
+    if (!divisionIds.length) return schedules;
+
+    const rows = await this.db
+      .selectFrom('robot_game_match_participants as p')
+      .innerJoin('robot_game_matches as m', 'p.match_id', 'm.id')
+      .select('m.division_id')
+      .select(eb =>
+        eb.case().when('m.stage', '=', 'RANKING').then(eb.ref('m.round')).end().as('rankingRound')
+      )
+      .where('p.team_id', '=', teamId)
+      .where('m.division_id', 'in', divisionIds)
+      .where('m.stage', '!=', 'TEST')
+      .unionAll(
+        this.db
+          .selectFrom('judging_sessions')
+          .select(['division_id', sql<null>`null`.as('rankingRound')])
+          .where('team_id', '=', teamId)
+          .where('division_id', 'in', divisionIds)
+      )
+      .unionAll(
+        this.db
+          .selectFrom('practice_tables_schedule')
+          .select(['division_id', sql<null>`null`.as('rankingRound')])
+          .where('team_id', '=', teamId)
+          .where('division_id', 'in', divisionIds)
+      )
+      .execute();
+
+    for (const { division_id, rankingRound } of rows) {
+      const rounds = schedules.get(division_id) ?? new Set<number>();
+      if (rankingRound != null) rounds.add(rankingRound);
+      schedules.set(division_id, rounds);
+    }
+    return schedules;
+  }
+
   private filteredTeams(region?: string, searchTerm?: string) {
     let query = this.db.selectFrom('teams');
     if (region) query = query.where('region', '=', region);

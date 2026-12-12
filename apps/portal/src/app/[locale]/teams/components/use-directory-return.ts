@@ -1,15 +1,26 @@
 'use client';
 
-import { useLayoutEffect, useRef, type MouseEvent } from 'react';
+import { createContext, use, useLayoutEffect, useRef, type MouseEvent } from 'react';
 
-interface DirectoryReturn {
+export interface DirectoryReturn {
   from: string;
   slug: string;
   href: string;
   top: number;
 }
 
-function onClickCapture(event: MouseEvent<HTMLDivElement>) {
+export const DirectoryContext = createContext<{
+  visit?: DirectoryReturn;
+  remember: (visit: DirectoryReturn) => void;
+} | null>(null);
+
+export function useTeamDirectoryHref(teamSlug: string) {
+  const visit = use(DirectoryContext)?.visit;
+  if (!visit || visit.slug !== teamSlug) return '/teams';
+  return '/teams' + new URL(visit.from).search;
+}
+
+function captureVisit(event: MouseEvent<HTMLDivElement>) {
   if (
     event.button !== 0 ||
     event.metaKey ||
@@ -40,21 +51,35 @@ function onClickCapture(event: MouseEvent<HTMLDivElement>) {
   };
   // Update only this history entry, preserving the App Router's own state.
   history.replaceState({ ...history.state, directoryReturn }, '');
+  return directoryReturn;
 }
 
 export function useDirectoryReturn(ready: boolean) {
+  const context = use(DirectoryContext);
+  // Back restores the original history entry. The profile link creates a new one.
+  // Snapshot only on arrival so clicking a row doesn't restore it before navigation.
+  const originRef = useRef(context?.visit);
   const ref = useRef<HTMLDivElement>(null);
+  function onClickCapture(event: MouseEvent<HTMLDivElement>) {
+    const visit = captureVisit(event);
+    if (visit) context?.remember(visit);
+  }
+
   useLayoutEffect(() => {
-    const saved: DirectoryReturn | undefined = history.state?.directoryReturn;
+    const saved: DirectoryReturn | undefined = history.state?.directoryReturn ?? originRef.current;
     if (!saved || saved.from !== location.href) return;
 
     const controller = new AbortController();
     const consume = () => {
       controller.abort();
       const state = { ...history.state };
-      if (state.directoryReturn?.href !== saved.href || location.href !== saved.from) return false;
-      delete state.directoryReturn;
-      history.replaceState(state, '');
+      const active = state.directoryReturn ?? originRef.current;
+      if (active?.href !== saved.href || location.href !== saved.from) return false;
+      originRef.current = undefined;
+      if (state.directoryReturn) {
+        delete state.directoryReturn;
+        history.replaceState(state, '');
+      }
       return true;
     };
 
