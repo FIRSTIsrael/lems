@@ -1,10 +1,9 @@
 'use client';
 
-import type { ElementType } from 'react';
+import type { ElementType, ReactNode } from 'react';
 import { Box, Button, Container, Stack, Typography, useTheme } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
-import Refresh from '@mui/icons-material/Refresh';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
@@ -14,6 +13,7 @@ import { colors } from './tokens';
 import { TeamDayPrint } from './team-day-print';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
+import { teamHref } from './portal-search-targets';
 import { TeamIdentity } from './team-identity';
 import { NextActivity, TeamTimeline } from './team-day-schedule';
 import { matchForRound, planTeamDay, type TeamActivities, type TeamDayPlan } from './team-day-plan';
@@ -43,9 +43,14 @@ function TeamScore({
   plan,
   details,
   performance,
-  errors,
+  scoreError,
+  awardsError,
   awards
-}: Pick<TeamDayProps, 'details' | 'performance' | 'errors' | 'awards'> & { plan: TeamDayPlan }) {
+}: Pick<TeamDayProps, 'details' | 'performance' | 'awards'> & {
+  plan: TeamDayPlan;
+  scoreError: ReactNode;
+  awardsError: ReactNode;
+}) {
   const t = useTranslations('teamDay');
   const caption = useTranslations('robot-game.headline-score');
   const labels = useTranslations('pages.team-in-event');
@@ -62,13 +67,9 @@ function TeamScore({
       <Typography variant="h4" component="h2" sx={{ mb: 1.25 }}>
         {t(practice ? 'practiceScore' : plan.ended ? 'results' : 'score')}
       </Typography>
-      <Box aria-live="polite">
+      <Box aria-live={scoreError ? undefined : 'polite'}>
         {!performance ? (
-          errors?.performance ? (
-            <Typography color="error">{t('scoreError')}</Typography>
-          ) : (
-            <Feedback kind="loading" message={t('score')} />
-          )
+          (scoreError ?? <Feedback kind="loading" message={t('score')} />)
         ) : score == null ? (
           <Typography color="text.secondary">{t(plan.ended ? 'noScore' : 'awaitScore')}</Typography>
         ) : (
@@ -150,7 +151,7 @@ function TeamScore({
           ))}
         </Box>
       )}
-      {errors?.awards && !awards && <Typography color="error">{t('awardsError')}</Typography>}
+      {awardsError}
     </Box>
   );
 }
@@ -169,6 +170,7 @@ export function TeamDay({
   linkComponent: Link = 'a'
 }: TeamDayProps) {
   const t = useTranslations('teamDay');
+  const retryLabel = useTranslations('pages.season')('retry');
   const locale = useLocale();
   const { team, event, division } = details;
   const divisionLabel = useTranslations('eventPage')('division');
@@ -182,18 +184,42 @@ export function TeamDay({
   });
   const date = formatter.formatRange(new Date(event.startDate), new Date(event.endDate));
   const updateTime =
-    updatedAt &&
+    !plan.ended &&
+    !plan.upcoming &&
+    updatedAt != null &&
     new Intl.DateTimeFormat(locale, {
       timeZone: event.timezone,
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23'
     }).format(updatedAt);
-  const stale =
-    errors?.details ||
-    (errors?.performance && performance) ||
-    (errors?.activities && activities) ||
-    (errors?.awards && awards);
+  const failures = {
+    stale:
+      errors?.details ||
+      (errors?.performance && !!performance) ||
+      (errors?.activities && !!activities) ||
+      (errors?.awards && !!awards),
+    scoreError: errors?.performance && !performance,
+    awardsError: errors?.awards && !awards,
+    scheduleError: errors?.activities && !activities
+  };
+  // A retry reloads all resources, so give the first visible error a single action.
+  const firstFailure = Object.entries(failures).find(([, failed]) => failed)?.[0];
+  function notice(key: keyof typeof failures) {
+    if (!failures[key]) return null;
+    return (
+      <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 1 }}>
+        <Typography role="alert" color="error">
+          {t(key)}
+        </Typography>
+        {firstFailure === key && (
+          <Button onClick={refreshing ? undefined : refresh} aria-disabled={refreshing}>
+            {retryLabel}
+          </Button>
+        )}
+      </Stack>
+    );
+  }
   return (
     <>
       <div data-team-screen="">
@@ -254,7 +280,7 @@ export function TeamDay({
             >
               <Box
                 component={Link}
-                href={`/teams/${team.slug}`}
+                href={teamHref(team.slug) + '?season=' + encodeURIComponent(event.seasonSlug)}
                 title={t('profile')}
                 sx={{
                   color: 'inherit',
@@ -273,11 +299,7 @@ export function TeamDay({
             </Typography>
           </Box>
 
-          {stale && (
-            <Typography role="alert" sx={{ mb: 2 }} color="error">
-              {t('stale')}
-            </Typography>
-          )}
+          {failures.stale && <Box sx={{ mb: 2 }}>{notice('stale')}</Box>}
           <Box
             sx={{
               display: 'grid',
@@ -301,18 +323,15 @@ export function TeamDay({
                   performance={performance}
                   details={details}
                   awards={awards}
-                  errors={errors}
+                  scoreError={notice('scoreError')}
+                  awardsError={notice('awardsError')}
                 />
               </Box>
             </Stack>
             {activities ? (
               <TeamTimeline plan={plan} timezone={event.timezone} />
-            ) : errors?.activities ? (
-              <Typography role="alert" color="error">
-                {t('scheduleError')}
-              </Typography>
             ) : (
-              <Feedback kind="loading" message={t('schedule')} />
+              (notice('scheduleError') ?? <Feedback kind="loading" message={t('schedule')} />)
             )}
           </Box>
           <Stack
@@ -323,25 +342,16 @@ export function TeamDay({
               alignItems: 'center',
               gap: 1,
               flexWrap: 'wrap',
-              justifyContent: 'space-between',
+              justifyContent: updateTime ? 'space-between' : 'flex-end',
               borderTop: 1,
               borderColor: 'divider'
             }}
           >
-            <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-              <Button
-                onClick={refreshing ? undefined : refresh}
-                aria-disabled={refreshing}
-                startIcon={<Refresh />}
-              >
-                {t('refresh')}
-              </Button>
-              {updateTime && (
-                <Typography variant="body2" color="text.secondary">
-                  {t('updated', { time: updateTime })}
-                </Typography>
-              )}
-            </Stack>
+            {updateTime && (
+              <Typography variant="body2" color="text.secondary">
+                {t('updated', { time: updateTime })}
+              </Typography>
+            )}
             <CopyLink />
           </Stack>
         </Container>
@@ -353,7 +363,7 @@ export function TeamDay({
         performance={performance}
         awards={awards}
         errors={errors}
-        stale={!!stale}
+        stale={!!failures.stale}
         now={now}
         date={date}
       />

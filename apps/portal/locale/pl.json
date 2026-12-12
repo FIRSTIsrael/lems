@@ -215,7 +215,6 @@
     "noHistory": "Brak harmonogramu dla tych zawodów",
     "behind": "Planowana godzina minęła. Zapytaj obsługę stołu o zmiany.",
     "updated": "Aktualizacja o {time}",
-    "refresh": "Odśwież",
     "stale": "Nie udało się odświeżyć danych. Widzisz ostatnią dostępną wersję.",
     "error": "Nie udało się wczytać danych drużyny.",
     "scheduleError": "Nie udało się wczytać harmonogramu.",
@@ -233,14 +232,20 @@
   },
   "profile": {
     "today": "Dzisiaj",
-    "upcoming": "Nadchodzące wydarzenia",
-    "past": "Minione wydarzenia",
     "results": "Wyniki drużyny",
     "details": "Szczegóły wydarzenia",
     "schedule": "Harmonogram drużyny",
     "unpublished": "Wyniki nie zostały jeszcze opublikowane",
     "empty": "Brak wydarzeń dla tej drużyny.",
-    "retry": "Spróbuj ponownie"
+    "retry": "Spróbuj ponownie",
+    "next": "Najbliższe wydarzenie",
+    "events": "Wydarzenia drużyny",
+    "seasonResults": "Wyniki w sezonie",
+    "moreResults": "Pokaż więcej wyników",
+    "best": "Rekord sezonu",
+    "bestAverage": "Najlepsza średnia w sezonie",
+    "award": "{name}",
+    "stale": "Nie udało się odświeżyć danych. Widzisz ostatnią dostępną wersję."
   },
   "roster": {
     "teams": "Drużyny na wydarzeniu",
