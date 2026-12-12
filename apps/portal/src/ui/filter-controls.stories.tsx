@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { Box } from '@mui/material';
-import {
-  EventsSearchSection,
-  filterEvents
-} from '../app/[locale]/events/components/events-search-section';
-import { EventFilter } from '../app/[locale]/events/event-filter';
 import { ChoiceGroup, FilterInput } from './filter-controls';
 
 const meta = {
@@ -19,47 +14,22 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
-const events = [
-  { name: 'Demo North', location: 'חיפה', status: 'active' },
-  { name: 'Demo South', location: 'באר שבע', status: 'upcoming' },
-  { name: 'Warszawa', location: 'Łódź', status: 'past' }
-] as const;
-
-export const EventFilters: Story = {
-  render: function EventFiltersPreview() {
-    const locale = useLocale();
-    const [search, setSearch] = useState('');
-    const [value, setValue] = useState(EventFilter.ALL);
-    return (
-      <EventsSearchSection
-        searchValue={search}
-        onSearchChange={setSearch}
-        filterTab={value}
-        onFilterChange={setValue}
-        events={filterEvents([...events], search, locale)}
-      />
-    );
+export const LocalSearch: Story = {
+  render: function SearchPreview() {
+    const t = useTranslations('pages.teams');
+    const [value, setValue] = useState('');
+    return <FilterInput placeholder={t('search.placeholder')} value={value} onChange={setValue} />;
   },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('searchbox');
     await expect(input).toHaveAccessibleName();
-    await expect(canvas.getByRole('radiogroup')).toHaveAccessibleName();
-    const options = canvas.getAllByRole('radio');
-    await expect(options[0]).toBeChecked();
-    await userEvent.type(input, ' demo ');
-    await expect(options[0]).toHaveAccessibleName(/\(2\)/);
-    await expect(options[3]).toHaveAccessibleName(/\(0\)/);
+    await userEvent.type(input, 'Łódź');
     await userEvent.keyboard('{Escape}');
     await expect(input).toHaveValue('');
-    await userEvent.type(input, 'ŁÓDŹ');
-    await expect(options[3]).toHaveAccessibleName(/\(1\)/);
-    await expect(options[0]).toHaveAccessibleName(/\(1\)/);
+    await userEvent.type(input, 'חיפה');
     await userEvent.click(canvas.getByRole('button'));
     await expect(input).toHaveFocus();
-    await expect(options[0]).toHaveAccessibleName(/\(3\)/);
-    await userEvent.click(options[1]);
-    await expect(options[1]).toBeChecked();
-    await expect(options[0]).not.toBeChecked();
+    await expect(input).toHaveValue('');
   }
 };
 

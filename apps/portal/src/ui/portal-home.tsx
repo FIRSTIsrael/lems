@@ -5,8 +5,10 @@ import { Box, Container, IconButton, Stack, Typography } from '@mui/material';
 import Close from '@mui/icons-material/Close';
 import { colors, headerHeight } from './tokens';
 import { Feedback } from './feedback';
-import { HomeEvents, type HomeEvent } from './home-events';
+import { HomeEvents } from './home-events';
+import type { CatalogEvent } from './event-catalog';
 import { HomeLink } from './home-link';
+import { PortalFooter } from './portal-footer';
 import { teamHref } from './portal-search-targets';
 
 export type RecentTeam = { teamSlug: string; number: number; eventSlug: string };
@@ -15,7 +17,7 @@ export interface PortalHomeProps {
   linkComponent?: ElementType;
   search: ReactNode;
   season?: { slug: string; name: string } | null;
-  events?: HomeEvent[];
+  events?: CatalogEvent[];
   error?: boolean;
   onRetry: () => void;
   recentTeam?: RecentTeam;
@@ -180,47 +182,7 @@ export function PortalHome({
           )}
         </Container>
       </Box>
-      <Box
-        component="footer"
-        sx={{
-          bgcolor: colors.surface,
-          flexShrink: 0,
-          pb: 'env(safe-area-inset-bottom)'
-        }}
-      >
-        <Container
-          maxWidth="lg"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            columnGap: 3,
-            py: { xs: 0.25, md: 1.25 },
-            '@media(max-width:767px)': {
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
-              columnGap: 1,
-              '& > div': { display: 'contents' },
-              '& a': { gap: 0.5, lineHeight: 1.3 }
-            },
-            '& a': { fontSize: { xs: '0.9375rem', md: '1rem' } }
-          }}
-        >
-          <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 3 }}>
-            <HomeLink linkComponent={Link} href="/tools/scorer">
-              {actions('scorer')}
-            </HomeLink>
-            <HomeLink linkComponent={Link} href="/tools/rubrics">
-              {actions('rubrics')}
-            </HomeLink>
-          </Stack>
-          <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 3 }}>
-            <HomeLink href={ui('index.resources.fll-website-link')}>{t('resources')}</HomeLink>
-            <HomeLink href="https://github.com/FIRSTIsrael/lems">{t('source')}</HomeLink>
-          </Stack>
-        </Container>
-      </Box>
+      <PortalFooter linkComponent={Link} />
     </Box>
   );
 }

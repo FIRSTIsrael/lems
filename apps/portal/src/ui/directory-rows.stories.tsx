@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { orbits, eventExamples, live, StoryLink, navigate } from '../../.storybook/fixtures';
+import { orbits, live, StoryLink, navigate } from '../../.storybook/fixtures';
 import { PageHeading } from './page-heading';
-import { DirectoryList, EventRow, TeamIdentity, TeamRow } from './directory-rows';
+import { DirectoryList, TeamIdentity, TeamRow } from './directory-rows';
 
 const meta = {
   title: 'Patterns/Directory rows',
@@ -21,23 +21,6 @@ const israel = (
   </span>
 );
 
-export const Events: Story = {
-  render: () => (
-    <DirectoryList>
-      {eventExamples.map(event => (
-        <EventRow key={event.slug} event={event} linkComponent={StoryLink} flag={israel} />
-      ))}
-    </DirectoryList>
-  ),
-  play: async ({ canvasElement }) => {
-    const links = within(canvasElement).getAllByRole('link');
-    await expect(links).toHaveLength(3);
-    await expect(links[0]).toHaveAttribute('href', '/event/demo-live');
-    await expect(links[1]).toHaveAttribute('href', '/event/demo-next');
-    await expect(links[2]).toHaveAttribute('href', '/event/demo-past?tab=1');
-  }
-};
-
 export const Teams: Story = {
   render: () => (
     <DirectoryList>
@@ -48,10 +31,10 @@ export const Teams: Story = {
           ...orbits,
           region: 'PL',
           slug: 'PL-9105',
-          name: 'Iskry (Demo)',
+          name: 'Iskry',
           number: 9105,
           city: 'Warszawa',
-          affiliation: 'Demo Lab 5'
+          affiliation: 'Lab 5'
         }}
       />
       <TeamRow
@@ -60,10 +43,10 @@ export const Teams: Story = {
           ...orbits,
           region: 'IL',
           slug: 'IL-9108',
-          name: 'רובוטיקה וחדשנות (Demo)',
+          name: 'רובוטיקה וחדשנות',
           number: 9108,
           city: 'רעננה',
-          affiliation: 'Demo Lab 8'
+          affiliation: 'Lab 8'
         }}
       />
     </DirectoryList>

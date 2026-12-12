@@ -12,10 +12,7 @@
         "view-event": "View Event",
         "view-results": "View Results",
         "view-details": "View Details",
-        "status-completed": "Completed",
-        "status-upcoming": "Upcoming",
-        "unofficial-event": "Unofficial Event",
-        "today": "Today"
+        "unofficial-event": "Unofficial Event"
       },
       "search": {
         "title": "Find a team or event",
@@ -54,24 +51,15 @@
     "events": {
       "title": "<i>FIRST</i> LEGO League Challenge Events",
       "select-season": "Select Season",
-      "search": {
-        "placeholder": "Event name or location"
-      },
-      "filters": {
-        "all": "All Events ({count})",
-        "active": "Today ({count})",
-        "upcoming": "Upcoming ({count})",
-        "past": "Past ({count})"
-      },
-      "no-events": {
-        "title": "No Events Found",
-        "search-message": "No events match your search criteria. Try adjusting your search terms.",
-        "filter-message": "No events match the selected filter.",
-        "clear-search": "Clear Search"
-      },
-      "filter-label": "Filter events",
       "loading": "Loading events",
-      "error": "Unable to load events right now."
+      "error": "Unable to load events right now.",
+      "upcoming": "Upcoming",
+      "noUpcoming": "No more events are scheduled.",
+      "today": "Today",
+      "past": "Past events",
+      "more": "Show more events",
+      "morePast": "Show more past events",
+      "jumpToPast": "Go to past events"
     },
     "team": {
       "not-found": {

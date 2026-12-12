@@ -13,7 +13,7 @@ export interface FilterInputProps {
 }
 
 export function FilterInput({ value, placeholder, onChange, onClear }: FilterInputProps) {
-  const t = useTranslations('pages.events.no-events');
+  const t = useTranslations('pages.index.search');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const clear = () => {
@@ -51,7 +51,7 @@ export function FilterInput({ value, placeholder, onChange, onClear }: FilterInp
           endAdornment: value && (
             <IconButton
               type="button"
-              aria-label={t('clear-search')}
+              aria-label={t('clear')}
               onClick={clear}
               sx={{
                 width: controlHeight,

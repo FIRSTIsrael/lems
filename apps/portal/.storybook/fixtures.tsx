@@ -2,48 +2,52 @@ import { useState, type ComponentProps } from 'react';
 import { fn } from 'storybook/test';
 import { PortalSearch } from '../src/ui/portal-search';
 import { normalizeQuery } from '../src/ui/portal-search-targets';
-import type { EventRow, TeamRow } from '../src/ui/directory-rows';
+import type { CatalogEvent } from '../src/ui/event-catalog';
+import type { TeamRow } from '../src/ui/directory-rows';
 
 export const live = {
   slug: 'demo-live',
-  name: 'מוקדמות חיפה (Demo)',
+  name: 'מוקדמות חיפה',
   status: 'active',
   startDate: new Date('2026-12-12T08:00:00+02:00'),
+  endDate: new Date('2026-12-12T23:59:59+02:00'),
   timezone: 'Asia/Jerusalem',
   location: 'חיפה',
   teamsRegistered: 8,
-  official: false,
-  completed: false,
+  official: true,
+  futureEdition: false,
+  region: 'IL',
   published: false
-} satisfies ComponentProps<typeof EventRow>['event'];
+} satisfies CatalogEvent;
 
 export const orbits = {
   slug: 'IL-9101',
-  name: 'Orbits (Demo)',
+  name: 'Orbits',
   number: 9101,
-  affiliation: 'Demo Lab 1',
+  affiliation: 'Lab 1',
   city: 'חיפה',
   logoUrl: null
 } satisfies ComponentProps<typeof TeamRow>['team'];
 
-export const eventExamples: ComponentProps<typeof EventRow>['event'][] = [
+export const eventExamples: CatalogEvent[] = [
   live,
   {
     ...live,
     slug: 'demo-next',
-    name: 'מוקדמות המרכז (Demo)',
+    name: 'מוקדמות המרכז',
     location: 'תל אביב',
     startDate: new Date('2026-12-19T08:00:00+02:00'),
+    endDate: new Date('2026-12-19T23:59:59+02:00'),
     status: 'upcoming'
   },
   {
     ...live,
     slug: 'demo-past',
-    name: 'טורניר פתיחת העונה (Demo)',
+    name: 'טורניר פתיחת העונה',
     location: 'ירושלים',
     startDate: new Date('2026-12-11T08:00:00+02:00'),
+    endDate: new Date('2026-12-11T23:59:59+02:00'),
     status: 'past',
-    completed: true,
     published: true
   }
 ];
@@ -83,13 +87,14 @@ const results = [
   }))
 ];
 
-export function StorySearch({ close }: { close?: () => void }) {
+export function StorySearch({ close, eventsFirst }: { close?: () => void; eventsFirst?: boolean }) {
   const [query, setQuery] = useState('');
   const term = normalizeQuery(query).toLowerCase();
   return (
     <PortalSearch
       size={close ? 'nav' : 'home'}
       autoFocus={!!close}
+      eventsFirst={eventsFirst}
       query={query}
       onQueryChange={setQuery}
       results={results.filter(item =>

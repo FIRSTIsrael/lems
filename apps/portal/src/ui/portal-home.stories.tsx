@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useGlobals } from 'storybook/preview-api';
 import { expect, fn, within } from 'storybook/test';
 import {
-  eventExamples,
+  eventExamples as events,
   live,
   orbits,
   StoryLink,
@@ -13,7 +13,6 @@ import {
 import { PortalHome, type PortalHomeProps } from './portal-home';
 import { PortalHeader } from './portal-header';
 
-const events = eventExamples.map(event => ({ ...event, endDate: event.startDate }));
 const recent = { teamSlug: orbits.slug, number: orbits.number, eventSlug: live.slug };
 
 function Screen({
@@ -51,7 +50,7 @@ const meta = {
   component: PortalHome,
   parameters: { layout: 'fullscreen' },
   args: {
-    season: { slug: 'bioglow', name: 'BIOGLOW (Demo)' },
+    season: { slug: 'bioglow', name: 'BIOGLOW' },
     events,
     onRetry: fn(),
     onForget: fn(),

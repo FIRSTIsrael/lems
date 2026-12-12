@@ -11,8 +11,8 @@ const team = {
   type: 'team',
   id: 'team-9101',
   slug: 'IL-9101',
-  title: 'Orbits (Demo) #9101',
-  location: 'חיפה, Demo Lab 1',
+  title: 'Orbits #9101',
+  location: 'חיפה, Lab 1',
   region: 'IL'
 } satisfies PortalSearchProps['results'][number];
 
@@ -66,7 +66,7 @@ const meta = {
         type: 'event',
         id: 'event-demo-live',
         slug: 'demo-live',
-        title: 'מוקדמות חיפה (Demo)',
+        title: 'מוקדמות חיפה',
         location: 'חיפה',
         region: 'IL'
       }
@@ -186,7 +186,7 @@ export const Keyboard: Story = {
   play: async ({ canvas, canvasElement, userEvent, args }) => {
     const input = canvas.getByRole('combobox');
     const popup = within(canvasElement.ownerDocument.body);
-    await userEvent.type(input, 'Demo');
+    await userEvent.type(input, 'חיפה');
     await popup.findByRole('listbox');
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await expect(args.onNavigate).toHaveBeenCalledWith('/event/demo-live');
@@ -206,4 +206,4 @@ const focus: Story['play'] = async ({ canvas, userEvent }) => {
 export const MinimumLength: Story = { args: { query: '9' }, play: focus };
 export const Loading: Story = { args: { query: '9101', loading: true }, play: focus };
 export const NoMatches: Story = { args: { query: '9999' }, play: focus };
-export const Unavailable: Story = { args: { query: 'Demo', error: true }, play: focus };
+export const Unavailable: Story = { args: { query: 'חיפה', error: true }, play: focus };

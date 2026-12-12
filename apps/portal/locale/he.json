@@ -12,10 +12,7 @@
         "view-event": "צפייה באירוע",
         "view-results": "צפייה בתוצאות",
         "view-details": "פרטים נוספים",
-        "status-completed": "הושלם",
-        "status-upcoming": "קרוב",
-        "unofficial-event": "אירוע לא רשמי",
-        "today": "היום"
+        "unofficial-event": "אירוע לא רשמי"
       },
       "search": {
         "title": "חיפוש קבוצה או אירוע",
@@ -75,24 +72,15 @@
     "events": {
       "title": "אירועי <i>FIRST</i> LEGO League Challenge",
       "select-season": "בחרו עונה",
-      "search": {
-        "placeholder": "שם אירוע או מיקום"
-      },
-      "filters": {
-        "all": "כל האירועים ({count})",
-        "active": "היום ({count})",
-        "upcoming": "קרובים ({count})",
-        "past": "הסתיימו ({count})"
-      },
-      "no-events": {
-        "title": "לא נמצאו אירועים",
-        "search-message": "אין אירועים התואמים לקריטריוני החיפוש. נסו לשנות את מילות החיפוש.",
-        "filter-message": "אין אירועים התואמים למסנן שנבחר.",
-        "clear-search": "נקה חיפוש"
-      },
-      "filter-label": "סינון אירועים",
       "loading": "טעינת האירועים",
-      "error": "לא ניתן לטעון את האירועים כרגע."
+      "error": "לא ניתן לטעון את האירועים כרגע.",
+      "upcoming": "אירועים קרובים",
+      "noUpcoming": "אין אירועים נוספים בקרוב.",
+      "today": "אירועים היום",
+      "past": "אירועים שהסתיימו",
+      "more": "הצגת אירועים נוספים",
+      "morePast": "הצגת אירועים קודמים נוספים",
+      "jumpToPast": "לאירועים שהסתיימו"
     },
     "team": {
       "not-found": {

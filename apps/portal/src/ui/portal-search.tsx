@@ -34,6 +34,7 @@ export interface PortalSearchProps {
   query: string;
   onQueryChange: (query: string) => void;
   results: PortalSearchResult[];
+  eventsFirst?: boolean;
   autoFocus?: boolean;
   loading?: boolean;
   error?: boolean;
@@ -74,6 +75,7 @@ export function PortalSearch({
   query,
   onQueryChange,
   results,
+  eventsFirst = false,
   autoFocus,
   loading = false,
   error = false,
@@ -87,10 +89,16 @@ export function PortalSearch({
   const [homeOpen, setHomeOpen] = useState(false);
   const term = normalizeQuery(query);
   const valid = term.length >= minimumQueryLength;
-  const options = useMemo(
-    () => (valid && !error && !loading ? results.flatMap(destinations) : []),
-    [valid, error, loading, results]
-  );
+  const preferEvents = eventsFirst && !/^\d+$/.test(term);
+  const options = useMemo(() => {
+    if (!valid || error || loading) return [];
+    const matches = results.flatMap(destinations);
+    // A city can match both a venue and a team's hometown. Keep team numbers direct.
+    if (preferEvents) {
+      matches.sort((a, b) => Number(b.result.type === 'event') - Number(a.result.type === 'event'));
+    }
+    return matches;
+  }, [valid, error, loading, results, preferEvents]);
   const emptyMessage = !term
     ? t('search-hint')
     : !valid
