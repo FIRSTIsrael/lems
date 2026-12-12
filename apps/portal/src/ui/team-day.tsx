@@ -10,6 +10,8 @@ import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
+import { colors } from './tokens';
+import { TeamDayPrint } from './team-day-print';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
 import { TeamIdentity } from './team-identity';
@@ -29,6 +31,13 @@ export interface TeamDayProps {
   linkComponent?: ElementType;
   returnHref?: string;
 }
+
+const panelStyle = {
+  backgroundColor: colors.homeIntro,
+  px: { xs: 2, sm: 3 },
+  py: { xs: 2, sm: 2.5 },
+  overflowWrap: 'anywhere'
+} as const;
 
 function TeamScore({
   plan,
@@ -162,6 +171,7 @@ export function TeamDay({
   const t = useTranslations('teamDay');
   const locale = useLocale();
   const { team, event, division } = details;
+  const divisionLabel = useTranslations('eventPage')('division');
   const Back = useTheme().direction === 'rtl' ? ChevronRight : ChevronLeft;
   const plan = planTeamDay(event, now, activities, performance);
   const formatter = new Intl.DateTimeFormat(locale, {
@@ -184,87 +194,68 @@ export function TeamDay({
     (errors?.performance && performance) ||
     (errors?.activities && activities) ||
     (errors?.awards && awards);
-  const score = (
-    <TeamScore
-      plan={plan}
-      performance={performance}
-      details={details}
-      awards={awards}
-      errors={errors}
-    />
-  );
-  const schedule = activities ? (
-    <TeamTimeline plan={plan} timezone={event.timezone} />
-  ) : errors?.activities ? (
-    <Typography role="alert" color="error">
-      {t('scheduleError')}
-    </Typography>
-  ) : (
-    <Feedback kind="loading" message={t('schedule')} />
-  );
   return (
     <>
-      <Box sx={{ backgroundColor: 'primary.main', color: 'common.white' }}>
-        <Container maxWidth="md">
-          <Box
-            component={Link}
-            href={returnHref ?? `/event/${event.slug}?division=${encodeURIComponent(division.id)}`}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              minHeight: 48,
-              py: 1,
-              gap: 1,
-              color: 'inherit',
-              textDecoration: 'none',
-              fontWeight: 500,
-              overflowWrap: 'anywhere',
-              '&:hover': { textDecoration: 'underline' },
-              '&:focus-visible': { outline: '2px solid white', outlineOffset: -3 }
-            }}
-          >
-            <Back sx={{ marginInlineStart: -0.5 }} />
-            <Box component="bdi" sx={{ flex: 1 }}>
-              {event.name}
+      <div data-team-screen="">
+        <Box sx={{ backgroundColor: 'primary.main', color: 'common.white' }}>
+          <Container maxWidth="lg">
+            <Box
+              component={Link}
+              href={
+                returnHref ?? `/event/${event.slug}?division=${encodeURIComponent(division.id)}`
+              }
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                minHeight: 48,
+                py: 1,
+                gap: 1,
+                color: 'inherit',
+                textDecoration: 'none',
+                fontWeight: 500,
+                overflowWrap: 'anywhere',
+                '&:hover': { textDecoration: 'underline' },
+                '&:focus-visible': { outline: '2px solid white', outlineOffset: -3 }
+              }}
+            >
+              <Back sx={{ marginInlineStart: -0.5 }} />
+              <Box component="span" sx={{ flex: 1 }}>
+                <bdi>{event.name}</bdi>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, maxWidth: '45%' }}>
+                {division.color && (
+                  <Box
+                    aria-hidden
+                    sx={{
+                      bgcolor: division.color,
+                      border: '1px solid white',
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      width: 12,
+                      height: 12
+                    }}
+                  />
+                )}
+                <span>
+                  {divisionLabel} <bdi>{division.name}</bdi>
+                </span>
+              </Box>
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, maxWidth: '45%' }}>
-              {division.color && (
-                <Box
-                  aria-hidden
-                  sx={{
-                    bgcolor: division.color,
-                    border: '1px solid white',
-                    borderRadius: '50%',
-                    flexShrink: 0,
-                    width: 12,
-                    height: 12
-                  }}
-                />
-              )}
-              <bdi>{division.name}</bdi>
-            </Box>
-          </Box>
-        </Container>
-      </Box>
-      <Container maxWidth="md" sx={{ pt: { xs: 2.5, md: 4 }, pb: 6 }}>
-        <Stack
-          direction="row"
-          sx={{
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 1,
-            mb: { xs: 2.5, md: 4 }
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
+          </Container>
+        </Box>
+        <Container maxWidth="lg" sx={{ pt: { xs: 2, md: 3 }, pb: 4 }}>
+          <Box sx={{ mb: { xs: 2, md: 3 } }}>
             <Typography
               variant="h1"
-              sx={{ fontSize: { xs: '1.75rem', md: '2.75rem' }, overflowWrap: 'anywhere' }}
+              sx={{
+                fontSize: { xs: '1.625rem', sm: '2rem', md: '2.5rem' },
+                overflowWrap: 'anywhere'
+              }}
             >
               <Box
                 component={Link}
                 href={`/teams/${team.slug}`}
+                title={t('profile')}
                 sx={{
                   color: 'inherit',
                   textDecoration: 'none',
@@ -274,88 +265,98 @@ export function TeamDay({
                 <TeamIdentity team={team} size="large" />
               </Box>
             </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+            <Typography
+              color="text.secondary"
+              sx={{ mt: 0.25, fontSize: { xs: '0.9375rem', md: '1rem' } }}
+            >
               {date}
             </Typography>
           </Box>
-          <Button
-            component={Link}
-            href={`/teams/${team.slug}`}
-            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-          >
-            {t('profile')}
-          </Button>
-        </Stack>
-        {stale && (
-          <Typography role="alert" sx={{ mb: 2 }} color="error">
-            {t('stale')}
-          </Typography>
-        )}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0, 1.25fr) minmax(0,1fr)' },
-            columnGap: { md: 4 },
-            borderTop: 1,
-            borderColor: 'text.primary',
-            pt: { xs: 2.25, md: 3 }
-          }}
-        >
-          {plan.ended ? (
-            score
-          ) : activities ? (
-            <NextActivity plan={plan} timezone={event.timezone} now={now} />
-          ) : (
-            schedule
+
+          {stale && (
+            <Typography role="alert" sx={{ mb: 2 }} color="error">
+              {t('stale')}
+            </Typography>
           )}
           <Box
             sx={{
-              mt: { xs: 2.5, md: 0 },
-              pt: { xs: 2.25, md: 0 },
-              paddingInlineStart: { md: 4 },
-              borderTop: { xs: 1, md: 0 },
-              borderInlineStart: { md: '1px solid' },
-              borderColor: { xs: 'text.primary', md: 'divider' },
-              '& > section': { mt: 0 }
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0,1fr)',
+                md: 'minmax(0,1fr) minmax(0,1.6fr)'
+              },
+              alignItems: 'start',
+              gap: { xs: 2, md: 3 }
             }}
           >
-            {plan.ended ? schedule : score}
-          </Box>
-        </Box>
-        {!plan.ended && activities && schedule}
-        <Stack
-          direction="row"
-          sx={{
-            mt: 3,
-            pt: 1,
-            alignItems: 'center',
-            gap: 1,
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            borderTop: 1,
-            borderColor: 'divider'
-          }}
-        >
-          <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <Button
-              onClick={refreshing ? undefined : refresh}
-              aria-disabled={refreshing}
-              startIcon={<Refresh />}
-            >
-              {t('refresh')}
-            </Button>
-            {updateTime && (
-              <Typography variant="body2" color="text.secondary">
-                {t('updated', { time: updateTime })}
+            <Stack sx={{ gap: 2, minWidth: 0 }}>
+              {!plan.ended && !!plan.entries.length && (
+                <Box sx={panelStyle}>
+                  <NextActivity plan={plan} timezone={event.timezone} now={now} />
+                </Box>
+              )}
+              <Box sx={panelStyle}>
+                <TeamScore
+                  plan={plan}
+                  performance={performance}
+                  details={details}
+                  awards={awards}
+                  errors={errors}
+                />
+              </Box>
+            </Stack>
+            {activities ? (
+              <TeamTimeline plan={plan} timezone={event.timezone} />
+            ) : errors?.activities ? (
+              <Typography role="alert" color="error">
+                {t('scheduleError')}
               </Typography>
+            ) : (
+              <Feedback kind="loading" message={t('schedule')} />
             )}
+          </Box>
+          <Stack
+            direction="row"
+            sx={{
+              mt: 2,
+              pt: 1,
+              alignItems: 'center',
+              gap: 1,
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              borderTop: 1,
+              borderColor: 'divider'
+            }}
+          >
+            <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+              <Button
+                onClick={refreshing ? undefined : refresh}
+                aria-disabled={refreshing}
+                startIcon={<Refresh />}
+              >
+                {t('refresh')}
+              </Button>
+              {updateTime && (
+                <Typography variant="body2" color="text.secondary">
+                  {t('updated', { time: updateTime })}
+                </Typography>
+              )}
+            </Stack>
+            <CopyLink />
           </Stack>
-          <CopyLink />
-          <Button component={Link} href={`/teams/${team.slug}`} sx={{ display: { sm: 'none' } }}>
-            {t('profile')}
-          </Button>
-        </Stack>
-      </Container>
+        </Container>
+      </div>
+      <TeamDayPrint
+        details={details}
+        plan={plan}
+        activities={activities}
+        performance={performance}
+        awards={awards}
+        errors={errors}
+        stale={!!stale}
+        now={now}
+        date={date}
+      />
     </>
   );
 }

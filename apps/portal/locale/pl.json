@@ -179,8 +179,18 @@
     "profile": "Profil drużyny"
   },
   "teamDay": {
+    "printAsOf": "Harmonogram aktualny na {date}, godz. {time} (czas lokalny zawodów).",
+    "printedAt": "Wydrukowano {date}, godz. {time} (czas lokalny zawodów).",
+    "printLatest": "Aktualny harmonogram znajdziesz pod poniższym linkiem.",
+    "activity": "Aktywność",
+    "location": "Miejsce",
+    "points": "Punkty",
+    "loading": "Wczytywanie danych drużyny",
+    "practiceNow": "Czas na trening",
+    "judgingNow": "Trwa sesja sędziowska",
     "next": "Następny mecz",
     "playing": "Trwający mecz",
+    "awaitingUpdate": "Czekamy na informacje z pola gry",
     "planned": "Planowana godzina",
     "table": "Stół",
     "judging": "Sesja sędziowska",

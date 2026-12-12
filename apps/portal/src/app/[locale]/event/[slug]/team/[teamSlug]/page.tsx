@@ -47,7 +47,7 @@ function Day({ path }: { path: string }) {
             action={{ label: t('pages.season.retry'), onClick: refresh }}
           />
         ) : (
-          <Feedback kind="loading" message={t('pages.teams.loading')} />
+          <Feedback kind="loading" message={t('teamDay.loading')} />
         )}
       </PageContainer>
     );
