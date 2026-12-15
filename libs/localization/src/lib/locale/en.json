@@ -207,7 +207,7 @@
             "title": "FLIP THE ROCK",
             "clauses": {
               "0": {
-                "description": "YourThe research flag is down:"
+                "description": "The research flag is down:"
               },
               "1": {
                 "description": "<b>Bonus</b>: the rock has been returned to its original starting position:"
@@ -1062,7 +1062,7 @@
         }
       }
     },
-    "core-values-explanation": "Criteria on this page with this style of check box count dually toward Innovation Project and Core Values awards rankings. Core Values make up 25% of a team’s Champion’s score and should be demonstrated throughout their work and event experience.",
+    "core-values-explanation": "Criteria marked with this symbol count toward both this category and Core Values. Core Values account for 25% of a team’s score for the Champion’s Award. Teams should demonstrate them throughout their work and at the event.",
     "feedback": {
       "great-job": "Great job...",
       "think-about": "Think about..."

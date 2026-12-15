@@ -1,13 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  Collapse,
-  IconButton,
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   RadioGroup,
   FormControlLabel,
   Radio,
@@ -15,13 +13,12 @@ import {
   Typography,
   Stack
 } from '@mui/material';
-import { ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon } from '@mui/icons-material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { JudgingCategory } from '@lems/types/judging';
-import { getRubrics, rubricColumns } from '@lems/shared/rubrics';
-import { useRubricsGeneralTranslations, useRubricsTranslations } from '@lems/localization';
-import { useToolEdition } from '../../../hooks/use-tool-edition';
+import { rubricColumns } from '@lems/shared/rubrics';
+import { useRubricLabel } from '../../hooks/use-rubric-label';
 import { RubricRadioIcon } from '../desktop/rubric-radio-icon';
-import { useRubricContext } from '../rubric-context';
+import { useRubricField } from '../rubric-context';
 
 interface MobileFieldSectionProps {
   category: JudgingCategory;
@@ -39,129 +36,94 @@ export const MobileFieldSection: React.FC<MobileFieldSectionProps> = ({
   disabled = false
 }) => {
   const t = useTranslations('pages.tools.rubrics');
-  const [expanded, setExpanded] = useState(false);
-  const edition = useToolEdition();
-  const { getFieldLevel, getFieldCriterion } = useRubricsTranslations(category, edition);
-  const { getColumnTitle } = useRubricsGeneralTranslations(edition);
-  const isCriteria = getRubrics(edition)[category].layout === 'criteria';
-  const { rubric, updateRubric } = useRubricContext();
-  const currentValue = rubric.values.fields[fieldId]?.value;
-
-  const getCurrentLevelLabel = () => {
-    if (!currentValue) return t('mobile-placeholder');
-
-    const levelIndex = currentValue - 1;
-    const levelMap = ['beginning', 'developing', 'accomplished', 'exceeds'] as const;
-    return getColumnTitle(levelMap[levelIndex]);
-  };
-
-  const handleFieldChange = async (value: 1 | 2 | 3 | 4) => {
-    const updatedValues = {
-      ...rubric.values,
-      fields: {
-        ...rubric.values.fields,
-        [fieldId]: {
-          ...rubric.values.fields[fieldId],
-          value
-        }
-      }
-    };
-    await updateRubric(updatedValues);
-  };
-
-  const handleNotesChange = async (notes: string) => {
-    const updatedValues = {
-      ...rubric.values,
-      fields: {
-        ...rubric.values.fields,
-        [fieldId]: {
-          ...rubric.values.fields[fieldId],
-          notes
-        }
-      }
-    };
-    await updateRubric(updatedValues);
-  };
+  const titleId = useId();
+  const contentId = useId();
+  const { title, isCriteria, getColumnTitle, getFieldLevel } = useRubricLabel(
+    category,
+    sectionId,
+    fieldId
+  );
+  const { currentValue, setRating, notes, setNotes } = useRubricField(fieldId);
 
   return (
-    <Card sx={{ mb: 2 }}>
-      <CardHeader
-        title={
-          <Typography
-            variant="subtitle1"
-            sx={{
-              fontWeight: 600
-            }}
-          >
-            {getCurrentLevelLabel()}
+    <Accordion
+      disableGutters
+      square
+      elevation={0}
+      sx={{ borderTop: '1px solid', borderColor: 'divider', '&::before': { display: 'none' } }}
+    >
+      <AccordionSummary
+        id={titleId}
+        aria-controls={contentId}
+        expandIcon={<ExpandMoreIcon />}
+        sx={{ px: 0, minHeight: 56, gap: 1, '& .MuiAccordionSummary-content': { my: 1 } }}
+      >
+        <Stack component="span" sx={{ gap: 0.25 }}>
+          <Typography component="span" sx={{ fontWeight: 600 }}>
+            {title}
           </Typography>
-        }
-        subheader={isCriteria ? getFieldCriterion(sectionId, fieldId) : undefined}
-        action={
-          <IconButton onClick={() => setExpanded(!expanded)} size="small" sx={{ ml: 1 }}>
-            {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-          </IconButton>
-        }
-      />
-      <Collapse in={expanded} timeout="auto" unmountOnExit>
-        <CardContent>
-          <Stack spacing={2}>
-            <RadioGroup
-              value={currentValue || ''}
-              onChange={e => handleFieldChange(parseInt(e.target.value) as 1 | 2 | 3 | 4)}
-            >
-              {rubricColumns.map((level, index) => {
-                const cellValue = (index + 1) as 1 | 2 | 3 | 4;
-                const label = isCriteria
-                  ? getColumnTitle(level)
-                  : level === 'exceeds'
-                    ? null
-                    : getFieldLevel(sectionId, fieldId, level);
-
-                return (
-                  <FormControlLabel
-                    key={cellValue}
-                    value={cellValue}
-                    control={
-                      <Radio
-                        disabled={disabled}
-                        icon={<RubricRadioIcon checked={false} isCoreValues={coreValues} />}
-                        checkedIcon={<RubricRadioIcon checked={true} isCoreValues={coreValues} />}
-                      />
-                    }
-                    label={
-                      <Typography variant="caption" sx={{ ml: 1 }}>
-                        {label}
-                      </Typography>
-                    }
+          <Typography
+            component="span"
+            variant="body2"
+            color={currentValue ? 'primary.dark' : 'text.secondary'}
+          >
+            {currentValue
+              ? getColumnTitle(rubricColumns[currentValue - 1])
+              : t('mobile-placeholder')}
+          </Typography>
+        </Stack>
+      </AccordionSummary>
+      <AccordionDetails sx={{ px: 0, pt: 0 }}>
+        <RadioGroup
+          aria-label={title}
+          value={currentValue ?? ''}
+          onChange={event => setRating(Number(event.target.value) as 1 | 2 | 3 | 4)}
+        >
+          {rubricColumns.map((level, index) => {
+            const cellValue = index + 1;
+            return (
+              <FormControlLabel
+                key={level}
+                value={cellValue}
+                sx={{ m: 0, minHeight: 44, py: 0.5, gap: 0.75, alignItems: 'center' }}
+                control={
+                  <Radio
+                    disabled={disabled}
+                    icon={<RubricRadioIcon checked={false} isCoreValues={coreValues} />}
+                    checkedIcon={<RubricRadioIcon checked isCoreValues={coreValues} />}
                   />
-                );
-              })}
-            </RadioGroup>
-
-            {currentValue === 4 && (
-              <TextField
-                multiline
-                rows={4}
-                label={t('field-notes-label')}
-                placeholder={t('field-notes-placeholder')}
-                fullWidth
-                disabled={disabled}
-                value={rubric.values.fields[fieldId]?.notes ?? ''}
-                onChange={e => handleNotesChange(e.target.value)}
-                onBlur={e => handleNotesChange(e.target.value)}
-                size="small"
-                sx={{
-                  mt: 2,
-                  '& .MuiOutlinedInput-root': {
-                    backgroundColor: 'background.paper'
-                  }
-                }}
+                }
+                label={
+                  <Stack component="span">
+                    <Typography component="span" sx={{ fontWeight: 600 }}>
+                      {getColumnTitle(level)}
+                    </Typography>
+                    {!isCriteria && level !== 'exceeds' && (
+                      <Typography component="span" variant="body2">
+                        {getFieldLevel(sectionId, fieldId, level)}
+                      </Typography>
+                    )}
+                  </Stack>
+                }
               />
-            )}
-          </Stack>
-        </CardContent>
-      </Collapse>
-    </Card>
+            );
+          })}
+        </RadioGroup>
+        {currentValue === 4 && (
+          <TextField
+            multiline
+            rows={4}
+            label={t('field-notes-label')}
+            placeholder={t('field-notes-placeholder')}
+            fullWidth
+            disabled={disabled}
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            size="small"
+            sx={{ mt: 2 }}
+          />
+        )}
+      </AccordionDetails>
+    </Accordion>
   );
 };

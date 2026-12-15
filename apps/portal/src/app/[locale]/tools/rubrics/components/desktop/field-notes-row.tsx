@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { TableRow, TableCell, TextField, Box, Typography } from '@mui/material';
-import { useRubricContext } from '../rubric-context';
+import { useRubricField } from '../rubric-context';
 
 interface FieldNotesRowProps {
   fieldId: string;
@@ -11,22 +11,7 @@ interface FieldNotesRowProps {
 
 export const FieldNotesRow: React.FC<FieldNotesRowProps> = ({ fieldId, disabled = false }) => {
   const t = useTranslations('pages.tools.rubrics');
-  const { rubric, updateRubric } = useRubricContext();
-
-  const handleNotesUpdate = async (notes: string) => {
-    const updatedValues = {
-      ...rubric.values,
-      fields: {
-        ...rubric.values.fields,
-        [fieldId]: {
-          ...rubric.values.fields[fieldId],
-          notes
-        }
-      }
-    };
-
-    await updateRubric(updatedValues);
-  };
+  const { notes, setNotes } = useRubricField(fieldId);
 
   return (
     <TableRow>
@@ -65,8 +50,8 @@ export const FieldNotesRow: React.FC<FieldNotesRowProps> = ({ fieldId, disabled 
             variant="standard"
             placeholder={t('field-notes-placeholder')}
             slotProps={{ input: { disableUnderline: true } }}
-            value={rubric.values.fields[fieldId]?.notes ?? ''}
-            onChange={e => handleNotesUpdate(e.target.value)}
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
           />
         </Box>
       </TableCell>

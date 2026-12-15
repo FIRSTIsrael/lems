@@ -18,7 +18,7 @@ export const RubricTable: React.FC = () => {
 
   return (
     <Paper
-      elevation={3}
+      elevation={0}
       sx={{
         borderRadius: 2,
         backgroundColor: '#fff',
@@ -28,6 +28,7 @@ export const RubricTable: React.FC = () => {
       <Table
         sx={{
           tableLayout: 'fixed',
+          '& :focus': { scrollMarginBlock: '11rem' },
           '& td, & th': {
             borderColor: 'divider'
           }

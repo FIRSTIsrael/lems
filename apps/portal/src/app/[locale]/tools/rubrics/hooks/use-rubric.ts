@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { openDB, DBSchema } from 'idb';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { JudgingCategory, JUDGING_CATEGORIES } from '@lems/types/judging';
 import { getRubrics } from '@lems/shared/rubrics';
 import type { Edition } from '@lems/shared/edition';
@@ -14,6 +14,9 @@ export interface RubricData {
   values: RubricFormValues;
 }
 
+export type RubricDrafts = Record<JudgingCategory, RubricData>;
+type RubricEdit = (values: RubricFormValues) => RubricFormValues;
+
 interface RubricsDb extends DBSchema {
   rubrics: {
     key: string;
@@ -27,16 +30,21 @@ const getRubricKey = (edition: Edition, category: JudgingCategory) =>
 export const useRubric = (category: JudgingCategory) => {
   const edition = useToolEdition();
   const rubricsVersion = getRubrics(edition)._version;
-  const rubricKey = getRubricKey(edition, category);
-  const [rubric, setRubric] = useState<RubricData>(() => ({
-    id: rubricKey,
-    version: rubricsVersion,
-    category,
-    values: getEmptyRubric(edition, category)
-  }));
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
-  // Loading until the draft for the current edition/category has been read
-  const loading = loadedKey !== rubricKey;
+  const dbRef = useRef<IDBPDatabase<RubricsDb> | null>(null);
+  // A pending read or save must never replace a newer local edit.
+  const revisionRef = useRef(0);
+  const [stored, setStored] = useState<Map<string, RubricData>>();
+
+  // Printing needs every category, including those the visitor hasn't opened this session.
+  const refresh = useCallback(async () => {
+    const db = dbRef.current;
+    if (!db) return;
+    const request = ++revisionRef.current;
+    const records = await db.getAll('rubrics');
+    if (request === revisionRef.current) {
+      setStored(new Map(records.map(record => [record.id, record])));
+    }
+  }, [setStored]);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,62 +57,78 @@ export const useRubric = (category: JudgingCategory) => {
         }
       });
 
-      const currentRubric = await db.get('rubrics', rubricKey);
-      if (cancelled) return;
-      if (
-        currentRubric &&
-        currentRubric.version === rubricsVersion &&
-        currentRubric.category === category
-      ) {
-        setRubric(currentRubric);
-      } else {
-        setRubric({
-          id: rubricKey,
-          version: rubricsVersion,
-          category,
-          values: getEmptyRubric(edition, category)
-        });
+      if (cancelled) {
+        db.close();
+        return;
       }
-      setLoadedKey(rubricKey);
+      dbRef.current = db;
+      await refresh();
     };
 
     initDb();
     return () => {
       cancelled = true;
+      revisionRef.current = 0;
+      dbRef.current?.close();
+      dbRef.current = null;
     };
-  }, [edition, category, rubricKey, rubricsVersion]);
+  }, [refresh]);
 
-  const updateRubric = async (values: RubricFormValues) => {
-    const newRubric: RubricData = {
-      id: getRubricKey(edition, category),
-      version: rubricsVersion,
-      category,
-      values
+  useEffect(() => {
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [category, edition, refresh]);
+
+  const getDraft = (key: JudgingCategory, saved?: RubricData): RubricData =>
+    saved?.version === rubricsVersion && saved.category === key
+      ? saved
+      : {
+          id: getRubricKey(edition, key),
+          category: key,
+          version: rubricsVersion,
+          values: getEmptyRubric(edition, key)
+        };
+
+  const drafts = Object.fromEntries(
+    JUDGING_CATEGORIES.map(key => [key, getDraft(key, stored?.get(getRubricKey(edition, key)))])
+  ) as RubricDrafts;
+  const rubric = drafts[category];
+
+  const updateRubric = async (edit: RubricEdit) => {
+    const db = dbRef.current;
+    if (!db) return;
+    const { id } = rubric;
+    const apply = (saved?: RubricData) => {
+      const draft = getDraft(category, saved);
+      return { ...draft, values: edit(draft.values) };
     };
 
-    const db = await openDB<RubricsDb>('rubrics-database', 1);
+    // A print or category switch may happen before the IndexedDB write resolves.
+    const request = ++revisionRef.current;
+    setStored(previous => new Map(previous).set(id, apply(previous?.get(id))));
+
+    // Merge just this edit into the latest draft, even when two tabs save at once.
     const tx = db.transaction('rubrics', 'readwrite');
-    const store = tx.objectStore('rubrics');
-    await store.put(newRubric);
+    const next = apply(await tx.store.get(id));
+    await tx.store.put(next);
     await tx.done;
-
-    setRubric(newRubric);
+    if (request === revisionRef.current) {
+      setStored(previous => new Map(previous).set(id, next));
+    }
   };
 
   const resetRubric = async () => {
-    const db = await openDB<RubricsDb>('rubrics-database', 1);
+    const db = dbRef.current;
+    if (!db) return;
     const tx = db.transaction('rubrics', 'readwrite');
     const store = tx.objectStore('rubrics');
     // Reset all categories' drafts, but only for the current edition
-    await Promise.all(JUDGING_CATEGORIES.map(c => store.delete(getRubricKey(edition, c))));
+    const keys = JUDGING_CATEGORIES.map(c => getRubricKey(edition, c));
+    await Promise.all(keys.map(key => store.delete(key)));
     await tx.done;
-    setRubric({
-      id: getRubricKey(edition, category),
-      version: rubricsVersion,
-      category,
-      values: getEmptyRubric(edition, category)
-    });
+    await refresh();
   };
 
-  return { rubric, updateRubric, resetRubric, loading };
+  return { rubric, drafts, updateRubric, resetRubric, loading: !stored };
 };
