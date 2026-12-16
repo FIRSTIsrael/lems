@@ -127,7 +127,7 @@
     "nx": "24.1.1",
     "prettier": "^3.10.2",
     "run-script-os": "^1.1.6",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "webpack": "5.113.0",
