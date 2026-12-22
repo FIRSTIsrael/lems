@@ -164,6 +164,16 @@ export function OptionalAwardsDataGrid() {
         headerAlign: 'center',
         renderCell: params => params.row.scores['core-values'].toFixed(1)
       },
+      {
+        field: 'totalRank',
+        headerName: t('table-rank'),
+        width: 100,
+        filterable: false,
+        align: 'center',
+        headerAlign: 'center',
+        valueGetter: (value, row) => row.ranks.total || 0,
+        renderCell: params => params.row.ranks.total
+      },
       ...Object.keys(teams[0]?.rubricsFields?.['core-values']).map(
         label =>
           ({
