@@ -18,7 +18,6 @@ export const OptionalAwardsStage: React.FC = () => {
           sx={{
             flex: '1 1 auto',
             minWidth: 0,
-            maxWidth: '75%',
             display: 'flex',
             flexDirection: 'column',
             gap: 2.5

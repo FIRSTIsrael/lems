@@ -70,11 +70,11 @@ export const AnomalyCategorySection: React.FC<AnomalyCategorySectionProps> = ({
         <TableBody>
           {anomalies.map(anomaly => (
             <TableRow key={anomaly.teamId} sx={{ '&:last-child td': { border: 0 } }}>
-              <TableCell sx={{ maxWidth: 180 }}>
+              <TableCell sx={{ overflowWrap: 'anywhere' }}>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
                   #{anomaly.teamNumber}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" noWrap component="div">
+                <Typography variant="caption" color="text.secondary" component="div">
                   {teamNames[anomaly.teamId]}
                 </Typography>
               </TableCell>
