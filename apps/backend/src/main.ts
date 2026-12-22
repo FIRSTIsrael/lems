@@ -46,6 +46,9 @@ app.use(favicon(path.join(__dirname, 'assets', 'favicon.ico')));
 
 app.use('/timesync', timesyncServer.requestHandler);
 
+// body-parser skips requests whose body was already parsed, so whichever parser runs first decides the effective limit.
+app.use('/lems/graphql', express.json({ limit: '1mb' }));
+
 // Default JSON body parser with standard limit for most endpoints
 app.use(express.json({ limit: '100kb' }));
 
@@ -130,7 +133,6 @@ logger.info({ component: 'graphql' }, 'Apollo Server initialized');
 
 app.use(
   '/lems/graphql',
-  express.json({ limit: '10mb' }), // Increased limit for scoresheet signatures
   expressMiddleware(apolloServer, {
     context: async ({ req }): Promise<GraphQLContext> => {
       const user = await authenticateHttp(req);
