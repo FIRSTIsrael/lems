@@ -17,7 +17,7 @@ export type {
   AwardWinnerSlideAward,
   AdvancingTeamsAward
 } from './lib/components/slides';
-export { LogoStack } from './lib/components/logo-stack';
+export * from './lib/components/display';
 export { buildAwardsSlides } from './lib/utils/build-awards-slides';
 export type {
   AwardWinnerSlideStyle,
