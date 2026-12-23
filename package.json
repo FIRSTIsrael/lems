@@ -18,7 +18,7 @@
     "node": ">=26.12.1"
   },
   "dependencies": {
-    "@apollo/client": "^4.3.11",
+    "@apollo/client": "^4.3.12",
     "@apollo/client-integration-nextjs": "^0.14.5",
     "@apollo/server": "^6.0.0",
     "@as-integrations/express5": "^2.0.0",
