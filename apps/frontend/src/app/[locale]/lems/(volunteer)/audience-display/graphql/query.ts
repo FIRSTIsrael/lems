@@ -6,6 +6,9 @@ export const GET_AUDIENCE_DISPLAY_DATA = gql`
     division(id: $divisionId) {
       id
       awardsAssigned
+      teams {
+        id
+      }
       field {
         divisionId
         audienceDisplay {

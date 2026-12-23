@@ -972,7 +972,7 @@
           "scoreboard": "Tabela wyników",
           "match-preview": "Podgląd meczu",
           "sponsors": "Sponsorzy",
-          "logo": "Logo sezonu",
+          "logo": "Powitanie",
           "message": "Wiadomość",
           "awards": "Nagrody"
         },
@@ -1198,6 +1198,15 @@
         "round": "Runda",
         "match": "Mecz",
         "table": "Stół"
+      },
+      "event-supporters": "Partnerzy wydarzenia:",
+      "welcome": {
+        "title": "WITAMY DRUŻYNY!",
+        "teams": "Drużyny"
+      },
+      "sponsors": {
+        "title": "Globalni sponsorzy FIRST® LEGO® League",
+        "subtitle": "Sponsorzy kategorii Challenge"
       },
       "scoreboard": {
         "current-match": "Aktualny mecz",

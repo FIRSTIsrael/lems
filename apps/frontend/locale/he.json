@@ -971,7 +971,7 @@
           "scoreboard": "לוח ניקוד",
           "match-preview": "תצוגה מוקדמת",
           "sponsors": "נותני חסות",
-          "logo": "לוגו עונה",
+          "logo": "ברוכים הבאים",
           "message": "הודעה",
           "awards": "פרסים"
         },
@@ -1197,6 +1197,15 @@
         "round": "סבב",
         "match": "מקצה",
         "table": "שולחן"
+      },
+      "event-supporters": "תומכי האירוע:",
+      "welcome": {
+        "title": "ברוכות הבאות, קבוצות!",
+        "teams": "קבוצות"
+      },
+      "sponsors": {
+        "title": "נותני החסות העולמיים של ®FIRST® LEGO League",
+        "subtitle": "נותני החסות של חטיבת Challenge"
       },
       "scoreboard": {
         "current-match": "מקצה נוכחי",

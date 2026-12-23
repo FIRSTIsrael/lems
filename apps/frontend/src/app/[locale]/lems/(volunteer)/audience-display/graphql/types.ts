@@ -30,7 +30,6 @@ export interface Award {
   place: number;
   type: 'PERSONAL' | 'TEAM';
   isOptional: boolean;
-  divisionColor?: string;
   winner?: PersonalWinner | TeamWinner | null;
 }
 
@@ -38,6 +37,7 @@ export interface AudienceDisplayData {
   division: {
     id: string;
     awardsAssigned: boolean;
+    teams: { id: string }[];
     field: {
       audienceDisplay: AudienceDisplayState | null;
     };
