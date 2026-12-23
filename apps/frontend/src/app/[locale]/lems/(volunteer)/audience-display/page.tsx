@@ -123,7 +123,15 @@ export default function AudienceDisplayPage() {
         awards={data.awards}
         awardsAssigned={data.awardsAssigned}
       >
-        <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
+        <Box
+          sx={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            userSelect: 'none',
+            pointerEvents: 'none'
+          }}
+        >
           <DisplayModeTransition activeDisplay={activeDisplay}>
             {display => {
               switch (display) {
