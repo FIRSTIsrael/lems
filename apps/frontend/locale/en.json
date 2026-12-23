@@ -971,7 +971,6 @@
         "description": "Select which display to show on the audience screen",
         "modes": {
           "scoreboard": "Scoreboard",
-          "match-preview": "Match Preview",
           "sponsors": "Sponsors",
           "logo": "Welcome",
           "message": "Message",
@@ -1191,11 +1190,6 @@
     },
     "audience-display": {
       "settings": "Settings",
-      "match-preview": {
-        "round": "Round",
-        "match": "Match",
-        "table": "Table"
-      },
       "event-supporters": "Event Supporters:",
       "welcome": {
         "title": "WELCOME TEAMS!",

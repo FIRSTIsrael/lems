@@ -9,7 +9,6 @@ import { AudienceDisplayProvider } from './components/audience-display-context';
 import { WelcomeDisplay } from './components/welcome-display';
 import { MessageDisplay } from './components/message-display';
 import { SponsorsDisplay } from './components/sponsors-display';
-import { MatchPreviewDisplay } from './components/match-preview/match-preview-display';
 import { ScoreboardDisplay } from './components/scoreboard/scoreboard-display';
 import { AwardsDisplay } from './components/awards/awards-display';
 import { SettingsModal } from './components/settings';
@@ -138,8 +137,6 @@ export default function AudienceDisplayPage() {
                   );
                 case 'sponsors':
                   return <SponsorsDisplay />;
-                case 'match_preview':
-                  return <MatchPreviewDisplay />;
                 case 'scoreboard':
                   return <ScoreboardDisplay />;
                 case 'awards':

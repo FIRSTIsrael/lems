@@ -969,7 +969,6 @@
         "description": "בחרו איזו תצוגה להציג על מסך הקהל",
         "modes": {
           "scoreboard": "לוח ניקוד",
-          "match-preview": "תצוגה מוקדמת",
           "sponsors": "נותני חסות",
           "logo": "ברוכים הבאים",
           "message": "הודעה",
@@ -1189,11 +1188,6 @@
     },
     "audience-display": {
       "settings": "הגדרות",
-      "match-preview": {
-        "round": "סבב",
-        "match": "מקצה",
-        "table": "שולחן"
-      },
       "event-supporters": "תומכי האירוע:",
       "welcome": {
         "title": "ברוכות הבאות, קבוצות!",

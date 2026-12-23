@@ -1,7 +1,6 @@
 import { AwardsPresentation } from '@lems/database';
 
-export type AudienceDisplayScreen =
-  'scoreboard' | 'match_preview' | 'sponsors' | 'logo' | 'message' | 'awards';
+export type AudienceDisplayScreen = 'scoreboard' | 'sponsors' | 'logo' | 'message' | 'awards';
 
 export interface AudienceDisplayState {
   activeDisplay: AudienceDisplayScreen;

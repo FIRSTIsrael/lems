@@ -970,7 +970,6 @@
         "description": "Wybierz, który widok wyświetlić na ekranie dla publiczności",
         "modes": {
           "scoreboard": "Tabela wyników",
-          "match-preview": "Podgląd meczu",
           "sponsors": "Sponsorzy",
           "logo": "Powitanie",
           "message": "Wiadomość",
@@ -1190,11 +1189,6 @@
     },
     "audience-display": {
       "settings": "Ustawienia",
-      "match-preview": {
-        "round": "Runda",
-        "match": "Mecz",
-        "table": "Stół"
-      },
       "event-supporters": "Partnerzy wydarzenia:",
       "welcome": {
         "title": "WITAMY DRUŻYNY!",
