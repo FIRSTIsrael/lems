@@ -45,6 +45,7 @@ export default async function VolunteerLayout({ children }: VolunteerLayoutProps
     <UserProvider value={user}>
       <EventProvider
         eventId={eventData.event.id}
+        eventSlug={eventData.event.slug}
         eventName={eventData.event.name}
         seasonSlug={eventData.event.seasonSlug}
         divisions={volunteerData.divisions}
