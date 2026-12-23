@@ -1031,6 +1031,23 @@
         "next-step": "שלב הבא"
       }
     },
+    "field-manager": {
+      "page-title": "מנהל זירה",
+      "sections": {
+        "controls": "בקרת מקצה",
+        "match-schedule": {
+          "title": "לו״ז מקצים",
+          "hide-completed": "הסתר מקצים שהושלמו"
+        },
+        "schedule-changes": {
+          "title": "שינויים בלו״ז",
+          "description": "העברה, החלפה ושיבוץ קבוצות במקצים שטרם התחילו"
+        }
+      },
+      "errors": {
+        "load-schedule-failed": "טעינת לו״ז המקצים נכשלה"
+      }
+    },
     "tournament-manager": {
       "title": "מנהל/ת אירוע",
       "match-schedule": {

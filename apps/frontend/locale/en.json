@@ -1033,6 +1033,23 @@
         "next-step": "Next Step"
       }
     },
+    "field-manager": {
+      "page-title": "Field Manager",
+      "sections": {
+        "controls": "Match Control",
+        "match-schedule": {
+          "title": "Match Schedule",
+          "hide-completed": "Hide Completed Matches"
+        },
+        "schedule-changes": {
+          "title": "Schedule Changes",
+          "description": "Move, swap and assign teams in upcoming matches"
+        }
+      },
+      "errors": {
+        "load-schedule-failed": "Failed to load the match schedule"
+      }
+    },
     "tournament-manager": {
       "title": "Tournament Manager",
       "match-schedule": {

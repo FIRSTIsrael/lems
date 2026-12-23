@@ -8,7 +8,7 @@ import db from '../../../../database';
  * Performs the following checks:
  *
  * 1. User is authenticated.
- * 2. User has the 'scorekeeper' role.
+ * 2. User has the 'scorekeeper' or 'field-manager' role.
  * 3. User is assigned to the division of the match.
  * 4. The match exists within the specified division.
  *
@@ -24,9 +24,12 @@ export async function authorizeMatchAccess(
     throw new MutationError(MutationErrorCode.UNAUTHORIZED, 'Authentication required');
   }
 
-  // Check 2: User must have scorekeeper role
-  if (context.user.role !== 'scorekeeper') {
-    throw new MutationError(MutationErrorCode.FORBIDDEN, 'User must have scorekeeper role');
+  // Check 2: User must have scorekeeper or field-manager role
+  if (!['scorekeeper', 'field-manager'].includes(context.user.role)) {
+    throw new MutationError(
+      MutationErrorCode.FORBIDDEN,
+      'User must have scorekeeper or field-manager role'
+    );
   }
 
   // Check 3: User must be assigned to the division

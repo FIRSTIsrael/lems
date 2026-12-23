@@ -1,5 +1,6 @@
 'use client';
 
+import { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
 import { Paper, Stack, Typography, Box, Chip } from '@mui/material';
@@ -13,7 +14,7 @@ import { TablePairOutline } from '@lems/shared/components';
 import { groupFilledParticipantsByPair } from '@lems/shared/utils';
 import { useTime } from '../../../../../../../../lib/time/hooks';
 
-interface Participant {
+export interface NextMatchParticipant {
   id: string;
   team?: {
     id: string;
@@ -40,18 +41,19 @@ interface Match {
   number: number;
   scheduledTime: string;
   status: string;
-  participants: Participant[];
+  participants: NextMatchParticipant[];
 }
 
 interface NextMatchPanelProps {
   match: Match | null;
+  renderParticipantAction?: (matchId: string, participant: NextMatchParticipant) => ReactNode;
 }
 
 /**
  * Display panel for next loaded match
  * Shows readiness status and conflicts
  */
-export function NextMatchPanel({ match }: NextMatchPanelProps) {
+export function NextMatchPanel({ match, renderParticipantAction }: NextMatchPanelProps) {
   const t = useTranslations('pages.reports.field-status');
   const { getStage } = useMatchTranslations();
   const currentTime = useTime({ interval: 1000 });
@@ -88,7 +90,7 @@ export function NextMatchPanel({ match }: NextMatchPanelProps) {
   const tablesReady = participants.filter(p => p.ready).length;
   const totalTables = participants.length;
 
-  const getParticipantStatus = (participant: Participant) => {
+  const getParticipantStatus = (participant: NextMatchParticipant) => {
     if (participant.ready) return 'ready';
     if (participant.present) return 'present';
     if (participant.queued) return 'queued';
@@ -174,7 +176,7 @@ export function NextMatchPanel({ match }: NextMatchPanelProps) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
             gap: 1
           }}
         >
@@ -246,6 +248,7 @@ export function NextMatchPanel({ match }: NextMatchPanelProps) {
                         sx={{ ml: 1 }}
                       />
                     )}
+                    {renderParticipantAction?.(match.id, participant)}
                   </Stack>
                 );
               })}

@@ -49,11 +49,12 @@ export const updateParticipantStatusResolver: GraphQLFieldResolver<
     if (
       context.user.role !== 'referee' &&
       context.user.role !== 'field-head-queuer' &&
-      context.user.role !== 'head-referee'
+      context.user.role !== 'head-referee' &&
+      context.user.role !== 'field-manager'
     ) {
       throw new MutationError(
         MutationErrorCode.FORBIDDEN,
-        'User must have referee or head-referee or field-head-queuer role'
+        'User must have referee or head-referee or field-head-queuer or field-manager role'
       );
     }
 
