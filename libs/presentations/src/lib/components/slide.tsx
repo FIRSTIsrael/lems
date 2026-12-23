@@ -7,6 +7,7 @@ import { ActivationThresholds, useCollectSteps } from '../hooks/use-steps';
 import { GOTO_FINAL_STEP } from '../hooks/use-deck-state';
 import { SlideId, DeckContext } from './deck';
 import { SlideScaler } from './slide-scaler';
+import { DISPLAY_COLORS, DisplayHeader } from './display';
 
 export type SlideContextType = {
   slideId: SlideId;
@@ -133,16 +134,14 @@ export const Slide: React.FC<SlideProps> = ({
                 top: 0,
                 height: '100%',
                 width: '100%',
-                backgroundImage: chromaKey
-                  ? 'none'
-                  : 'url(/assets/audience-display/audience-display-background.webp)',
-                backgroundColor: chromaKey ? '#ff00ff' : 'transparent',
-                backgroundRepeat: 'no-repeat',
-                backgroundSize: 'cover',
+                backgroundColor: chromaKey ? DISPLAY_COLORS.chroma : 'transparent',
                 overflow: 'hidden'
               }}
             >
-              <SlideScaler>{children}</SlideScaler>
+              <SlideScaler>
+                <DisplayHeader />
+                {children}
+              </SlideScaler>
             </div>,
             slidePortalNode
           )}

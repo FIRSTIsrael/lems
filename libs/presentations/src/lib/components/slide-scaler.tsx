@@ -32,6 +32,7 @@ export const SlideScaler: React.FC<SlideScalerProps> = ({ children, ...props }) 
     >
       <div
         style={{
+          position: 'relative',
           width: DEFAULT_WIDTH,
           height: DEFAULT_HEIGHT,
           transform: `scale(${scale})`,

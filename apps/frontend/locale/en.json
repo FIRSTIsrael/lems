@@ -1674,9 +1674,9 @@
   },
   "awards-presentation": {
     "title-slide": "Awards Ceremony",
-    "place": "Place {place}",
-    "awarded-to-team": "Awarded to Team",
-    "awarded-to": "Awarded to",
+    "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} Place",
+    "awarded-to-team": "Is Awarded to Team",
+    "awarded-to": "Is Awarded to",
     "advancing-teams": "Advancing Teams",
     "prize": "{name} Award"
   },

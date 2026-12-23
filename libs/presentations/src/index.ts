@@ -9,7 +9,8 @@ export {
   TitleSlide,
   AwardWinnerSlide,
   AdvancingTeamsSlide,
-  ImageSlide
+  ImageSlide,
+  getTeamLine
 } from './lib/components/slides';
 export type {
   TeamWinner,

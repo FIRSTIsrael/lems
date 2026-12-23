@@ -32,11 +32,10 @@ export const AwardsPresentationDisplay: React.FC<AwardsPresentationDisplayProps>
       getAwardName: getName,
       getAwardDescription: getDescription,
       awardTranslation: (name: string) => t('prize', { name }),
-      awardSectionTitle: t('title-slide'),
-      edition
+      awardSectionTitle: t('title-slide')
     });
     return slides;
-  }, [awards, awardWinnerSlideStyle, getName, getDescription, t, edition]);
+  }, [awards, awardWinnerSlideStyle, getName, getDescription, t]);
 
   // Calculate total slides
   const totalSlides = useMemo(() => {
@@ -87,6 +86,7 @@ export const AwardsPresentationDisplay: React.FC<AwardsPresentationDisplayProps>
             label={nextSlideLabel}
             deckRef={previewDeckRef}
             initialState={endOfNextSlide(presentationState)}
+            skipDelays
             awardSlides={awardSlides}
           />
         )}
