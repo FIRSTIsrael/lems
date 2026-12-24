@@ -971,9 +971,8 @@
         "description": "Select which display to show on the audience screen",
         "modes": {
           "scoreboard": "Scoreboard",
-          "match-preview": "Match Preview",
           "sponsors": "Sponsors",
-          "logo": "Season Logo",
+          "logo": "Welcome",
           "message": "Message",
           "awards": "Awards"
         },
@@ -987,14 +986,10 @@
           "close": "Close",
           "sections": {
             "message": "Message Settings",
-            "scoreboard": "Scoreboard Settings",
             "awards": "Awards Settings"
           },
           "fields": {
             "message-placeholder": "Enter message text",
-            "show-active-match": "Show Current Match",
-            "show-previous-match": "Show Previous Match",
-            "show-sponsors-row": "Show Sponsors Row",
             "award-winner-slide-style": "Award Winner Slide Style",
             "award-slide-style-chroma": "Chroma Key (Green Screen)",
             "award-slide-style-full": "Full Screen",
@@ -1195,25 +1190,32 @@
     },
     "audience-display": {
       "settings": "Settings",
-      "match-preview": {
-        "round": "Round",
-        "match": "Match",
-        "table": "Table"
+      "event-supporters": "Event Supporters:",
+      "welcome": {
+        "title": "WELCOME TEAMS!",
+        "teams": "Teams"
+      },
+      "sponsors": {
+        "title": "<i>FIRST</i>® LEGO® League Global Sponsors",
+        "subtitle": "Challenge division sponsors"
       },
       "scoreboard": {
-        "current-match": "Current Match",
+        "current-match": "Current Match: <number></number>",
         "test-match": "Test Match",
         "no-match": "-",
-        "previous-match": {
-          "title": "Previous Match",
-          "match": "Match",
-          "disclaimer": "Scores are not final and may change at any time",
+        "results-title": "Results for Match <number></number>",
+        "full-results": "See full results online!",
+        "points": "Points",
+        "to-be-determined": "TBD",
+        "rank": "Rank",
+        "rank-label": "RANK:",
+        "match-round": "Match <number></number>:",
+        "practice": "Practice:",
+        "practice-round": "Practice <number></number>:",
+        "badges": {
+          "max": "Team’s Max",
+          "not-final": "Not Final",
           "under-review": "Under Review"
-        },
-        "scores-table": {
-          "rank": "Rank",
-          "team": "Team",
-          "highest-score": "Highest Score"
         }
       }
     },
@@ -1674,9 +1676,9 @@
   },
   "awards-presentation": {
     "title-slide": "Awards Ceremony",
-    "place": "Place {place}",
-    "awarded-to-team": "Awarded to Team",
-    "awarded-to": "Awarded to",
+    "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} Place",
+    "awarded-to-team": "Is Awarded to Team",
+    "awarded-to": "Is Awarded to",
     "advancing-teams": "Advancing Teams",
     "prize": "{name} Award"
   },

@@ -2,6 +2,8 @@
 
 import { createContext, useEffect, useId, useState, forwardRef, useImperativeHandle } from 'react';
 import { useCollectSlides } from '../hooks/use-slides';
+import { Scenery } from './display';
+import { SlideScaler } from './slide-scaler';
 import useDeckState, { DeckStateAndActions, DeckView } from '../hooks/use-deck-state';
 
 export type SlideId = string | number;
@@ -13,6 +15,7 @@ export type DeckContextType = {
   navigationDirection: number;
   slidePortalNode: HTMLDivElement;
   initialized: boolean;
+  skipDelays: boolean;
   activeView: {
     slideId: SlideId;
     slideIndex: number;
@@ -36,6 +39,8 @@ export interface DeckProps {
   id?: string | number;
   initialState: DeckView;
   enableReinitialize?: boolean;
+  /** Show content that normally appears after a delay right away, e.g. in previews */
+  skipDelays?: boolean;
   onViewUpdate?: (newView: DeckView) => void;
   children?: React.ReactNode;
 }
@@ -49,6 +54,7 @@ export const Deck = forwardRef<DeckRef, DeckProps>(
         stepIndex: 0
       },
       enableReinitialize = false,
+      skipDelays = false,
       onViewUpdate,
       children
     },
@@ -133,6 +139,7 @@ export const Deck = forwardRef<DeckRef, DeckProps>(
           navigationDirection,
           slidePortalNode: slidePortalNode!,
           initialized: fullyInitialized,
+          skipDelays,
           activeView: {
             ...activeView,
             slideId: activeSlideId
@@ -148,10 +155,12 @@ export const Deck = forwardRef<DeckRef, DeckProps>(
           cancelTransition
         }}
       >
-        <div
-          ref={setSlidePortalNode}
-          style={{ position: 'relative', width: '100%', height: '100%', flex: 1, minHeight: 0 }}
-        />
+        <div style={{ position: 'relative', width: '100%', height: '100%', flex: 1, minHeight: 0 }}>
+          <SlideScaler sx={{ position: 'absolute', inset: 0 }}>
+            <Scenery variant="low" />
+          </SlideScaler>
+          <div ref={setSlidePortalNode} style={{ position: 'absolute', inset: 0 }} />
+        </div>
         <div ref={setPlaceholderContainer} style={{ display: 'none' }}>
           {children}
         </div>

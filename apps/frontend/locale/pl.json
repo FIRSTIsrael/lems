@@ -970,9 +970,8 @@
         "description": "Wybierz, który widok wyświetlić na ekranie dla publiczności",
         "modes": {
           "scoreboard": "Tabela wyników",
-          "match-preview": "Podgląd meczu",
           "sponsors": "Sponsorzy",
-          "logo": "Logo sezonu",
+          "logo": "Powitanie",
           "message": "Wiadomość",
           "awards": "Nagrody"
         },
@@ -986,14 +985,10 @@
           "close": "Zamknij",
           "sections": {
             "message": "Ustawienia wiadomości",
-            "scoreboard": "Ustawienia tabeli wyników",
             "awards": "Ustawienia nagród"
           },
           "fields": {
             "message-placeholder": "Wpisz treść wiadomości",
-            "show-active-match": "Pokaż aktualny mecz",
-            "show-previous-match": "Pokaż poprzedni mecz",
-            "show-sponsors-row": "Pokaż pasek sponsorów",
             "award-winner-slide-style": "Styl slajdu zwycięzcy",
             "award-slide-style-chroma": "Chroma key (zielone tło)",
             "award-slide-style-full": "Pełny ekran",
@@ -1194,25 +1189,32 @@
     },
     "audience-display": {
       "settings": "Ustawienia",
-      "match-preview": {
-        "round": "Runda",
-        "match": "Mecz",
-        "table": "Stół"
+      "event-supporters": "Partnerzy wydarzenia:",
+      "welcome": {
+        "title": "WITAMY DRUŻYNY!",
+        "teams": "Drużyny"
+      },
+      "sponsors": {
+        "title": "Globalni sponsorzy <i>FIRST</i>® LEGO® League",
+        "subtitle": "Sponsorzy kategorii Challenge"
       },
       "scoreboard": {
-        "current-match": "Aktualny mecz",
+        "current-match": "Aktualny mecz: <number></number>",
         "test-match": "Mecz testowy",
         "no-match": "-",
-        "previous-match": {
-          "title": "Poprzedni mecz",
-          "match": "Mecz",
-          "disclaimer": "Wyniki nie są ostateczne i mogą ulec zmianie",
-          "under-review": "W trakcie weryfikacji"
-        },
-        "scores-table": {
-          "rank": "Miejsce",
-          "team": "Drużyna",
-          "highest-score": "Najwyższy wynik"
+        "results-title": "Wyniki meczu <number></number>",
+        "full-results": "Pełne wyniki online!",
+        "points": "pkt",
+        "to-be-determined": "–",
+        "rank": "Miejsce",
+        "rank-label": "MIEJSCE:",
+        "match-round": "Mecz <number></number>:",
+        "practice": "Trening:",
+        "practice-round": "Trening <number></number>:",
+        "badges": {
+          "max": "Rekord drużyny",
+          "not-final": "Wstępny",
+          "under-review": "W ocenie"
         }
       }
     },

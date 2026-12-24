@@ -1,76 +1,68 @@
 'use client';
 
-import React from 'react';
-import { Stack, Typography, Paper } from '@mui/material';
-import { Slide } from '../slide';
+import React, { useContext } from 'react';
+import { motion } from 'motion/react';
+import { DeckContext } from '../deck';
+import { FitText } from '../display';
+import { Slide, SlideContext } from '../slide';
+import { AwardPanel } from './award-panel';
+
+const DESCRIPTION_DELAY_SECONDS = 1.5;
 
 interface TitleSlideProps {
   primary: string;
-  secondary?: string | React.ReactNode;
-  divisionColor?: string;
-  awardId?: string;
+  secondary?: React.ReactNode;
 }
 
-export const TitleSlide: React.FC<TitleSlideProps> = ({ primary, secondary, divisionColor }) => {
-  return (
-    <Slide>
-      <Stack
-        direction="column"
-        spacing={6}
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100%',
-          width: '100%',
-          px: 4,
-          textAlign: 'center',
-          position: 'relative'
-        }}
-      >
-        <Paper
-          elevation={8}
-          sx={{
-            borderRadius: 3,
-            px: 12,
-            py: 10,
-            width: '90%',
-            maxWidth: '1000px',
-            backgroundColor: 'white',
-            boxShadow: divisionColor
-              ? `0 20px 40px ${divisionColor}40, 0 0 60px ${divisionColor}20`
-              : '0 20px 40px rgba(0, 0, 0, 0.15)',
-            border: divisionColor ? `3px solid ${divisionColor}` : 'none'
-          }}
-        >
-          <Stack direction="column" spacing={4}>
-            <Typography
-              variant="h1"
-              sx={{
-                fontSize: '5.5rem',
-                fontWeight: 900,
-                color: 'black',
-                letterSpacing: '-0.02em',
-                lineHeight: 1.2
-              }}
-            >
-              {primary}
-            </Typography>
+/** Fades its content in by itself, a moment after the slide is shown. */
+const DelayedDescription: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isSlideActive } = useContext(SlideContext);
+  const { skipDelays } = useContext(DeckContext);
+  const delay = skipDelays ? 0 : DESCRIPTION_DELAY_SECONDS;
 
-            {secondary && (
-              <Typography
-                sx={{
-                  fontSize: '2.5rem',
-                  color: 'text.secondary',
-                  fontWeight: 600,
-                  lineHeight: 1.4
-                }}
-              >
-                {secondary}
-              </Typography>
-            )}
-          </Stack>
-        </Paper>
-      </Stack>
-    </Slide>
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: isSlideActive ? 1 : 0 }}
+      transition={isSlideActive ? { delay, duration: skipDelays ? 0 : 0.6 } : { duration: 0 }}
+      style={{ height: '100%' }}
+    >
+      {children}
+    </motion.div>
   );
 };
+
+export const TitleSlide: React.FC<TitleSlideProps> = ({ primary, secondary }) => (
+  <Slide>
+    {secondary ? (
+      <AwardPanel title={primary}>
+        <DelayedDescription>
+          <FitText
+            max={42}
+            min={26}
+            lines={7}
+            sx={{ height: '100%', color: '#fff', lineHeight: 1.26 }}
+          >
+            {secondary}
+          </FitText>
+        </DelayedDescription>
+      </AwardPanel>
+    ) : (
+      <AwardPanel>
+        <FitText
+          max={88}
+          min={44}
+          lines={2}
+          sx={{
+            height: '100%',
+            color: '#fff',
+            textAlign: 'center',
+            lineHeight: 1.2
+          }}
+        >
+          {primary}
+        </FitText>
+      </AwardPanel>
+    )}
+  </Slide>
+);

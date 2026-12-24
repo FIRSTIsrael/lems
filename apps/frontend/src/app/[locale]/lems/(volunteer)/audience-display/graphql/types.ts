@@ -1,7 +1,6 @@
 import { AwardsPresentation } from '@lems/database';
 
-export type AudienceDisplayScreen =
-  'scoreboard' | 'match_preview' | 'sponsors' | 'logo' | 'message' | 'awards';
+export type AudienceDisplayScreen = 'scoreboard' | 'sponsors' | 'logo' | 'message' | 'awards';
 
 export interface AudienceDisplayState {
   activeDisplay: AudienceDisplayScreen;
@@ -30,7 +29,6 @@ export interface Award {
   place: number;
   type: 'PERSONAL' | 'TEAM';
   isOptional: boolean;
-  divisionColor?: string;
   winner?: PersonalWinner | TeamWinner | null;
 }
 
@@ -38,6 +36,7 @@ export interface AudienceDisplayData {
   division: {
     id: string;
     awardsAssigned: boolean;
+    teams: { id: string }[];
     field: {
       audienceDisplay: AudienceDisplayState | null;
     };

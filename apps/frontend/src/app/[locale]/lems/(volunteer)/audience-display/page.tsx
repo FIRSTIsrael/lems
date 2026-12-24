@@ -6,10 +6,9 @@ import { useEvent } from '../components/event-context';
 import useKeyboardShortcut from '../hooks/use-keyboard-shortcut';
 import { usePageData } from '../hooks/use-page-data';
 import { AudienceDisplayProvider } from './components/audience-display-context';
-import { LogoDisplay } from './components/logo-display';
+import { WelcomeDisplay } from './components/welcome-display';
 import { MessageDisplay } from './components/message-display';
 import { SponsorsDisplay } from './components/sponsors-display';
-import { MatchPreviewDisplay } from './components/match-preview/match-preview-display';
 import { ScoreboardDisplay } from './components/scoreboard/scoreboard-display';
 import { AwardsDisplay } from './components/awards/awards-display';
 import { SettingsModal } from './components/settings';
@@ -24,7 +23,7 @@ import {
 import { createPresentationUpdatedSubscription } from './components/awards/graphql';
 
 export default function AudienceDisplayPage() {
-  const { currentDivision } = useEvent();
+  const { currentDivision, eventName } = useEvent();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   console.log('Ctrl + Shift + L to open settings.');
@@ -97,7 +96,12 @@ export default function AudienceDisplayPage() {
         })
         .filter((award): award is NonNullable<typeof award> => award !== undefined);
 
-      return { displayState, awards, awardsAssigned };
+      return {
+        displayState,
+        awards,
+        awardsAssigned,
+        teamCount: rawData.division.teams.length
+      };
     },
     subscriptions
   );
@@ -119,18 +123,28 @@ export default function AudienceDisplayPage() {
         awards={data.awards}
         awardsAssigned={data.awardsAssigned}
       >
-        <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
+        <Box
+          sx={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            userSelect: 'none',
+            pointerEvents: 'none'
+          }}
+        >
           <DisplayModeTransition activeDisplay={activeDisplay}>
             {display => {
               switch (display) {
                 case 'logo':
-                  return <LogoDisplay />;
+                  return <WelcomeDisplay eventName={eventName} teamCount={data.teamCount} />;
                 case 'message':
-                  return <MessageDisplay />;
+                  return (
+                    <MessageDisplay
+                      message={(data.displayState.settings?.message?.value as string) ?? ''}
+                    />
+                  );
                 case 'sponsors':
                   return <SponsorsDisplay />;
-                case 'match_preview':
-                  return <MatchPreviewDisplay />;
                 case 'scoreboard':
                   return <ScoreboardDisplay />;
                 case 'awards':
@@ -139,9 +153,7 @@ export default function AudienceDisplayPage() {
                       awards={data.awards}
                       awardWinnerSlideStyle={
                         (data.displayState.settings?.awards?.awardWinnerSlideStyle as
-                          | 'chroma'
-                          | 'full'
-                          | 'both') || 'both'
+                          'chroma' | 'full' | 'both') || 'both'
                       }
                     />
                   );

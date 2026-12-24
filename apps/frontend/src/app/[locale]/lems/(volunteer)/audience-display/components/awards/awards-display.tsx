@@ -9,11 +9,10 @@ import { Award } from '../../graphql';
 export interface AwardsDisplayProps {
   awards: Award[];
   awardWinnerSlideStyle?: AwardWinnerSlideStyle;
-  divisionColor?: string;
 }
 
 export const AwardsDisplay = forwardRef<DeckRef, AwardsDisplayProps>(
-  ({ awards, awardWinnerSlideStyle = 'both', divisionColor }, ref) => {
+  ({ awards, awardWinnerSlideStyle = 'both' }, ref) => {
     const { awardsAssigned, presentationState } = useAwardsPresentationContext();
     const edition = useEdition();
 
@@ -25,12 +24,10 @@ export const AwardsDisplay = forwardRef<DeckRef, AwardsDisplayProps>(
         buildAwardsSlides(awards, awardWinnerSlideStyle, {
           getAwardName: getName,
           getAwardDescription: getDescription,
-          divisionColor,
           awardTranslation: (name: string) => t('prize', { name }),
-          awardSectionTitle: t('title-slide'),
-          edition
+          awardSectionTitle: t('title-slide')
         }),
-      [awards, awardWinnerSlideStyle, getName, getDescription, divisionColor, t, edition]
+      [awards, awardWinnerSlideStyle, getName, getDescription, t]
     );
 
     if (!awardsAssigned) {

@@ -9,13 +9,15 @@ interface SlideDisplayProps {
   deckRef: React.RefObject<DeckRef>;
   initialState: DeckView;
   awardSlides: React.ReactNode[];
+  skipDelays?: boolean;
 }
 
 export const SlideDisplay: React.FC<SlideDisplayProps> = ({
   label,
   deckRef,
   initialState,
-  awardSlides
+  awardSlides,
+  skipDelays
 }) => {
   const theme = useTheme();
 
@@ -67,7 +69,12 @@ export const SlideDisplay: React.FC<SlideDisplayProps> = ({
             flexDirection: 'column'
           }}
         >
-          <Deck ref={deckRef} initialState={initialState} enableReinitialize={true}>
+          <Deck
+            ref={deckRef}
+            initialState={initialState}
+            enableReinitialize={true}
+            skipDelays={skipDelays}
+          >
             {awardSlides}
           </Deck>
         </div>

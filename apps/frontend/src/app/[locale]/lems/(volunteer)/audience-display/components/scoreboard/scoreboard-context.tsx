@@ -1,10 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, useMemo } from 'react';
-import { FieldData } from './graphql';
+import { FieldData, Match } from './graphql';
 
 interface ScoreboardContextValue extends FieldData {
-  previousMatch: string | null;
+  previousMatch: Match | null;
 }
 
 const ScoreboardContext = createContext<ScoreboardContextValue | undefined>(undefined);
@@ -17,8 +17,9 @@ export const ScoreboardProvider: React.FC<ScoreboardProviderProps> = ({ fieldDat
   const previousMatch = useMemo(() => {
     const matches = [...fieldData.matches].reverse();
     return (
-      matches.find(match => match.status === 'completed' && match.stage === fieldData.currentStage)
-        ?.id || null
+      matches.find(
+        match => match.status === 'completed' && match.stage === fieldData.currentStage
+      ) ?? null
     );
   }, [fieldData.matches, fieldData.currentStage]);
 

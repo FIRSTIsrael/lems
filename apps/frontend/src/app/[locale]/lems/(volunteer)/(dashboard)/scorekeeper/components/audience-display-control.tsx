@@ -13,7 +13,6 @@ import {
 } from '@mui/material';
 import {
   LeaderboardRounded,
-  VisibilityRounded,
   BusinessRounded,
   ImageRounded,
   AnnouncementRounded,
@@ -106,12 +105,6 @@ export function AudienceDisplayControl() {
               <LeaderboardRounded sx={{ fontSize: '1.15rem' }} />
               <Typography variant="caption" sx={{ fontWeight: 600 }}>
                 {t('modes.scoreboard')}
-              </Typography>
-            </ToggleButton>
-            <ToggleButton value="match_preview" aria-label="match-preview">
-              <VisibilityRounded sx={{ fontSize: '1.15rem' }} />
-              <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                {t('modes.match-preview')}
               </Typography>
             </ToggleButton>
             <ToggleButton value="sponsors" aria-label="sponsors">
