@@ -56,7 +56,7 @@
     "graphql": "^17.1.0",
     "graphql-ws": "^6.5.0",
     "idb": "^8.0.4",
-    "ioredis": "^6.1.1",
+    "ioredis": "^6.2.0",
     "jsonwebtoken": "^9.0.3",
     "kysely": "^0.29.9",
     "mongodb": "^7.10.0",
