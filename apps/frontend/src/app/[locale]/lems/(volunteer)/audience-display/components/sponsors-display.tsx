@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'motion/react';
+import { RichText } from '@lems/localization';
 import { DISPLAY_COLORS, FitText, Scenery } from '@lems/presentations';
 import { useRotatingIndex } from '../hooks/use-rotating-index';
 import sponsorImages from '../../../../../../../public/assets/audience-display/sponsors';
@@ -28,7 +29,7 @@ export const SponsorsDisplay = () => {
       <Scenery variant="low" />
       <Box sx={{ position: 'absolute', insetInlineStart: 243, top: 159, width: 1435 }}>
         <FitText max={66} min={40} sx={heading}>
-          {t('title')}
+          <RichText>{tags => t.rich('title', tags)}</RichText>
         </FitText>
         <FitText max={66} min={40} sx={heading}>
           {t('subtitle')}
