@@ -103,7 +103,10 @@ export const CalendarHeader: React.FC<{ division: Division }> = ({ division }) =
       );
 
       if (!response.ok) {
-        throw new Error(response.statusText);
+        // The scheduler explains failures in `detail`, the backend in `error`
+        const body = response.error as { detail?: unknown; error?: unknown } | null;
+        const reason = body?.detail ?? body?.error;
+        throw new Error(typeof reason === 'string' ? reason : response.statusText);
       }
 
       setNotification({ variant: 'success', message: t('generate.success'), show: true });

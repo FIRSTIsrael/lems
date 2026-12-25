@@ -1,6 +1,6 @@
 from typing import Literal, Optional
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from models.validator import ValidatorData
 
@@ -26,6 +26,8 @@ class SchedulerRequest(BaseModel):
     judging_start: datetime
     judging_session_length_seconds: int
     judging_cycle_time_seconds: int
+
+    min_time_between_events_seconds: int = Field(ge=0)
 
     breaks: list[Break]
     timezone: str = "UTC"

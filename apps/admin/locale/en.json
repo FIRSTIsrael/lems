@@ -1015,7 +1015,8 @@
             "ranking-cycle-time": "Ranking Match cycle time",
             "judging-session-cycle-time": "Judging Session cycle time",
             "match-length": "Match length",
-            "judging-session-length": "Judging Session length"
+            "judging-session-length": "Judging Session length",
+            "min-time-between-events": "Minimum time between events"
           }
         },
         "calendar": {
