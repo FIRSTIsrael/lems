@@ -241,7 +241,7 @@ export const GPSelector: React.FC<GPSelectorProps> = ({ disabled = false }) => {
         </Table>
       </TableContainer>
       {requiresHeadRefereeApproval && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', pt: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', pt: 2 }}>
           <FormControlLabel
             control={
               <Checkbox
