@@ -1346,6 +1346,8 @@
         "level-4": "EXCEEDS",
         "notes-placeholder-2": "Explain why you gave the team a DEVELOPING score",
         "notes-placeholder-4": "Explain why you gave the team an EXCEEDS score",
+        "head-referee-approval-2": "The head referee has seen and approved the DEVELOPING score I gave the team",
+        "head-referee-approval-4": "The head referee has seen and approved the EXCEEDS score I gave the team",
         "submit-button": "Submit",
         "back-to-scores": "Back to scores"
       },
