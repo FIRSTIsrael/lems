@@ -1075,7 +1075,8 @@
             "ranking-cycle-time": "Czas cyklu rund rankingowych",
             "judging-session-cycle-time": "Czas cyklu sesji sędziowskich",
             "match-length": "Czas trwania meczu",
-            "judging-session-length": "Czas trwania sesji sędziowskiej"
+            "judging-session-length": "Czas trwania sesji sędziowskiej",
+            "min-time-between-events": "Minimalny czas między wydarzeniami"
           }
         },
         "calendar": {

@@ -1015,7 +1015,8 @@
             "ranking-cycle-time": "מחזור משחקי דירוג",
             "judging-session-cycle-time": "מחזור מפגש שיפוט",
             "match-length": "אורך מקצה",
-            "judging-session-length": "אורך מפגש שיפוט"
+            "judging-session-length": "אורך מפגש שיפוט",
+            "min-time-between-events": "זמן מינימלי בין אירועים"
           }
         },
         "calendar": {

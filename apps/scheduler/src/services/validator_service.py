@@ -13,7 +13,6 @@ from models.validator import (
 from models.errors import ValidatorError
 from models.requests import SchedulerRequest, Break
 from repository.lems_repository import LemsRepository
-from config import MIN_MINUTES_BETWEEN_EVENTS
 
 logger = logging.getLogger("lems.scheduler")
 
@@ -26,7 +25,7 @@ class ValidatorService:
         self.team_count = len(self.lems_repository.get_teams())
         self._sessions = self._get_sessions()
         self._matches = self._get_matches()
-        self.padding = timedelta(minutes=MIN_MINUTES_BETWEEN_EVENTS)
+        self.padding = timedelta(seconds=request.min_time_between_events_seconds)
 
     @property
     def sessions(self) -> list[ValidatorSession]:
