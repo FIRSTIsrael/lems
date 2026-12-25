@@ -87,8 +87,9 @@ export function DivisionStep() {
             }}
           />
         )}
-        renderOption={(props, option) => (
+        renderOption={({ key, ...props }, option) => (
           <Box
+            key={key}
             component="li"
             {...props}
             sx={{
