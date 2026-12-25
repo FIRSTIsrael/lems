@@ -1345,6 +1345,8 @@
         "level-4": "EXCEEDS",
         "notes-placeholder-2": "Wyjaśnij, dlaczego przyznałeś drużynie ocenę DEVELOPING",
         "notes-placeholder-4": "Wyjaśnij, dlaczego przyznałeś drużynie ocenę EXCEEDS",
+        "head-referee-approval-2": "Sędzia główny widział i zatwierdził ocenę DEVELOPING przyznaną drużynie",
+        "head-referee-approval-4": "Sędzia główny widział i zatwierdził ocenę EXCEEDS przyznaną drużynie",
         "submit-button": "Prześlij",
         "back-to-scores": "Wróć do wyników"
       },
