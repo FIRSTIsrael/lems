@@ -1058,6 +1058,7 @@
       "slots": {
         "second-team-selected": "קבוצה שנייה נבחרה",
         "select-second-team-instruction": "בחרו משבצת קבוצה נוספת להעברה או החלפה",
+        "select-missing-team-instruction": "בחרו קבוצה חסרה מהרשימה למעלה כדי לשבץ אותה במשבצת זו",
         "team-schedule": "לוח זמנים של הקבוצה",
         "missing-teams": {
           "title": "קבוצות חסרות בלוח הזמנים",

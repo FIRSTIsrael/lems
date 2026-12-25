@@ -155,13 +155,29 @@ export function isSlotDisabled(
   division: TournamentManagerData['division']
 ): boolean {
   const isCurrentSlot =
-    (slot.type === 'match' && selectedSlot?.participantId === slot.participantId) ||
-    (slot.type === 'session' && selectedSlot?.sessionId === slot.sessionId);
+    (slot.type === 'match' &&
+      !!slot.participantId &&
+      selectedSlot?.participantId === slot.participantId) ||
+    (slot.type === 'session' && !!slot.sessionId && selectedSlot?.sessionId === slot.sessionId);
 
   if (isCurrentSlot) return false;
 
-  // Disable empty slots when looking for a source
-  if (!selectedSlot && !slot.team) return true;
+  // Empty field slots can be selected to assign a missing team
+  if (!selectedSlot && !slot.team) {
+    return (
+      slot.type !== 'match' ||
+      !slot.participantId ||
+      !isValidDestination(slot, SourceType.MISSING_TEAM, division)
+    );
+  }
+
+  if (selectedSlot && !selectedSlot.team) return true;
+
+  if (
+    (slot.type === 'match' && !slot.participantId) ||
+    (slot.type === 'session' && !slot.sessionId)
+  )
+    return true;
 
   // Disable destinations that have the same team ID as the source
   if (selectedSlot && hasSameTeamId(selectedSlot, slot)) return true;

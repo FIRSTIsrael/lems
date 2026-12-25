@@ -1059,6 +1059,7 @@
       "slots": {
         "second-team-selected": "Wybrano drugą drużynę",
         "select-second-team-instruction": "Wybierz inny slot drużyny, aby przenieść lub zastąpić",
+        "select-missing-team-instruction": "Wybierz brakującą drużynę powyżej, aby przypisać ją do tego miejsca",
         "team-schedule": "Harmonogram drużyny",
         "missing-teams": {
           "title": "Drużyny brakujące w harmonogramie",

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useMemo, useReducer, ReactNode, useState } from 'react';
+import { createContext, useContext, useMemo, useReducer, ReactNode } from 'react';
 import type { TournamentManagerData } from './graphql';
 import type { SlotInfo } from './components/types';
 import { SourceType } from './components/types';
@@ -130,11 +130,8 @@ interface TournamentManagerProviderProps {
 
 export function TournamentManagerProvider({ children, division }: TournamentManagerProviderProps) {
   const [state, dispatch] = useReducer(tournamentManagerReducer, initialState);
-  const [error, setError] = useState<string | null>(null);
-  const { handleMove, handleReplace, assignTeamToSlot, clearTeam } = useTeamOperations(
-    division.id,
-    division
-  );
+  const { handleMove, handleReplace, assignTeamToSlot, clearTeam, error, setError } =
+    useTeamOperations(division.id, division);
 
   const operations: TournamentManagerOperations = useMemo(
     () => ({

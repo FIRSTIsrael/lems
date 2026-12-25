@@ -60,19 +60,23 @@ export function TeamSelectionDrawer({
 
           <Divider />
 
-          <FieldMatchesList
-            division={division}
-            slot={selectedSlot}
-            isMobile={isMobile}
-            matches={division.field.matches}
-          />
+          {selectedSlot.team && (
+            <>
+              <FieldMatchesList
+                division={division}
+                slot={selectedSlot}
+                isMobile={isMobile}
+                matches={division.field.matches}
+              />
 
-          <JudgingSessionsList
-            division={division}
-            slot={selectedSlot}
-            isMobile={isMobile}
-            sessions={division.judging.sessions}
-          />
+              <JudgingSessionsList
+                division={division}
+                slot={selectedSlot}
+                isMobile={isMobile}
+                sessions={division.judging.sessions}
+              />
+            </>
+          )}
 
           {secondSlot && (
             <>
@@ -103,7 +107,11 @@ export function TeamSelectionDrawer({
                   textAlign: 'center'
                 }}
               >
-                {t('slots.select-second-team-instruction')}
+                {t(
+                  selectedSlot.team
+                    ? 'slots.select-second-team-instruction'
+                    : 'slots.select-missing-team-instruction'
+                )}
               </Typography>
             </Box>
           )}

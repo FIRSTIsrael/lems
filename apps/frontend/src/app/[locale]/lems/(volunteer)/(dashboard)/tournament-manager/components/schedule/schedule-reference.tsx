@@ -61,11 +61,12 @@ export function ScheduleReference() {
   const handleTeamClick = useCallback(
     (team: TournamentManagerData['division']['teams'][0]) => {
       const slot = createMissingTeamSlot(team, activeTab);
+      const emptySlot = selectedSlot?.type === 'match' && !selectedSlot.team ? selectedSlot : null;
       dispatch({ type: 'SELECT_SLOT', payload: slot });
       dispatch({ type: 'SET_SOURCE_TYPE', payload: SourceType.MISSING_TEAM });
-      dispatch({ type: 'SELECT_SECOND_SLOT', payload: null });
+      dispatch({ type: 'SELECT_SECOND_SLOT', payload: emptySlot });
     },
-    [activeTab, dispatch]
+    [activeTab, selectedSlot, dispatch]
   );
 
   const handleMoveClick = useCallback(async () => {
