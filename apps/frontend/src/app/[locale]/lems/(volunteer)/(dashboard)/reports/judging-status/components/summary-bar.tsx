@@ -1,0 +1,71 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Box, LinearProgress, Paper, Stack, Typography } from '@mui/material';
+import { formatDuration, useJudgingStatus } from '../judging-status-context';
+
+interface StatProps {
+  label: string;
+  value: string;
+  color?: string;
+  children?: React.ReactNode;
+}
+
+const Stat: React.FC<StatProps> = ({ label, value, color = 'text.primary', children }) => (
+  <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+    <Typography
+      variant="caption"
+      sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}
+    >
+      {label}
+    </Typography>
+    <Typography dir="ltr" sx={{ fontWeight: 800, fontSize: '1.75rem', lineHeight: 1.1, color }}>
+      {value}
+    </Typography>
+    {children}
+  </Stack>
+);
+
+export const SummaryBar: React.FC = () => {
+  const t = useTranslations('pages.judging-status.summary');
+  const { rooms, summary, now } = useJudgingStatus();
+  const { inSession, late, notArrived, completed, total, averageDelay } = summary;
+
+  return (
+    <Paper sx={{ p: { xs: 2, md: 3 } }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(6, 1fr)' },
+          gap: 3
+        }}
+      >
+        <Stat label={t('time')} value={now.format('HH:mm:ss')} />
+        <Stat label={t('in-session')} value={`${inSession}/${rooms.length}`} color="primary.main" />
+        <Stat label={t('late')} value={`${late}`} color={late > 0 ? 'warning.main' : undefined} />
+        <Stat
+          label={t('not-arrived')}
+          value={`${notArrived}`}
+          color={notArrived > 0 ? 'error.main' : undefined}
+        />
+        <Stat
+          label={t('average-delay')}
+          value={
+            averageDelay === null
+              ? '—'
+              : `${averageDelay > 0 ? '+' : averageDelay < 0 ? '-' : ''}${formatDuration(averageDelay)}`
+          }
+          color={averageDelay !== null && averageDelay > 120 ? 'error.main' : undefined}
+        />
+        <Stat label={t('completed')} value={`${completed}/${total}`} color="success.main">
+          <LinearProgress
+            variant="determinate"
+            color="success"
+            value={total > 0 ? (completed / total) * 100 : 0}
+            sx={{ height: 6, borderRadius: 3 }}
+          />
+        </Stat>
+      </Box>
+    </Paper>
+  );
+};

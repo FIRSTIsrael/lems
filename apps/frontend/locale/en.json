@@ -870,42 +870,59 @@
     },
     "judging-status": {
       "page-title": "Judging Status",
-      "table": {
+      "room": "Room {name}",
+      "summary": {
         "time": "Time",
-        "room": "Room {name}",
-        "current-round": "Current Round",
-        "next-round": "Next Round",
-        "started-at": "Started at {time}",
-        "ends-at": "Ends at {time}"
+        "in-session": "Rooms in session",
+        "late": "Rooms behind",
+        "not-arrived": "Teams not arrived",
+        "average-delay": "Avg. start delay",
+        "completed": "Sessions completed"
       },
-      "status": {
-        "not-started": "Not Queued",
-        "in-progress": "In Progress",
-        "completed": "Completed",
-        "queued": "Queued",
-        "not-queued": "Not Queued "
+      "room-state": {
+        "in-session": "In session",
+        "overtime": "Overtime",
+        "waiting": "Waiting",
+        "late": "Late start",
+        "done": "Done",
+        "empty": "No sessions"
       },
-      "warnings": {
-        "on-field": "Team is on the field!"
+      "timer": {
+        "remaining": "Time remaining",
+        "overtime": "Overtime",
+        "starts-in": "Starts in",
+        "late-by": "Late by"
       },
-      "not-arrived": "Not arrived",
+      "steps": {
+        "not-arrived": "Not arrived",
+        "called": "Called",
+        "queued": "Queued"
+      },
+      "started-at": "Started at {time}",
+      "scheduled-at": "Scheduled for {time}",
+      "delta-late": "{duration} late",
+      "delta-early": "{duration} early",
+      "up-next": "Up next",
+      "no-more": "No more sessions in this room",
+      "all-done": "All sessions completed",
+      "sessions-progress": "{completed}/{total} sessions",
       "empty-state": {
-        "message": "No judging sessions scheduled",
-        "no-team": "No team assigned"
+        "message": "No judging rooms in this division",
+        "no-sessions": "No sessions scheduled"
       },
       "legend": {
         "title": "Status Legend",
-        "statuses": {
-          "not-queued": "Not Queued",
-          "queued": "Queued",
-          "in-progress": "In Progress",
-          "completed": "Completed"
-        },
+        "room-states": "Room status",
+        "team-steps": "Team readiness (queuing)",
         "descriptions": {
-          "not-queued": "Team has not been called yet",
-          "queued": "Team has been called and is on the way to the judging room",
-          "in-progress": "Session is currently in progress",
-          "completed": "Session has been completed"
+          "waiting": "Next session hasn't started and is still on time",
+          "late": "Scheduled time has passed but the session hasn't started",
+          "in-session": "Session is running",
+          "overtime": "Session is running longer than its scheduled length",
+          "done": "All sessions in the room are completed",
+          "not-arrived": "Team hasn't checked in at the venue yet",
+          "called": "Head queuer called the team to judging",
+          "queued": "Team was brought to the judging room"
         }
       }
     },

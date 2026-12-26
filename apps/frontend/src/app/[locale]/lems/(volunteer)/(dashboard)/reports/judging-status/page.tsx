@@ -2,8 +2,17 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Box, Container, CircularProgress } from '@mui/material';
-import { ResponsiveComponent } from '@lems/shared';
+import {
+  Box,
+  Container,
+  CircularProgress,
+  IconButton,
+  Paper,
+  Stack,
+  Tooltip,
+  Typography
+} from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useEvent } from '../../../components/event-context';
 import { PageHeader } from '../../components/page-header';
 import { usePageData } from '../../../hooks/use-page-data';
@@ -14,30 +23,50 @@ import {
   createJudgingSessionUpdatedSubscription,
   createTeamArrivalSubscription
 } from './graphql';
-import { JudgingStatusProvider } from './judging-status-context';
-import { CountdownHeader } from './components/countdown-header';
-import { JudgingStatusTable } from './components/judging-status-table';
-import { JudgingStatusMobile } from './components/judging-status-mobile';
+import { JudgingStatusProvider, useJudgingStatus } from './judging-status-context';
+import { SummaryBar } from './components/summary-bar';
+import { RoomCard } from './components/room-card';
 import { StatusLegend } from './components/status-legend';
 
 function JudgingStatusContent() {
   const t = useTranslations('pages.judging-status');
+  const { rooms } = useJudgingStatus();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const openLegend = Boolean(anchorEl);
 
   return (
     <>
-      <PageHeader title={t('page-title')} />
-      <CountdownHeader onLegendClick={event => setAnchorEl(event.currentTarget)} />
-      <Box
-        sx={{
-          py: 1,
-          width: '100%'
-        }}
-      >
-        <ResponsiveComponent mobile={<JudgingStatusMobile />} desktop={<JudgingStatusTable />} />
-      </Box>
-      <StatusLegend open={openLegend} anchorEl={anchorEl} onClose={() => setAnchorEl(null)} />
+      <PageHeader title={t('page-title')}>
+        <Tooltip title={t('legend.title')} arrow>
+          <IconButton onClick={event => setAnchorEl(event.currentTarget)} color="primary">
+            <InfoOutlinedIcon />
+          </IconButton>
+        </Tooltip>
+      </PageHeader>
+
+      <Stack spacing={3} sx={{ py: 3 }}>
+        <SummaryBar />
+        {rooms.length === 0 ? (
+          <Paper sx={{ p: 6, textAlign: 'center' }}>
+            <Typography variant="h6" sx={{ color: 'text.secondary' }}>
+              {t('empty-state.message')}
+            </Typography>
+          </Paper>
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gap: 2
+            }}
+          >
+            {rooms.map(status => (
+              <RoomCard key={status.room.id} status={status} />
+            ))}
+          </Box>
+        )}
+      </Stack>
+
+      <StatusLegend open={!!anchorEl} anchorEl={anchorEl} onClose={() => setAnchorEl(null)} />
     </>
   );
 }
@@ -84,7 +113,7 @@ export default function JudgingStatusPage() {
   }
 
   return (
-    <JudgingStatusProvider data={data} loading={loading}>
+    <JudgingStatusProvider data={data}>
       <JudgingStatusContent />
     </JudgingStatusProvider>
   );

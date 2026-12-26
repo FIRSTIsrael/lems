@@ -1,28 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Typography, Stack, Popover, Box, useTheme, Divider } from '@mui/material';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import PlayCircleRoundedIcon from '@mui/icons-material/PlayCircleRounded';
-import RadioButtonUncheckedRoundedIcon from '@mui/icons-material/RadioButtonUncheckedRounded';
-import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
+import { Typography, Stack, Popover, Box, useTheme, Divider, Chip } from '@mui/material';
+import type { RoomState } from '../judging-status-context';
+import { ROOM_STATE_COLORS } from './room-card';
+import { NotArrivedChip } from './readiness-steps';
 
-type SessionStatus = 'not-queued' | 'queued' | 'in-progress' | 'completed';
-
-const ALL_STATUSES: SessionStatus[] = ['not-queued', 'queued', 'in-progress', 'completed'];
-
-const getStatusIcon = (status: SessionStatus) => {
-  switch (status) {
-    case 'completed':
-      return <CheckCircleRoundedIcon fontSize="small" color="success" />;
-    case 'in-progress':
-      return <PlayCircleRoundedIcon fontSize="small" color="primary" />;
-    case 'queued':
-      return <PeopleAltRoundedIcon fontSize="small" color="warning" />;
-    case 'not-queued':
-      return <RadioButtonUncheckedRoundedIcon fontSize="small" color="disabled" />;
-  }
-};
+const ROOM_STATES: RoomState[] = ['waiting', 'late', 'in-session', 'overtime', 'done'];
+const TEAM_STEPS = ['not-arrived', 'called', 'queued'] as const;
 
 interface StatusLegendProps {
   open: boolean;
@@ -33,121 +18,89 @@ interface StatusLegendProps {
 export const StatusLegend: React.FC<StatusLegendProps> = ({ open, anchorEl, onClose }) => {
   const t = useTranslations('pages.judging-status');
   const theme = useTheme();
-  const direction = theme.direction;
+  const horizontal = theme.direction === 'rtl' ? 'left' : 'right';
+
+  const renderSection = (
+    title: string,
+    items: readonly { key: string; chip: React.ReactNode; description: string }[]
+  ) => (
+    <Box>
+      <Typography
+        variant="caption"
+        sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}
+      >
+        {title}
+      </Typography>
+      <Stack spacing={1.25} sx={{ mt: 1 }}>
+        {items.map(item => (
+          <Stack key={item.key} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Box sx={{ minWidth: 96 }}>{item.chip}</Box>
+            <Typography variant="caption" sx={{ color: 'text.secondary', lineHeight: 1.4 }}>
+              {item.description}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </Box>
+  );
 
   return (
     <Popover
       open={open}
       anchorEl={anchorEl}
       onClose={onClose}
-      anchorOrigin={{
-        vertical: 'bottom',
-        horizontal: direction === 'rtl' ? 'left' : 'right'
-      }}
-      transformOrigin={{
-        vertical: 'top',
-        horizontal: direction === 'rtl' ? 'left' : 'right'
-      }}
+      anchorOrigin={{ vertical: 'bottom', horizontal }}
+      transformOrigin={{ vertical: 'top', horizontal }}
       slotProps={{
         paper: {
           elevation: 8,
           sx: {
             borderRadius: 2,
-            minWidth: 280,
-            maxWidth: 320,
-            ml: 1,
+            maxWidth: 380,
             mt: 1,
-            border: `1px solid ${theme.palette.divider}`,
-            overflow: 'visible'
+            border: `1px solid ${theme.palette.divider}`
           }
         }
       }}
     >
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: '100%',
-          right: direction === 'rtl' ? 'auto' : 9,
-          left: direction === 'rtl' ? 9 : 'auto',
-          width: 0,
-          height: 0,
-          borderLeft: '8px solid transparent',
-          borderRight: '8px solid transparent',
-          borderBottom: `8px solid ${theme.palette.divider}`
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: 'calc(100% - 1px)',
-          right: direction === 'rtl' ? 'auto' : 9,
-          left: direction === 'rtl' ? 9 : 'auto',
-          width: 0,
-          height: 0,
-          borderLeft: '8px solid transparent',
-          borderRight: '8px solid transparent',
-          borderBottom: `8px solid ${theme.palette.mode === 'dark' ? theme.palette.grey[900] : theme.palette.background.paper}`
-        }}
-      />
-      <Box sx={{ p: 2.5 }}>
-        <Typography
-          variant="subtitle2"
-          sx={{
-            fontWeight: 700,
-            mb: 2,
-            color: theme.palette.text.primary
-          }}
-        >
+      <Stack spacing={2} divider={<Divider />} sx={{ p: 2.5 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
           {t('legend.title')}
         </Typography>
-
-        <Stack spacing={1.5} divider={<Divider />}>
-          {ALL_STATUSES.map(status => (
-            <Stack
-              key={status}
-              direction="row"
-              spacing={1.5}
-              sx={{
-                alignItems: 'flex-start',
-                py: 0.5
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  minWidth: 24,
-                  pt: 0.25
-                }}
-              >
-                {getStatusIcon(status)}
-              </Box>
-              <Box>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontWeight: 600,
-                    color: theme.palette.text.primary,
-                    mb: 0.25
-                  }}
-                >
-                  {t(`legend.statuses.${status}`)}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    lineHeight: 1.4
-                  }}
-                >
-                  {t(`legend.descriptions.${status}`)}
-                </Typography>
-              </Box>
-            </Stack>
-          ))}
-        </Stack>
-      </Box>
+        {renderSection(
+          t('legend.room-states'),
+          ROOM_STATES.map(state => ({
+            key: state,
+            chip: (
+              <Chip
+                size="small"
+                label={t(`room-state.${state}`)}
+                color={ROOM_STATE_COLORS[state]}
+                sx={{ fontWeight: 700 }}
+              />
+            ),
+            description: t(`legend.descriptions.${state}`)
+          }))
+        )}
+        {renderSection(
+          t('legend.team-steps'),
+          TEAM_STEPS.map(step => ({
+            key: step,
+            chip:
+              step === 'not-arrived' ? (
+                <NotArrivedChip />
+              ) : (
+                <Chip
+                  size="small"
+                  label={t(`steps.${step}`)}
+                  color="success"
+                  sx={{ fontWeight: 600 }}
+                />
+              ),
+            description: t(`legend.descriptions.${step}`)
+          }))
+        )}
+      </Stack>
     </Popover>
   );
 };

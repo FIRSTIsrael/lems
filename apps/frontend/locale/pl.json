@@ -869,42 +869,59 @@
     },
     "judging-status": {
       "page-title": "Status sędziowania",
-      "table": {
+      "room": "Sala {name}",
+      "summary": {
         "time": "Czas",
-        "room": "Sala {name}",
-        "current-round": "Aktualna runda",
-        "next-round": "Następna runda",
-        "started-at": "Rozpoczęto o {time}",
-        "ends-at": "Kończy się o {time}"
+        "in-session": "Sale w trakcie sesji",
+        "late": "Sale z opóźnieniem",
+        "not-arrived": "Nieobecne drużyny",
+        "average-delay": "Śr. opóźnienie",
+        "completed": "Ukończone sesje"
       },
-      "status": {
-        "not-started": "Nie rozpoczęto",
-        "in-progress": "W toku",
-        "completed": "Zakończono",
-        "queued": "W kolejce",
-        "not-queued": "Nie w kolejce"
+      "room-state": {
+        "in-session": "W trakcie",
+        "overtime": "Przekroczony czas",
+        "waiting": "Oczekuje",
+        "late": "Opóźnienie",
+        "done": "Zakończono",
+        "empty": "Brak sesji"
       },
-      "warnings": {
-        "on-field": "Drużyna jest na polu!"
+      "timer": {
+        "remaining": "Pozostały czas",
+        "overtime": "Przekroczenie",
+        "starts-in": "Start za",
+        "late-by": "Opóźnienie"
       },
-      "not-arrived": "Nie przybyła",
+      "steps": {
+        "not-arrived": "Nie przybyła",
+        "called": "Wezwana",
+        "queued": "W kolejce"
+      },
+      "started-at": "Rozpoczęto o {time}",
+      "scheduled-at": "Zaplanowano na {time}",
+      "delta-late": "{duration} spóźnienia",
+      "delta-early": "{duration} przed czasem",
+      "up-next": "Następna",
+      "no-more": "Brak kolejnych sesji w tej sali",
+      "all-done": "Wszystkie sesje ukończone",
+      "sessions-progress": "{completed}/{total} sesji",
       "empty-state": {
-        "message": "Brak zaplanowanych sesji sędziowskich",
-        "no-team": "Brak przypisanej drużyny"
+        "message": "Brak sal sędziowskich w tej dywizji",
+        "no-sessions": "Brak zaplanowanych sesji"
       },
       "legend": {
         "title": "Legenda statusów",
-        "statuses": {
-          "not-queued": "Nie w kolejce",
-          "queued": "W kolejce",
-          "in-progress": "W toku",
-          "completed": "Zakończono"
-        },
+        "room-states": "Status sali",
+        "team-steps": "Gotowość drużyny (kolejka)",
         "descriptions": {
-          "not-queued": "Drużyna nie została jeszcze wezwana",
-          "queued": "Drużyna została wezwana i jest w drodze do sali sędziowskiej",
-          "in-progress": "Sesja jest aktualnie w toku",
-          "completed": "Sesja została ukończona"
+          "waiting": "Następna sesja jeszcze się nie rozpoczęła i jest na czas",
+          "late": "Zaplanowany czas minął, a sesja się nie rozpoczęła",
+          "in-session": "Sesja jest w toku",
+          "overtime": "Sesja trwa dłużej niż zaplanowano",
+          "done": "Wszystkie sesje w sali są ukończone",
+          "not-arrived": "Drużyna jeszcze nie zameldowała się na wydarzeniu",
+          "called": "Kierownik kolejki wezwał drużynę na sędziowanie",
+          "queued": "Drużyna została doprowadzona do sali sędziowskiej"
         }
       }
     },
