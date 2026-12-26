@@ -248,7 +248,7 @@ export function ActiveMatchPanel({ match }: ActiveMatchPanelProps) {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
               gap: 1
             }}
           >

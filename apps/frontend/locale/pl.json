@@ -1027,6 +1027,23 @@
         "next-step": "Następny krok"
       }
     },
+    "field-manager": {
+      "page-title": "Kierownik pola",
+      "sections": {
+        "controls": "Sterowanie meczem",
+        "match-schedule": {
+          "title": "Harmonogram meczów",
+          "hide-completed": "Ukryj ukończone mecze"
+        },
+        "schedule-changes": {
+          "title": "Zmiany w harmonogramie",
+          "description": "Przenoś, zamieniaj i przypisuj drużyny w nadchodzących meczach"
+        }
+      },
+      "errors": {
+        "load-schedule-failed": "Nie udało się załadować harmonogramu meczów"
+      }
+    },
     "tournament-manager": {
       "title": "Menedżer turnieju",
       "match-schedule": {

@@ -14,7 +14,11 @@ import { FieldScheduleTable } from './field-schedule-table';
 import { JudgingScheduleTable } from './judging-schedule-table';
 import { calculateMissingTeams, createMissingTeamSlot } from './utils';
 
-export function ScheduleReference() {
+interface ScheduleReferenceProps {
+  showJudgingSchedule?: boolean;
+}
+
+export function ScheduleReference({ showJudgingSchedule = true }: ScheduleReferenceProps) {
   const t = useTranslations('pages.tournament-manager');
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
@@ -142,24 +146,26 @@ export function ScheduleReference() {
               />
             </Box>
           )}
-        <Tabs
-          value={activeTab}
-          onChange={handleTabChange}
-          variant="fullWidth"
-          sx={{
-            borderBottom: 1,
-            borderColor: 'divider',
-            bgcolor: 'background.default',
-            '& .MuiTab-root': {
-              fontWeight: 600,
-              fontSize: '0.9rem',
-              py: 2
-            }
-          }}
-        >
-          <Tab label={t('match-schedule.title')} />
-          <Tab label={t('judging-schedule.title')} />
-        </Tabs>
+        {showJudgingSchedule && (
+          <Tabs
+            value={activeTab}
+            onChange={handleTabChange}
+            variant="fullWidth"
+            sx={{
+              borderBottom: 1,
+              borderColor: 'divider',
+              bgcolor: 'background.default',
+              '& .MuiTab-root': {
+                fontWeight: 600,
+                fontSize: '0.9rem',
+                py: 2
+              }
+            }}
+          >
+            <Tab label={t('match-schedule.title')} />
+            <Tab label={t('judging-schedule.title')} />
+          </Tabs>
+        )}
 
         <Box sx={{ flex: 1, overflow: 'auto', bgcolor: 'background.paper' }}>
           {activeTab === 0 && <FieldScheduleTable isMobile={isMobile} />}

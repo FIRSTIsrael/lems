@@ -15,7 +15,7 @@ interface SetMatchParticipantTeamArgs {
  * Performs the following checks:
  *
  * 1. User is authenticated.
- * 2. User has the 'tournament-manager' role.
+ * 2. User has the 'tournament-manager' or 'field-manager' role.
  * 3. User is assigned to the division.
  *
  * @throws {MutationError} If any of the authorization checks fail.
@@ -29,9 +29,12 @@ async function authorizeTournamentManagerAccess(
     throw new MutationError(MutationErrorCode.UNAUTHORIZED, 'Authentication required');
   }
 
-  // Check 2: User must have tournament-manager role
-  if (context.user.role !== 'tournament-manager') {
-    throw new MutationError(MutationErrorCode.FORBIDDEN, 'User must have tournament-manager role');
+  // Check 2: User must have tournament-manager or field-manager role
+  if (!['tournament-manager', 'field-manager'].includes(context.user.role)) {
+    throw new MutationError(
+      MutationErrorCode.FORBIDDEN,
+      'User must have tournament-manager or field-manager role'
+    );
   }
 
   // Check 3: User must be assigned to the division
