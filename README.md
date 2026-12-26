@@ -63,6 +63,8 @@ To start the development server run `npm run dev`.
 Frontend will be available at <http://localhost:4200/>.
 Backend will be available at <http://localhost:3333/>.
 
+The public portal runs at <http://localhost:3000/>. Run `npm run storybook` to preview its shared components. See the [portal design guide](apps/portal/DESIGN.md) for review steps.
+
 Happy coding!
 
 ### CI
