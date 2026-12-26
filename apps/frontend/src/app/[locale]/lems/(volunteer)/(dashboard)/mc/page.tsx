@@ -13,6 +13,7 @@ import {
   createMatchLoadedSubscription,
   createMatchStartedSubscription,
   createMatchCompletedSubscription,
+  createMatchAbortedSubscription,
   createTeamArrivedSubscription,
   createMatchStageAdvancedSubscription
 } from './graphql';
@@ -52,6 +53,7 @@ export default function McPage() {
       createMatchLoadedSubscription(currentDivision.id),
       createMatchStartedSubscription(currentDivision.id),
       createMatchCompletedSubscription(currentDivision.id),
+      createMatchAbortedSubscription(currentDivision.id),
       createTeamArrivedSubscription(currentDivision.id),
       createMatchStageAdvancedSubscription(currentDivision.id)
     ],
@@ -87,6 +89,7 @@ export default function McPage() {
       matches={data.matches}
       currentStage={data.currentStage}
       loadedMatch={data.loadedMatch}
+      activeMatch={data.activeMatch}
       awardsAssigned={data.awardsAssigned}
       awards={data.awards}
       isAdvancementEnabled={data.isAdvancementEnabled}

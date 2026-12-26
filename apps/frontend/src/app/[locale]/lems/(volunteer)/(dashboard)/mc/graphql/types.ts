@@ -68,6 +68,7 @@ export interface McData {
       matches: Match[];
       currentStage: MatchStage;
       loadedMatch: string | null;
+      activeMatch: string | null;
     };
   };
 }
@@ -80,6 +81,7 @@ export interface ParsedMcData {
   matches: Match[];
   currentStage: MatchStage;
   loadedMatch: string | null;
+  activeMatch: string | null;
   awardsAssigned: boolean;
   awards: Award[];
   isAdvancementEnabled: boolean;
