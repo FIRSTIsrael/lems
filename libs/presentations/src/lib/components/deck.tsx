@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useEffect, useId, useState, forwardRef, useImperativeHandle } from 'react';
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  forwardRef,
+  useImperativeHandle
+} from 'react';
 import { useCollectSlides } from '../hooks/use-slides';
 import { Scenery } from './display';
 import { SlideScaler } from './slide-scaler';
@@ -31,6 +39,7 @@ export type DeckContextType = {
   regressSlide(): void;
   commitTransition(newView?: { stepIndex: number }): void;
   cancelTransition(): void;
+  reportFinalStep(slideId: SlideId, finalStepIndex: number): void;
 };
 
 export const DeckContext = createContext<DeckContextType>(null as never);
@@ -42,6 +51,8 @@ export interface DeckProps {
   /** Show content that normally appears after a delay right away, e.g. in previews */
   skipDelays?: boolean;
   onViewUpdate?: (newView: DeckView) => void;
+  /** Called with the index of each slide's last step, once known and whenever they change */
+  onFinalStepsChange?: (finalStepIndices: number[]) => void;
   children?: React.ReactNode;
 }
 
@@ -56,6 +67,7 @@ export const Deck = forwardRef<DeckRef, DeckProps>(
       enableReinitialize = false,
       skipDelays = false,
       onViewUpdate,
+      onFinalStepsChange,
       children
     },
     ref
@@ -79,6 +91,25 @@ export const Deck = forwardRef<DeckRef, DeckProps>(
     } = useDeckState(initialDeckState);
 
     const [setPlaceholderContainer, slideIds, slideIdsInitialized] = useCollectSlides(children);
+
+    const [finalSteps, setFinalSteps] = useState<Record<SlideId, number>>({});
+    const reportFinalStep = useCallback((slideId: SlideId, finalStepIndex: number) => {
+      setFinalSteps(prev =>
+        prev[slideId] === finalStepIndex ? prev : { ...prev, [slideId]: finalStepIndex }
+      );
+    }, []);
+
+    const finalStepIndices = slideIds.map(slideId => finalSteps[slideId]);
+    const allStepsCollected =
+      slideIds.length > 0 && finalStepIndices.every(index => index !== undefined);
+    // Compared by value, since slideIds gets a new identity whenever the children do
+    const finalStepsKey = finalStepIndices.join(',');
+
+    useEffect(() => {
+      if (!allStepsCollected) return;
+      onFinalStepsChange?.(finalStepIndices);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [allStepsCollected, finalStepsKey]);
 
     useImperativeHandle(
       ref,
@@ -152,7 +183,8 @@ export const Deck = forwardRef<DeckRef, DeckProps>(
           advanceSlide,
           regressSlide,
           commitTransition,
-          cancelTransition
+          cancelTransition,
+          reportFinalStep
         }}
       >
         <div style={{ position: 'relative', width: '100%', height: '100%', flex: 1, minHeight: 0 }}>
