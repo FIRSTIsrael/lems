@@ -1060,6 +1060,7 @@
       "slots": {
         "second-team-selected": "Second Team Selected",
         "select-second-team-instruction": "Select another team slot to move or replace",
+        "select-missing-team-instruction": "Select a missing team above to assign it to this slot",
         "team-schedule": "Team Schedule",
         "missing-teams": {
           "title": "Teams Missing from Schedule",

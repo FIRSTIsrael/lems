@@ -16,7 +16,13 @@ export function useSlotOperations(
     (slot: SlotInfo, selectedSlot: SlotInfo | null, sourceType: SourceType | null) => {
       if (!selectedSlot) {
         const newSourceType = classifySource(slot, division);
-        if (newSourceType && slot.team) {
+        if (
+          newSourceType &&
+          (slot.team ||
+            (slot.type === 'match' &&
+              slot.participantId &&
+              newSourceType === SourceType.RESCHEDULE))
+        ) {
           dispatch({ type: 'SELECT_SLOT', payload: slot });
           dispatch({ type: 'SET_SOURCE_TYPE', payload: newSourceType });
         }

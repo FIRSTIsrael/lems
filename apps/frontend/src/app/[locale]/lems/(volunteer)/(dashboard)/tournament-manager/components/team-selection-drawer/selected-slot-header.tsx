@@ -47,7 +47,9 @@ export function SelectedSlotHeader({ selectedSlot, onClose }: SelectedSlotHeader
             fontWeight: 700
           }}
         >
-          #{selectedSlot?.team?.number} {selectedSlot?.team?.name}
+          {selectedSlot?.team
+            ? `#${selectedSlot.team.number} ${selectedSlot.team.name}`
+            : t('labels.no-team')}
         </Typography>
         {(selectedSlot?.team?.affiliation || selectedSlot?.team?.city) && (
           <Typography
