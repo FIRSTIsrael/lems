@@ -19,6 +19,7 @@ export type {
   AdvancingTeamsAward
 } from './lib/components/slides';
 export * from './lib/components/display';
+export { getNextView, getPreviousView } from './lib/utils/adjacent-view';
 export { buildAwardsSlides } from './lib/utils/build-awards-slides';
 export type {
   AwardWinnerSlideStyle,

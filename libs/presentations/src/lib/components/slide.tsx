@@ -33,7 +33,8 @@ export const Slide: React.FC<SlideProps> = ({
   children
 }) => {
   const { slideId, placeholder } = useSlide(userProvidedId);
-  const { setStepContainer, activationThresholds, finalStepIndex } = useCollectSteps();
+  const { setStepContainer, activationThresholds, finalStepIndex, stepsCollected } =
+    useCollectSteps();
   const immediate = false;
 
   const {
@@ -44,8 +45,13 @@ export const Slide: React.FC<SlideProps> = ({
     advanceSlide,
     regressSlide,
     commitTransition,
-    cancelTransition
+    cancelTransition,
+    reportFinalStep
   } = useContext(DeckContext);
+
+  useEffect(() => {
+    if (stepsCollected) reportFinalStep(slideId, finalStepIndex);
+  }, [stepsCollected, reportFinalStep, slideId, finalStepIndex]);
 
   const isActive = activeView.slideId === slideId;
   const isPending = pendingView.slideId === slideId;

@@ -92,6 +92,7 @@ export function useCollectSteps() {
   const [stepContainer, setStepContainer] = useState<HTMLElement | null>();
   const [activationThresholds, setActivationThresholds] = useState<ActivationThresholds>({});
   const [finalStepIndex, setFinalStepIndex] = useState<number>(0);
+  const [stepsCollected, setStepsCollected] = useState(false);
 
   useEffect(() => {
     if (!stepContainer) return;
@@ -134,11 +135,13 @@ export function useCollectSteps() {
     // Set state here is OK, no risk of cascading updates
     setActivationThresholds(thresholds);
     setFinalStepIndex(numSteps - 1);
+    setStepsCollected(true);
   }, [stepContainer]);
 
   return {
     setStepContainer,
     activationThresholds,
-    finalStepIndex
+    finalStepIndex,
+    stepsCollected
   };
 }

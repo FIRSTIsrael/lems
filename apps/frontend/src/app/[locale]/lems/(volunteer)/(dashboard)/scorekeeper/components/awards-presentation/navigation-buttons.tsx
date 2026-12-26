@@ -10,7 +10,7 @@ import {
   GetApp as GetAppIcon
 } from '@mui/icons-material';
 import { DirectionalIcon } from '@lems/localization';
-import { DeckRef } from '@lems/presentations';
+import { DeckView } from '@lems/presentations';
 import { useMutation } from '@apollo/client/react';
 import toast from 'react-hot-toast';
 import { useEvent } from '../../../../components/event-context';
@@ -20,11 +20,17 @@ import {
 } from '../../graphql';
 
 interface NavigationButtonsProps {
-  deckRef: React.RefObject<DeckRef>;
+  /** Views reached by stepping once, or null at either end of the deck */
+  previousView: DeckView | null;
+  nextView: DeckView | null;
   totalSlides: number;
 }
 
-export const NavigationButtons: React.FC<NavigationButtonsProps> = ({ deckRef, totalSlides }) => {
+export const NavigationButtons: React.FC<NavigationButtonsProps> = ({
+  previousView,
+  nextView,
+  totalSlides
+}) => {
   const t = useTranslations('pages.scorekeeper.awards-presentation');
 
   const { currentDivision } = useEvent();
@@ -53,56 +59,17 @@ export const NavigationButtons: React.FC<NavigationButtonsProps> = ({ deckRef, t
     [updatePresentation, currentDivision.id]
   );
 
-  /**
-   * Helper: Use Deck as a reference to compute correct next state
-   * Read what stepForward WOULD do without mutating Deck
-   */
-  const computeNextStepState = useCallback((): { slideIndex: number; stepIndex: number } | null => {
-    if (!deckRef.current?.activeView) return null;
-
-    // Temporarily advance to see what the next state would be
-    const currentSlideIndex = deckRef.current.activeView.slideIndex;
-    const currentStepIndex = deckRef.current.activeView.stepIndex;
-
-    // For now, simple heuristic: step forward
-    // If we need smarter logic, we'd need to inspect Slide components
-    return {
-      slideIndex: currentSlideIndex,
-      stepIndex: currentStepIndex + 1
-    };
-  }, [deckRef]);
-
-  /**
-   * Helper: Compute previous state safely
-   */
-  const computePreviousStepState = useCallback((): {
-    slideIndex: number;
-    stepIndex: number;
-  } | null => {
-    if (!deckRef.current?.activeView) return null;
-
-    const currentSlideIndex = deckRef.current.activeView.slideIndex;
-    const currentStepIndex = deckRef.current.activeView.stepIndex;
-
-    return {
-      slideIndex: currentSlideIndex,
-      stepIndex: currentStepIndex - 1
-    };
-  }, [deckRef]);
-
   const handleStepBackward = useCallback(() => {
-    const nextState = computePreviousStepState();
-    if (nextState) {
-      handlePresentationStateChange(nextState.slideIndex, nextState.stepIndex);
+    if (previousView) {
+      handlePresentationStateChange(previousView.slideIndex, previousView.stepIndex);
     }
-  }, [computePreviousStepState, handlePresentationStateChange]);
+  }, [previousView, handlePresentationStateChange]);
 
   const handleStepForward = useCallback(() => {
-    const nextState = computeNextStepState();
-    if (nextState) {
-      handlePresentationStateChange(nextState.slideIndex, nextState.stepIndex);
+    if (nextView) {
+      handlePresentationStateChange(nextView.slideIndex, nextView.stepIndex);
     }
-  }, [computeNextStepState, handlePresentationStateChange]);
+  }, [nextView, handlePresentationStateChange]);
 
   const handleFirstSlide = useCallback(() => {
     handlePresentationStateChange(0, 0);

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack } from '@mui/material';
-import { buildAwardsSlides, DeckRef, DeckView, GOTO_FINAL_STEP } from '@lems/presentations';
+import { buildAwardsSlides, getNextView, getPreviousView } from '@lems/presentations';
 import { useAwardsPresentationContext } from '@lems/shared/providers';
 import { useAwardTranslations } from '@lems/localization';
 import { useEdition } from '../../../../hooks/use-edition';
@@ -24,8 +24,8 @@ export const AwardsPresentationDisplay: React.FC<AwardsPresentationDisplayProps>
 
   const { getName, getDescription } = useAwardTranslations(edition);
   const t = useTranslations('awards-presentation');
-  const deckRef = useRef<DeckRef>(null) as React.RefObject<DeckRef>;
-  const previewDeckRef = useRef<DeckRef>(null) as React.RefObject<DeckRef>;
+  // Reported by the current slide's deck once its slides have mounted
+  const [finalStepIndices, setFinalStepIndices] = useState<number[] | null>(null);
 
   const awardSlides = useMemo(() => {
     const slides = buildAwardsSlides(awards, awardWinnerSlideStyle, {
@@ -42,15 +42,15 @@ export const AwardsPresentationDisplay: React.FC<AwardsPresentationDisplayProps>
     return awardSlides.length;
   }, [awardSlides]);
 
-  // Calculate next slide view (one step ahead)
-  const endOfNextSlide = (view: DeckView): DeckView => ({
-    slideIndex: view.slideIndex + 1,
-    stepIndex: GOTO_FINAL_STEP
-  });
-
-  // Determine if we're on the final slide based on subscription state
-  const isOnFinalSlide = totalSlides > 0 && totalSlides - 1 === presentationState.slideIndex;
-  const showPreview = !isOnFinalSlide;
+  // The preview and the navigation buttons share these views, so that the preview
+  // always shows exactly what the next step button leads to
+  const { previousView, nextView } = useMemo(
+    () => ({
+      previousView: finalStepIndices && getPreviousView(presentationState, finalStepIndices),
+      nextView: finalStepIndices && getNextView(presentationState, finalStepIndices)
+    }),
+    [presentationState, finalStepIndices]
+  );
 
   return (
     <Stack
@@ -75,23 +75,22 @@ export const AwardsPresentationDisplay: React.FC<AwardsPresentationDisplayProps>
         {/* Current Slide */}
         <SlideDisplay
           label={currentSlideLabel}
-          deckRef={deckRef}
           initialState={presentationState}
           awardSlides={awardSlides}
+          onFinalStepsChange={setFinalStepIndices}
         />
 
-        {/* Preview Slide - Next Slide */}
-        {showPreview && (
+        {/* Preview Slide - Result of the next step */}
+        {nextView && (
           <SlideDisplay
             label={nextSlideLabel}
-            deckRef={previewDeckRef}
-            initialState={endOfNextSlide(presentationState)}
+            initialState={nextView}
             skipDelays
             awardSlides={awardSlides}
           />
         )}
       </Stack>
-      <ControlsPanel deckRef={deckRef} totalSlides={totalSlides} />
+      <ControlsPanel previousView={previousView} nextView={nextView} totalSlides={totalSlides} />
     </Stack>
   );
 };

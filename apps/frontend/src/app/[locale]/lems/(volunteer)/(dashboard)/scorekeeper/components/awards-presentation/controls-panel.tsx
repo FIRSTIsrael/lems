@@ -3,16 +3,21 @@
 import React from 'react';
 import { Paper, Typography, useTheme } from '@mui/material';
 import { useTranslations } from 'next-intl';
-import { DeckRef } from '@lems/presentations';
+import { DeckView } from '@lems/presentations';
 import { useAwardsPresentationContext } from '@lems/shared/providers';
 import { NavigationButtons } from './navigation-buttons';
 
 interface ControlsPanelProps {
-  deckRef: React.RefObject<DeckRef>;
+  previousView: DeckView | null;
+  nextView: DeckView | null;
   totalSlides: number;
 }
 
-export const ControlsPanel: React.FC<ControlsPanelProps> = ({ deckRef, totalSlides }) => {
+export const ControlsPanel: React.FC<ControlsPanelProps> = ({
+  previousView,
+  nextView,
+  totalSlides
+}) => {
   const t = useTranslations('pages.scorekeeper.awards-presentation');
   const theme = useTheme();
   const { presentationState } = useAwardsPresentationContext();
@@ -42,7 +47,11 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({ deckRef, totalSlid
         {t('slide-info')} {presentationState.slideIndex + 1} / {totalSlides}
       </Typography>
 
-      <NavigationButtons deckRef={deckRef} totalSlides={totalSlides} />
+      <NavigationButtons
+        previousView={previousView}
+        nextView={nextView}
+        totalSlides={totalSlides}
+      />
     </Paper>
   );
 };
