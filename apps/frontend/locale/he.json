@@ -868,42 +868,59 @@
     },
     "judging-status": {
       "page-title": "מצב השיפוט",
-      "table": {
+      "room": "חדר {name}",
+      "summary": {
         "time": "שעה",
-        "room": "חדר {name}",
-        "current-round": "סבב נוכחי",
-        "next-round": "סבב הבא",
-        "started-at": "התחיל בשעה {time}",
-        "ends-at": "מסתיים בשעה {time}"
+        "in-session": "חדרים בשיפוט",
+        "late": "חדרים באיחור",
+        "not-arrived": "קבוצות שלא הגיעו",
+        "average-delay": "איחור ממוצע",
+        "completed": "מפגשים שהושלמו"
       },
-      "status": {
-        "not-started": "לא בקיו",
-        "not-queued": "לא בקיו",
-        "in-progress": "בתהליך",
-        "completed": "הושלם",
+      "room-state": {
+        "in-session": "בשיפוט",
+        "overtime": "חריגה מהזמן",
+        "waiting": "ממתין",
+        "late": "באיחור",
+        "done": "הסתיים",
+        "empty": "אין מפגשים"
+      },
+      "timer": {
+        "remaining": "זמן שנותר",
+        "overtime": "חריגה",
+        "starts-in": "מתחיל בעוד",
+        "late-by": "באיחור של"
+      },
+      "steps": {
+        "not-arrived": "לא הגיעה",
+        "called": "נקראה",
         "queued": "בקיו"
       },
-      "warnings": {
-        "on-field": "הקבוצה נמצאת בזירה!"
-      },
-      "not-arrived": "לא הגיעה",
+      "started-at": "התחיל בשעה {time}",
+      "scheduled-at": "מתוכנן לשעה {time}",
+      "delta-late": "איחור של {duration}",
+      "delta-early": "מוקדם ב-{duration}",
+      "up-next": "הבא בתור",
+      "no-more": "אין מפגשים נוספים בחדר",
+      "all-done": "כל המפגשים הושלמו",
+      "sessions-progress": "{completed}/{total} מפגשים",
       "empty-state": {
-        "message": "אין סבבי שיפוט מתוכננים כרגע",
-        "no-team": "אין קבוצה משובצת"
+        "message": "אין חדרי שיפוט בבית זה",
+        "no-sessions": "אין מפגשים מתוכננים"
       },
       "legend": {
         "title": "מקרא",
-        "statuses": {
-          "not-queued": "לא בקיו",
-          "queued": "בקיו",
-          "in-progress": "בתהליך",
-          "completed": "הושלם"
-        },
+        "room-states": "מצב החדר",
+        "team-steps": "מוכנות הקבוצה (קיו)",
         "descriptions": {
-          "not-queued": "הקבוצה עדיין לא נקראה",
-          "queued": "הקבוצה נקראה ובדרך לחדר השיפוט",
-          "in-progress": "המפגש מתקיים כעת",
-          "completed": "המפגש הושלם"
+          "waiting": "המפגש הבא טרם התחיל ועדיין בזמן",
+          "late": "השעה המתוכננת עברה והמפגש טרם התחיל",
+          "in-session": "המפגש מתקיים כעת",
+          "overtime": "המפגש חורג מהזמן המתוכנן",
+          "done": "כל המפגשים בחדר הושלמו",
+          "not-arrived": "הקבוצה עדיין לא עשתה צ'ק-אין באירוע",
+          "called": "ראש הקיו קרא לקבוצה לשיפוט",
+          "queued": "הקבוצה הובאה לחדר השיפוט"
         }
       }
     },
