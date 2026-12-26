@@ -7,6 +7,7 @@ interface McContextType {
   matches: Match[];
   currentStage: MatchStage;
   loadedMatch: string | null;
+  activeMatch: string | null;
   awardsAssigned: boolean;
   awards: Award[];
   isAdvancementEnabled: boolean;
@@ -19,6 +20,7 @@ interface McProviderProps {
   matches: Match[];
   currentStage: MatchStage;
   loadedMatch: string | null;
+  activeMatch: string | null;
   awardsAssigned: boolean;
   awards: Award[];
   isAdvancementEnabled: boolean;
@@ -30,6 +32,7 @@ export function McProvider({
   matches,
   currentStage,
   loadedMatch,
+  activeMatch,
   awardsAssigned,
   awards,
   isAdvancementEnabled,
@@ -41,12 +44,22 @@ export function McProvider({
       matches,
       currentStage,
       loadedMatch,
+      activeMatch,
       awardsAssigned,
       awards,
       isAdvancementEnabled,
       loading
     }),
-    [matches, currentStage, loadedMatch, awardsAssigned, awards, isAdvancementEnabled, loading]
+    [
+      matches,
+      currentStage,
+      loadedMatch,
+      activeMatch,
+      awardsAssigned,
+      awards,
+      isAdvancementEnabled,
+      loading
+    ]
   );
 
   return <McContext.Provider value={value}>{children}</McContext.Provider>;

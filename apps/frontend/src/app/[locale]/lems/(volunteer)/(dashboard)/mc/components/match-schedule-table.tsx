@@ -33,15 +33,11 @@ const getStatusColor = (status: MatchStatus) => {
 };
 
 export const MatchScheduleTable: React.FC = () => {
-  const { matches, currentStage } = useMc();
+  const { matches } = useMc();
   const t = useTranslations('pages.mc.schedule');
   const { getStage, getStatus } = useMatchTranslations();
 
-  const currentStageMatches = matches.filter(
-    match => match.stage === currentStage && match.status !== 'completed'
-  );
-
-  if (currentStageMatches.length === 0) {
+  if (matches.length === 0) {
     return (
       <Paper sx={{ p: 4, textAlign: 'center' }}>
         <Typography color="textSecondary">{t('no-matches')}</Typography>
@@ -75,7 +71,7 @@ export const MatchScheduleTable: React.FC = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {currentStageMatches.map(match => {
+            {matches.map(match => {
               const pairGroups = groupFilledParticipantsByPair(
                 match.participants,
                 match.participants.map(p => p.table)

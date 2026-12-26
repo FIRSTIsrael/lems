@@ -39,6 +39,7 @@ export function createMatchStartedSubscription(divisionId: string) {
       return merge(prev, {
         division: {
           field: {
+            activeMatch: match.matchId,
             loadedMatch:
               match.matchId === prev.division.field.loadedMatch
                 ? null
