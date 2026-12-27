@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -11,6 +12,7 @@ import {
   IconButton,
   Typography
 } from '@mui/material';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import { useTranslations } from 'next-intl';
 import { controlHeight } from '../../../../ui/tokens';
@@ -57,16 +59,20 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
           disabled={disabled}
           sx={{ width: controlHeight, height: controlHeight }}
         >
-          <RestartAltRoundedIcon />
+          <DeleteOutlineRoundedIcon />
         </IconButton>
       ) : (
         <Button
           onClick={show}
           disabled={disabled}
-          startIcon={<RestartAltRoundedIcon />}
-          sx={{ minHeight: controlHeight }}
+          aria-label={label}
+          title={label}
+          sx={{ minWidth: controlHeight, gap: 1 }}
         >
-          {label}
+          <RestartAltRoundedIcon fontSize="small" />
+          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            {label}
+          </Box>
         </Button>
       )}
       <Dialog
@@ -88,12 +94,7 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
           )}
         </DialogContent>
         <DialogActions sx={{ p: 2, gap: 1 }}>
-          <Button
-            autoFocus
-            onClick={() => setOpen(false)}
-            disabled={pending}
-            sx={{ minHeight: controlHeight }}
-          >
+          <Button autoFocus onClick={() => setOpen(false)} disabled={pending}>
             {t('cancel')}
           </Button>
           <Button
@@ -102,7 +103,6 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
             onClick={confirm}
             loading={pending}
             disabled={disabled}
-            sx={{ minHeight: controlHeight }}
           >
             {t('reset')}
           </Button>

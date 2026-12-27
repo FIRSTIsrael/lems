@@ -1,17 +1,7 @@
 import { useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  Autocomplete,
-  Box,
-  IconButton,
-  InputAdornment,
-  TextField,
-  Typography
-} from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
-import ClearIcon from '@mui/icons-material/Clear';
-import SearchIcon from '@mui/icons-material/Search';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import { Autocomplete, Box, Typography } from '@mui/material';
+import { SearchInput } from './search-input';
 import {
   minimumQueryLength,
   normalizeQuery,
@@ -20,7 +10,7 @@ import {
 } from './portal-search-targets';
 import { Highlight } from './highlight';
 import { TeamIdentity } from './team-identity';
-import { colors, controlHeight } from './tokens';
+import { controlHeight } from './tokens';
 
 interface PortalSearchResult {
   type: 'team' | 'event';
@@ -38,7 +28,6 @@ export interface PortalSearchProps {
   onQueryChange: (query: string) => void;
   results: PortalSearchResult[];
   eventsFirst?: boolean;
-  autoFocus?: boolean;
   loading?: boolean;
   error?: boolean;
   size?: 'nav' | 'home';
@@ -64,7 +53,6 @@ export function PortalSearch({
   onQueryChange,
   results,
   eventsFirst = false,
-  autoFocus,
   loading = false,
   error = false,
   size = 'nav',
@@ -99,31 +87,6 @@ export function PortalSearch({
     onQueryChange('');
     onNavigate(option.href);
   };
-  const clear = query && (
-    <IconButton
-      type="button"
-      aria-label={t('clear')}
-      onMouseDown={event => event.preventDefault()}
-      onClick={() => {
-        onQueryChange('');
-        inputRef.current?.focus();
-        if (home) setHomeOpen(false);
-      }}
-      sx={{
-        width: controlHeight,
-        height: controlHeight,
-        ...(home && {
-          '&:focus-visible': {
-            outline: '2px solid',
-            outlineColor: 'primary.dark',
-            outlineOffset: -4
-          }
-        })
-      }}
-    >
-      <ClearIcon fontSize="small" />
-    </IconButton>
-  );
 
   const search = (
     <Autocomplete
@@ -165,6 +128,7 @@ export function PortalSearch({
       loadingText={t('searching')}
       noOptionsText={emptyMessage}
       slotProps={{
+        popper: home ? undefined : { sx: { minWidth: 'min(360px, calc(100vw - 32px))' } },
         paper: { variant: 'outlined', sx: { my: 0.5, boxShadow: 'none', borderRadius: 1 } },
         listbox: {
           component: 'div',
@@ -191,83 +155,17 @@ export function PortalSearch({
           }
         }
       }}
-      renderInput={({ slotProps, ...params }) => (
-        <TextField
-          {...params}
+      renderInput={params => (
+        <SearchInput
+          params={params}
           inputRef={inputRef}
-          autoFocus={autoFocus}
-          placeholder={labels('placeholder')}
           label={t('title')}
-          slotProps={{
-            inputLabel: { ...slotProps.inputLabel, shrink: true, sx: visuallyHidden },
-            htmlInput: {
-              ...slotProps.htmlInput,
-              dir: term ? 'auto' : undefined,
-              enterKeyHint: 'search'
-            },
-            input: {
-              ...slotProps.input,
-              notched: false,
-              startAdornment: !home && (
-                <InputAdornment position="start">
-                  <SearchIcon color="primary" />
-                </InputAdornment>
-              ),
-              endAdornment: home ? (
-                <>
-                  {clear}
-                  <IconButton
-                    type="submit"
-                    aria-label={t('title')}
-                    sx={{
-                      flex: { xs: '0 0 52px', md: '0 0 56px' },
-                      alignSelf: 'stretch',
-                      borderRadius: 0,
-                      bgcolor: colors.action,
-                      color: 'common.white',
-                      '&:hover': { bgcolor: 'text.primary' },
-                      '&:focus-visible': { outline: '3px solid currentColor', outlineOffset: -6 }
-                    }}
-                  >
-                    <SearchOutlinedIcon sx={{ fontSize: 28 }} />
-                  </IconButton>
-                </>
-              ) : (
-                clear
-              )
-            }
-          }}
-          sx={{
-            '&& .MuiOutlinedInput-root': home
-              ? {
-                  minHeight: { xs: 52, md: 56 },
-                  '@media (pointer: coarse)': { minHeight: 52 },
-                  p: 0,
-                  bgcolor: 'common.white',
-                  borderRadius: '2px',
-                  overflow: 'hidden',
-                  fontSize: { xs: '1rem', md: '1.125rem' },
-                  '& .MuiAutocomplete-input': { paddingInlineStart: 2, paddingInlineEnd: 1 },
-                  boxShadow: 'inset 0 0 0 1px ' + colors.muted,
-                  '& fieldset': { border: 0 },
-                  '&:focus-within': {
-                    outline: '3px solid',
-                    outlineColor: 'primary.dark',
-                    outlineOffset: 3
-                  },
-                  '@media (forced-colors: active)': {
-                    '& fieldset': { border: '1px solid CanvasText' },
-                    '&:focus-within': { outlineColor: 'Highlight' }
-                  }
-                }
-              : {
-                  minHeight: controlHeight,
-                  py: 0,
-                  bgcolor: 'background.paper',
-                  borderRadius: 1,
-                  '&:not(:hover, .Mui-focused) fieldset': { borderColor: 'divider' }
-                },
-            '& input::placeholder': { color: 'text.secondary', opacity: 1 }
+          placeholder={home ? labels('placeholder') : undefined}
+          size={size}
+          query={query}
+          onClear={() => {
+            onQueryChange('');
+            if (home) setHomeOpen(false);
           }}
         />
       )}

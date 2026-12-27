@@ -1,152 +1,172 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  ListItemButton,
-  Stack,
-  Typography
-} from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Stack } from '@mui/material';
+import { CheckCircle, ErrorOutlined } from '@mui/icons-material';
 import { useTranslations } from 'next-intl';
-import { useScoresheetMissionTranslations, useScoresheetTranslations } from '@lems/localization';
+import { useScoresheetMissionTranslations } from '@lems/localization';
+import type { MissionSchema } from '@lems/shared/scoresheet';
 import { controlHeight } from '../../../../../ui/tokens';
 import { useToolScoresheet } from '../hooks/use-tool-scoresheet';
 import { useMissionContext } from './mission-context';
 
+function jumpTo(id: string) {
+  const section = document.getElementById(id);
+  section?.focus({ preventScroll: true });
+  section?.scrollIntoView({ block: 'start' });
+}
+
+function useActiveMission(missions: MissionSchema[]) {
+  const [active, setActive] = useState(missions[0]?.id);
+
+  useEffect(() => {
+    const sections = missions.map(({ id }) => document.getElementById(id)).filter(s => s !== null);
+    if (!sections.length) return;
+    // Match scrollIntoView's alignment even when a short mission fits above the next one.
+    const margin = parseFloat(getComputedStyle(sections[0]).scrollMarginBlockStart) || 0;
+    const pastTop = (section: HTMLElement) =>
+      Math.round(section.getBoundingClientRect().bottom) > margin;
+    const update = () => {
+      const focused = sections.find(section => section.contains(document.activeElement));
+      if (
+        focused &&
+        pastTop(focused) &&
+        focused.getBoundingClientRect().top < window.innerHeight / 2
+      ) {
+        setActive(focused.id);
+        return;
+      }
+      const atEnd =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+      const current = atEnd ? sections.at(-1) : sections.find(pastTop);
+      setActive(current?.id ?? sections[0].id);
+    };
+    let frame = requestAnimationFrame(update);
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    document.addEventListener('focusin', scheduleUpdate);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      document.removeEventListener('focusin', scheduleUpdate);
+    };
+  }, [missions]);
+
+  return active;
+}
+
 interface MissionOptionProps {
   season: string;
   id: string;
-  errors: string[];
-  onSelect: (id: string) => void;
+  active: boolean;
+  complete: boolean;
+  invalid: boolean;
 }
 
-function MissionOption({ season, id, errors, onSelect }: MissionOptionProps) {
-  const { title, getError } = useScoresheetMissionTranslations(season, id);
+function MissionOption({ season, id, active, complete, invalid }: MissionOptionProps) {
+  const t = useTranslations('practiceTools');
+  const { title } = useScoresheetMissionTranslations(season, id);
+  const state = invalid ? t('errors') : complete ? t('answered') : '';
+  const label = [id.toUpperCase(), title, state].filter(Boolean).join(' · ');
+
   return (
-    <ListItemButton
-      onClick={() => onSelect(id)}
-      sx={{ gap: 1, minHeight: controlHeight, alignItems: 'baseline' }}
+    <Button
+      aria-current={active ? 'location' : undefined}
+      aria-controls={id}
+      aria-label={label}
+      title={label}
+      color={invalid ? 'error' : 'primary'}
+      variant={active ? 'contained' : 'text'}
+      onClick={() => jumpTo(id)}
+      sx={{
+        minWidth: controlHeight,
+        flexShrink: 0,
+        gap: 0.25,
+        px: 0.5,
+        fontWeight: active ? 700 : 500,
+        '&:focus-visible': { outlineOffset: -3, outlineColor: 'currentColor' }
+      }}
     >
-      <Typography
-        component="bdi"
-        dir="ltr"
-        sx={{ minWidth: 44, fontWeight: 700, color: errors.length ? 'error.main' : 'primary.main' }}
-      >
-        {id.toUpperCase()}
-      </Typography>
-      <Box>
-        {title}
-        {errors.map(error => (
-          <Typography key={error} color="error" variant="body2">
-            {getError(error)}
-          </Typography>
-        ))}
-      </Box>
-    </ListItemButton>
+      <bdi dir="ltr">{id.toUpperCase()}</bdi>
+      {invalid ? (
+        <ErrorOutlined sx={{ fontSize: 16 }} />
+      ) : (
+        complete && <CheckCircle sx={{ fontSize: 16 }} />
+      )}
+    </Button>
   );
 }
 
 export function MissionPicker() {
   const { missions, season } = useToolScoresheet();
-  const { missionErrors, validatorErrors } = useMissionContext();
+  const { missions: answers, missionErrors, validatorErrors } = useMissionContext();
   const t = useTranslations('practiceTools');
-  const { getError } = useScoresheetTranslations(season);
+  const active = useActiveMission(missions);
+  const stripRef = useRef<HTMLDivElement>(null);
   const count = missionErrors.length + validatorErrors.length;
   const flagged = new Set(missionErrors.map(error => error.mission));
-  const choices = flagged.size
-    ? [
-        ...missions.filter(mission => flagged.has(mission.id)),
-        ...missions.filter(mission => !flagged.has(mission.id))
-      ]
-    : missions;
-  const [open, setOpen] = useState(false);
-  const titleId = useId();
-  const destinationRef = useRef<string | null>(null);
+  const firstError = missions.find(mission => flagged.has(mission.id))?.id ?? 'score-validation';
 
-  const select = (id: string) => {
-    destinationRef.current = id;
-    setOpen(false);
-  };
-  const goToSelection = () => {
-    const id = destinationRef.current;
-    if (!id) return;
-    destinationRef.current = null;
-    const target = document.getElementById(id);
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'start' });
-  };
+  useEffect(() => {
+    // Scroll only the shortcuts, keeping the vertical position of the form.
+    const strip = stripRef.current;
+    const item = strip?.querySelector('[aria-current="location"]');
+    if (!strip || !item) return;
+    const rect = item.getBoundingClientRect();
+    const viewport = strip.getBoundingClientRect();
+    if (rect.left < viewport.left || rect.right > viewport.right) {
+      strip.scrollBy({ left: rect.left + rect.width / 2 - viewport.left - viewport.width / 2 });
+    }
+  }, [active, season]);
 
   return (
-    <>
-      <Button
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        sx={{ minHeight: controlHeight, px: 1, gap: 0.5 }}
+    <Stack
+      component="nav"
+      aria-label={t('jump')}
+      direction="row"
+      sx={{
+        width: '100%',
+        minWidth: 0,
+        gap: 0.5,
+        pb: 0.5,
+        mb: 0.5,
+        borderBottom: '1px solid',
+        borderColor: 'divider'
+      }}
+    >
+      {count > 0 && (
+        <Button
+          color="error"
+          aria-label={t('errors') + ' (' + count + ')'}
+          title={t('errors')}
+          onClick={() => jumpTo(firstError)}
+          sx={{ minWidth: controlHeight, flexShrink: 0, gap: 0.5, px: 0.5 }}
+        >
+          <ErrorOutlined fontSize="small" />
+          <span role="status">{count}</span>
+        </Button>
+      )}
+      <Stack
+        ref={stripRef}
+        direction="row"
+        sx={{ overflowX: 'auto', scrollbarWidth: 'thin', gap: 0.25 }}
       >
-        {t('missions')}
-        {count > 0 && (
-          <Box
-            component="span"
-            role="status"
-            aria-label={[t('errors'), count].join(' ')}
-            sx={{ fontWeight: 700, color: 'error.main' }}
-          >
-            ({count})
-          </Box>
-        )}
-      </Button>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        aria-labelledby={titleId}
-        slotProps={{
-          transition: { onExited: goToSelection },
-          paper: { sx: { m: 2, width: 'calc(100% - 32px)' } }
-        }}
-        maxWidth="xs"
-      >
-        <DialogTitle id={titleId}>{t('jump')}</DialogTitle>
-        <DialogContent dividers sx={{ p: 0 }}>
-          {validatorErrors.length > 0 && (
-            <ListItemButton
-              onClick={() => select('score-validation')}
-              sx={{ minHeight: controlHeight }}
-            >
-              <Stack sx={{ gap: 0.5 }}>
-                <Typography color="error" sx={{ fontWeight: 700 }}>
-                  {t('errors')}
-                </Typography>
-                {validatorErrors.map(error => (
-                  <Typography key={error.id} variant="body2">
-                    {getError(error.id)}
-                  </Typography>
-                ))}
-              </Stack>
-            </ListItemButton>
-          )}
-          {choices.map(mission => (
-            <MissionOption
-              key={mission.id}
-              id={mission.id}
-              season={season}
-              errors={missionErrors
-                .filter(error => error.mission === mission.id)
-                .map(error => error.id)}
-              onSelect={select}
-            />
-          ))}
-        </DialogContent>
-        <DialogActions>
-          <Button sx={{ minHeight: controlHeight }} onClick={() => setOpen(false)}>
-            {t('close')}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </>
+        {missions.map(({ id }, index) => (
+          <MissionOption
+            key={id}
+            season={season}
+            id={id}
+            active={id === active}
+            complete={answers[index]?.clauses.every(clause => clause.value != null) ?? false}
+            invalid={flagged.has(id)}
+          />
+        ))}
+      </Stack>
+    </Stack>
   );
 }

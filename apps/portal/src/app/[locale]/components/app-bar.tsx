@@ -21,7 +21,7 @@ export function PortalAppBar({ children }: { children: ReactNode }) {
           document.cookie = `${name}=${locale}; path=/; max-age=${maxAge}; SameSite=Lax`;
           router.refresh();
         }}
-        renderSearch={close => <NavSearch onSelect={close} eventsFirst={pathname === '/events'} />}
+        search={pathname !== '/' && <NavSearch eventsFirst={pathname === '/events'} />}
       />
       <main id="portal-content" tabIndex={-1}>
         {children}

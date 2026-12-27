@@ -1,39 +1,49 @@
 'use client';
 
-import { Stack, Typography, TextField } from '@mui/material';
+import { TextField } from '@mui/material';
 import { useRubricsGeneralTranslations } from '@lems/localization';
 import { useTranslations } from 'next-intl';
 import { useToolEdition } from '../../../hooks/use-tool-edition';
 import { useRubricFeedback } from '../rubric-context';
+import styles from './rubric-form.module.css';
 
-interface MobileFeedbackProps {
-  disabled?: boolean;
-}
-
-export const MobileFeedback: React.FC<MobileFeedbackProps> = ({ disabled = false }) => {
+export const MobileFeedback = ({ disabled }: { disabled?: boolean }) => {
   const t = useTranslations('pages.tools.rubrics');
-  const edition = useToolEdition();
-  const { getFeedbackTitle } = useRubricsGeneralTranslations(edition);
+  const { getFeedbackTitle } = useRubricsGeneralTranslations(useToolEdition());
   const { feedback, feedbackFields, setFeedback } = useRubricFeedback();
 
   return (
-    <Stack component="section" sx={{ gap: 2 }}>
-      <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-        {t('mobile-feedback')}
-      </Typography>
-      {feedbackFields.map(field => (
-        <TextField
-          key={field}
-          label={getFeedbackTitle(field)}
-          multiline
-          rows={4}
-          fullWidth
-          disabled={disabled}
-          value={feedback[field] ?? ''}
-          onChange={e => setFeedback(field, e.target.value)}
-          size="small"
-        />
-      ))}
-    </Stack>
+    <table className={styles.sheet} aria-label={t('mobile-feedback')}>
+      <thead>
+        <tr>
+          {feedbackFields.map(field => (
+            <th scope="col" key={field} className={styles.section}>
+              {getFeedbackTitle(field)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {feedbackFields.map(field => (
+            <td key={field} className={styles.feedback}>
+              <TextField
+                multiline
+                fullWidth
+                minRows={5}
+                disabled={disabled}
+                variant="standard"
+                slotProps={{
+                  input: { disableUnderline: true },
+                  htmlInput: { 'aria-label': getFeedbackTitle(field) }
+                }}
+                value={feedback[field] ?? ''}
+                onChange={e => setFeedback(field, e.target.value)}
+              />
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
   );
 };

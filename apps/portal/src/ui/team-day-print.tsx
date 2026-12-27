@@ -6,6 +6,7 @@ import { Box } from '@mui/material';
 import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
+import { AwardPlace } from './award-place';
 import type { TeamDayProps } from './team-day';
 import { matchForRound, scoreForMatch, type TeamDayPlan } from './team-day-plan';
 import { ActivityName, ActivityLocation, activityEnd } from './team-day-schedule';
@@ -155,9 +156,9 @@ export function TeamDayPrint({
             </div>
             <Box
               component="img"
-              src="/assets/first-horizontal.svg"
-              alt="FIRST"
-              sx={{ width: '33mm', height: 'auto' }}
+              src="/assets/fll-horizontal.svg"
+              alt="FIRST LEGO League Challenge"
+              sx={{ width: '52mm', height: 'auto' }}
             />
           </div>
           <div className={styles.team}>
@@ -275,8 +276,7 @@ export function TeamDayPrint({
               <strong>{labels('awards.title')}</strong>
               {awards.map(award => (
                 <span key={award.id}>
-                  {getName(award.name)}
-                  {award.showPlaces && <> · {labels('awards.place', { place: award.place })}</>}
+                  {award.showPlaces && <AwardPlace place={award.place} />} {getName(award.name)}
                 </span>
               ))}
             </div>

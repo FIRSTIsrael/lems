@@ -25,13 +25,7 @@ import Close from '@mui/icons-material/Close';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
 import { scheduleFilters } from './event-schedule-model';
 import { EventFinder } from './event-finder';
-import {
-  eventHref,
-  searchesScoreboard,
-  type EventSection,
-  type EventView,
-  type Registration
-} from './event-view';
+import { eventHref, type EventSection, type EventView, type Registration } from './event-view';
 import { Feedback } from './feedback';
 import { PortalFooter } from './portal-footer';
 import { CopyLink } from './copy-link';
@@ -46,7 +40,7 @@ export interface EventFrameProps {
   view: EventView;
   roster: Registration[];
   loading?: boolean;
-  failedDivisions?: string[];
+  partial?: boolean;
   stale?: boolean;
   recent?: string;
   onForget: () => void;
@@ -56,7 +50,6 @@ export interface EventFrameProps {
   onSelect: (item: Registration) => void;
   onViewChange: (view: EventView) => void;
   renderLocation?: (close: () => void) => ReactNode;
-  renderSearch: (close: () => void, query: string) => ReactNode;
   linkComponent?: ElementType;
   renderFlag?: (region: string) => ReactNode;
   children?: ReactNode;
@@ -103,7 +96,7 @@ function EventNavigation({
       <Box
         key={section + '-' + filter}
         component={Link}
-        href={eventHref(event.slug, { section, filter, division: view.division })}
+        href={eventHref(event.slug, { ...view, section, filter })}
         aria-current={active ? 'page' : undefined}
         onClick={navigate}
         sx={{
@@ -250,14 +243,16 @@ function Roster({
   slug,
   items,
   divisionName,
-  multiple,
+  showDivision,
+  selectedTeam,
   renderFlag,
   linkComponent: Link
 }: {
   slug: string;
   items: Registration[];
   divisionName?: string;
-  multiple: boolean;
+  showDivision: boolean;
+  selectedTeam?: string;
   renderFlag?: EventFrameProps['renderFlag'];
   linkComponent: ElementType;
 }) {
@@ -289,7 +284,11 @@ function Roster({
               component="li"
               id={'team-' + team.slug}
               key={division.id + team.id}
-              sx={{ borderTop: 1, borderColor: 'divider' }}
+              sx={{
+                borderTop: 1,
+                borderColor: 'divider',
+                bgcolor: selectedTeam === team.slug ? 'action.selected' : undefined
+              }}
             >
               <Box
                 component={Link}
@@ -311,7 +310,7 @@ function Roster({
                     secondary={[team.affiliation, team.city].filter(Boolean).join(' · ')}
                   />
                 </Box>
-                {multiple && (
+                {showDivision && (
                   <Box
                     component="bdi"
                     sx={{ fontSize: '0.9375rem', maxWidth: '30%', overflowWrap: 'anywhere' }}
@@ -336,7 +335,7 @@ export function EventFrame({
   view,
   roster,
   loading = false,
-  failedDivisions = [],
+  partial = false,
   stale = false,
   recent,
   onForget,
@@ -346,7 +345,6 @@ export function EventFrame({
   onSelect,
   onViewChange,
   renderLocation,
-  renderSearch,
   linkComponent: Link = 'a',
   renderFlag,
   children
@@ -362,19 +360,40 @@ export function EventFrame({
     year: 'numeric',
     timeZone: event.timezone
   }).formatRange(new Date(event.startDate), new Date(event.endDate));
-  const multiple = event.divisions.length > 1;
+  const showDivision = event.divisions.length > 1 && !view.division;
   // PostgreSQL can serialize a division's COUNT as a string.
   const count = event.divisions.reduce((sum, d) => sum + Number(d.teamCount), 0);
-  const shortcut = roster.find(
-    ({ team }) => team.slug === (view.team || (status === 'active' ? recent : undefined))
-  );
   const showLocation = !!event.coordinates && !!renderLocation;
-  const selected = view.division
+  const scopedRoster = view.division
     ? roster.filter(item => item.division.id === view.division)
     : roster;
-  const partial = failedDivisions.length > 0;
-  const rosterUnavailable =
-    !selected.length && (view.division ? failedDivisions.includes(view.division) : partial);
+  const visibleTeams = view.team
+    ? scopedRoster.filter(item => item.team.slug === view.team)
+    : scopedRoster;
+  const shortcut = view.team
+    ? visibleTeams[0]
+    : status === 'active' && scopedRoster.find(item => item.team.slug === recent);
+  const unresolvedTeam = !!view.team && !visibleTeams.length;
+  const rosterUnavailable = partial && !visibleTeams.length;
+  const clearTeam = () => onViewChange({ ...view, team: undefined });
+
+  function renderSection() {
+    // Other sections can load independently unless a shared link needs its team resolved first.
+    if (view.section !== 'teams' && !unresolvedTeam) return children;
+    if (loading) return <Feedback kind="loading" message={ui('teams.loading')} />;
+    if (rosterUnavailable) return null;
+    return (
+      <Roster
+        renderFlag={renderFlag}
+        slug={event.slug}
+        items={visibleTeams}
+        selectedTeam={view.team}
+        showDivision={showDivision}
+        divisionName={event.divisions.find(d => d.id === view.division)?.name}
+        linkComponent={Link}
+      />
+    );
+  }
 
   return (
     <Stack
@@ -489,16 +508,19 @@ export function EventFrame({
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <EventFinder
-              label={t(searchesScoreboard(view.section) ? 'findResults' : 'find')}
-              roster={roster}
+              roster={scopedRoster}
               loading={loading}
               partial={partial}
-              showDivision={multiple}
+              showDivision={showDivision}
               query={query}
               onQueryChange={onQueryChange}
               onSelect={onSelect}
-              renderSearch={renderSearch}
             />
+            {unresolvedTeam && !loading && (
+              <Button startIcon={<Close />} onClick={clearTeam}>
+                {t('clearTeam')}
+              </Button>
+            )}
             {shortcut && (
               <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, mt: 0.5 }}>
                 <Box
@@ -523,9 +545,7 @@ export function EventFrame({
                 </Box>
                 <IconButton
                   aria-label={view.team ? t('clearTeam') : ui('index.home.forget')}
-                  onClick={() =>
-                    view.team ? onViewChange({ ...view, team: undefined }) : onForget()
-                  }
+                  onClick={view.team ? clearTeam : onForget}
                   sx={{ width: 44, height: 44 }}
                 >
                   <Close fontSize="small" />
@@ -579,22 +599,7 @@ export function EventFrame({
               '& a, & button': { scrollMarginBlockStart: 'calc(var(--event-menu-height) + 8px)' }
             }}
           >
-            {view.section === 'teams' ? (
-              loading ? (
-                <Feedback kind="loading" message={ui('teams.loading')} />
-              ) : rosterUnavailable ? null : (
-                <Roster
-                  renderFlag={renderFlag}
-                  slug={event.slug}
-                  items={selected}
-                  multiple={multiple && !view.division}
-                  divisionName={event.divisions.find(d => d.id === view.division)?.name}
-                  linkComponent={Link}
-                />
-              )
-            ) : (
-              children
-            )}
+            {renderSection()}
           </Box>
         </Box>
       </Container>

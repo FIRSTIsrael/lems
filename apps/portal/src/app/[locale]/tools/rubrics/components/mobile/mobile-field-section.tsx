@@ -2,42 +2,32 @@
 
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  TextField,
-  Typography,
-  Stack
-} from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { JudgingCategory } from '@lems/types/judging';
+import { TextField } from '@mui/material';
+import { CheckBoxOutlined, CheckBoxOutlineBlank } from '@mui/icons-material';
 import { rubricColumns } from '@lems/shared/rubrics';
+import type { RubricCellValue } from '@lems/shared/rubrics/rubric-field-rows';
 import { useRubricLabel } from '../../hooks/use-rubric-label';
 import { RubricRadioIcon } from '../desktop/rubric-radio-icon';
-import { useRubricField } from '../rubric-context';
+import { useRubricContext, useRubricField } from '../rubric-context';
+import styles from './rubric-form.module.css';
 
 interface MobileFieldSectionProps {
-  category: JudgingCategory;
   sectionId: string;
   fieldId: string;
   coreValues?: boolean;
-  disabled?: boolean;
+  columns: number;
 }
 
 export const MobileFieldSection: React.FC<MobileFieldSectionProps> = ({
-  category,
   sectionId,
   fieldId,
-  coreValues = false,
-  disabled = false
+  coreValues,
+  columns
 }) => {
+  const { category, loading } = useRubricContext();
+  const criterionColumn = columns > rubricColumns.length;
   const t = useTranslations('pages.tools.rubrics');
-  const titleId = useId();
-  const contentId = useId();
+  const groupId = useId();
   const { title, isCriteria, getColumnTitle, getFieldLevel } = useRubricLabel(
     category,
     sectionId,
@@ -46,84 +36,65 @@ export const MobileFieldSection: React.FC<MobileFieldSectionProps> = ({
   const { currentValue, setRating, notes, setNotes } = useRubricField(fieldId);
 
   return (
-    <Accordion
-      disableGutters
-      square
-      elevation={0}
-      sx={{ borderTop: '1px solid', borderColor: 'divider', '&::before': { display: 'none' } }}
-    >
-      <AccordionSummary
-        id={titleId}
-        aria-controls={contentId}
-        expandIcon={<ExpandMoreIcon />}
-        sx={{ px: 0, minHeight: 56, gap: 1, '& .MuiAccordionSummary-content': { my: 1 } }}
-      >
-        <Stack component="span" sx={{ gap: 0.25 }}>
-          <Typography component="span" sx={{ fontWeight: 600 }}>
+    <>
+      {isCriteria && !criterionColumn && (
+        <tr>
+          <th scope="row" colSpan={columns}>
             {title}
-          </Typography>
-          <Typography
-            component="span"
-            variant="body2"
-            color={currentValue ? 'primary.dark' : 'text.secondary'}
-          >
-            {currentValue
-              ? getColumnTitle(rubricColumns[currentValue - 1])
-              : t('mobile-placeholder')}
-          </Typography>
-        </Stack>
-      </AccordionSummary>
-      <AccordionDetails sx={{ px: 0, pt: 0 }}>
-        <RadioGroup
-          aria-label={title}
-          value={currentValue ?? ''}
-          onChange={event => setRating(Number(event.target.value) as 1 | 2 | 3 | 4)}
-        >
-          {rubricColumns.map((level, index) => {
-            const cellValue = index + 1;
-            return (
-              <FormControlLabel
-                key={level}
-                value={cellValue}
-                sx={{ m: 0, minHeight: 44, py: 0.5, gap: 0.75, alignItems: 'center' }}
-                control={
-                  <Radio
-                    disabled={disabled}
-                    icon={<RubricRadioIcon checked={false} isCoreValues={coreValues} />}
-                    checkedIcon={<RubricRadioIcon checked isCoreValues={coreValues} />}
-                  />
-                }
-                label={
-                  <Stack component="span">
-                    <Typography component="span" sx={{ fontWeight: 600 }}>
-                      {getColumnTitle(level)}
-                    </Typography>
-                    {!isCriteria && level !== 'exceeds' && (
-                      <Typography component="span" variant="body2">
-                        {getFieldLevel(sectionId, fieldId, level)}
-                      </Typography>
-                    )}
-                  </Stack>
-                }
-              />
-            );
-          })}
-        </RadioGroup>
-        {currentValue === 4 && (
-          <TextField
-            multiline
-            rows={4}
-            label={t('field-notes-label')}
-            placeholder={t('field-notes-placeholder')}
-            fullWidth
-            disabled={disabled}
-            value={notes}
-            onChange={e => setNotes(e.target.value)}
-            size="small"
-            sx={{ mt: 2 }}
-          />
+          </th>
+        </tr>
+      )}
+      <tr>
+        {criterionColumn && (
+          <th scope="row" className={styles.criterion}>
+            {title}
+          </th>
         )}
-      </AccordionDetails>
-    </Accordion>
+        {rubricColumns.map((level, index) => {
+          const rating = (index + 1) as RubricCellValue;
+          const checked = currentValue === rating;
+          const Mark = checked ? CheckBoxOutlined : CheckBoxOutlineBlank;
+          const description =
+            !isCriteria && level !== 'exceeds'
+              ? getFieldLevel(sectionId, fieldId, level)
+              : undefined;
+          return (
+            <td key={level} className={styles.level}>
+              <label>
+                <input
+                  type="radio"
+                  name={groupId}
+                  value={rating}
+                  checked={checked}
+                  aria-label={[title, getColumnTitle(level), description]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  disabled={loading}
+                  onChange={() => setRating(rating)}
+                />
+                {coreValues ? <RubricRadioIcon checked={checked} isCoreValues /> : <Mark />}
+                {description}
+              </label>
+            </td>
+          );
+        })}
+      </tr>
+      {currentValue === 4 && (
+        <tr>
+          <td className={styles.notes} colSpan={columns}>
+            <TextField
+              multiline
+              minRows={2}
+              label={t('field-notes-placeholder')}
+              fullWidth
+              disabled={loading}
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+              size="small"
+            />
+          </td>
+        </tr>
+      )}
+    </>
   );
 };

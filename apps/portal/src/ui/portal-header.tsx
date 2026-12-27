@@ -2,23 +2,9 @@
 
 import { useId, useState, type ElementType, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import {
-  Box,
-  Button,
-  Container,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Menu,
-  MenuItem,
-  Stack,
-  Tooltip
-} from '@mui/material';
+import { Box, Button, Container, IconButton, Menu, MenuItem, Stack } from '@mui/material';
 import Language from '@mui/icons-material/Language';
 import MenuRounded from '@mui/icons-material/MenuRounded';
-import Search from '@mui/icons-material/Search';
-import Close from '@mui/icons-material/Close';
 import { Locales, type Locale } from '@lems/localization';
 import { colors, controlHeight, headerHeight } from './tokens';
 
@@ -29,7 +15,7 @@ const destinations = [
   { key: 'rubrics', href: '/tools/rubrics' }
 ] as const;
 
-const iconButton = { width: controlHeight, height: controlHeight, color: 'text.primary' };
+const desktopNav = '@media (min-width:1100px)';
 const menuItem = {
   color: 'text.primary',
   '&.Mui-selected': { fontWeight: 700, bgcolor: colors.surface },
@@ -100,19 +86,17 @@ export interface PortalHeaderProps {
   pathname: string;
   linkComponent?: ElementType;
   onLocaleChange: (locale: Locale) => void;
-  renderSearch: (close: () => void) => ReactNode;
+  search?: ReactNode;
 }
 
 export function PortalHeader({
   pathname,
   linkComponent: Link = 'a',
   onLocaleChange,
-  renderSearch
+  search
 }: PortalHeaderProps) {
   const t = useTranslations('layouts.main.app-bar');
-  const searchTitle = useTranslations('pages.index.search')('title');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
   const menuId = useId();
   const section = pathname.startsWith('/event/') ? '/events' : pathname;
   const links = destinations.map(({ key, href }) => ({
@@ -120,7 +104,6 @@ export function PortalHeader({
     href,
     active: section === href || section.startsWith(href + '/')
   }));
-  const closeSearch = () => setSearchOpen(false);
 
   return (
     <Box
@@ -143,28 +126,39 @@ export function PortalHeader({
         {t('skip')}
       </Button>
       <Container maxWidth="lg">
-        <Stack
-          direction="row"
-          sx={{ minHeight: headerHeight, alignItems: 'center', gap: { xs: 0.5, md: 4 } }}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'auto 1fr auto',
+            gridTemplateRows: { xs: headerHeight.xs + 'px', md: headerHeight.md + 'px' },
+            alignItems: 'center',
+            columnGap: { xs: 1, sm: 2, lg: 3 },
+            [desktopNav]: { gridTemplateColumns: 'auto auto 1fr auto' }
+          }}
         >
           <Box
             component={Link}
             href="/"
             aria-current={pathname === '/' ? 'page' : undefined}
-            sx={{ display: 'flex', flexShrink: 0 }}
+            sx={{ display: 'flex', alignItems: 'center', minHeight: controlHeight }}
           >
             <Box
               component="img"
-              src="/assets/first-horizontal.svg"
+              src="/assets/fll-horizontal.svg"
               alt={t('home')}
-              sx={{ width: { xs: 112, sm: 134 }, height: 'auto' }}
+              sx={{ width: { xs: 162, sm: 188, lg: 210 }, height: 'auto' }}
             />
           </Box>
           <Stack
             component="nav"
             aria-label={t('navigation')}
             direction="row"
-            sx={{ display: { xs: 'none', md: 'flex' }, alignSelf: 'stretch', gap: 3 }}
+            sx={{
+              display: 'none',
+              [desktopNav]: { display: 'flex' },
+              alignSelf: 'stretch',
+              gap: { md: 2, lg: 3 }
+            }}
           >
             {links.map(({ key, href, active }) => (
               <Box
@@ -188,25 +182,34 @@ export function PortalHeader({
               </Box>
             ))}
           </Stack>
+          {search && (
+            <Box
+              role="search"
+              sx={{
+                minWidth: 0,
+                '@media (max-width:699px)': { gridColumn: '1 / -1', gridRow: 2, pb: 1.5 },
+                width: '100%',
+                '@media (min-width:700px)': { maxWidth: 400 },
+                [desktopNav]: { maxWidth: 350 },
+                justifySelf: 'end'
+              }}
+            >
+              {search}
+            </Box>
+          )}
           <Stack
             direction="row"
-            sx={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: { sm: 1 } }}
+            sx={{ gridColumn: '-2 / -1', alignItems: 'center', gap: { sm: 1 } }}
           >
-            {pathname !== '/' && pathname !== '/teams' && !/^\/event\/[^/]+\/?$/.test(pathname) && (
-              <Tooltip title={searchTitle}>
-                <IconButton
-                  sx={iconButton}
-                  aria-label={searchTitle}
-                  aria-haspopup="dialog"
-                  onClick={() => setSearchOpen(true)}
-                >
-                  <Search />
-                </IconButton>
-              </Tooltip>
-            )}
             <LanguageMenu onChange={onLocaleChange} />
             <IconButton
-              sx={{ ...iconButton, display: { md: 'none' }, marginInlineEnd: -1 }}
+              sx={{
+                width: controlHeight,
+                height: controlHeight,
+                color: 'text.primary',
+                [desktopNav]: { display: 'none' },
+                marginInlineEnd: -1
+              }}
               aria-label={t('menu')}
               aria-haspopup="menu"
               aria-controls={menu ? menuId : undefined}
@@ -236,48 +239,8 @@ export function PortalHeader({
               ))}
             </Menu>
           </Stack>
-        </Stack>
+        </Box>
       </Container>
-      <PortalSearchDialog open={searchOpen} onClose={closeSearch}>
-        {renderSearch(closeSearch)}
-      </PortalSearchDialog>
     </Box>
-  );
-}
-
-export function PortalSearchDialog({
-  open,
-  onClose,
-  children
-}: {
-  open: boolean;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const titleId = useId();
-  const searchTitle = useTranslations('pages.index.search')('title');
-  const t = useTranslations('layouts.main.app-bar');
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="sm"
-      aria-labelledby={titleId}
-      slotProps={{
-        container: { sx: { alignItems: 'flex-start' } },
-        paper: { sx: { m: { xs: 1, sm: 4 }, width: '100%' } }
-      }}
-    >
-      <DialogTitle
-        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
-      >
-        <span id={titleId}>{searchTitle}</span>
-        <IconButton aria-label={t('close')} sx={iconButton} onClick={onClose}>
-          <Close />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent>{children}</DialogContent>
-    </Dialog>
   );
 }

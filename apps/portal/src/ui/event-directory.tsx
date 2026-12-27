@@ -4,7 +4,6 @@ import { useState, type ElementType } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
-import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import type { Season } from '@lems/types/api/portal';
 import { EventCard, EventDate, EventInfo } from './event-card';
 import { groupByPeriod, type CatalogEvent } from './event-catalog';
@@ -42,6 +41,8 @@ function PastEvent({
       component="li"
       sx={{
         display: 'grid',
+        position: 'relative',
+        isolation: 'isolate',
         alignItems: 'center',
         gridTemplateColumns: 'minmax(0,1fr) auto',
         columnGap: 2,
@@ -63,22 +64,7 @@ function PastEvent({
           component="p"
           sx={{ fontWeight: 500, fontSize: { xs: '1.125rem', md: '1.25rem' } }}
         >
-          {event.published ? (
-            <Box
-              component={Link}
-              href={href}
-              sx={{
-                display: 'inline-block',
-                color: 'inherit',
-                textDecoration: 'none',
-                '&:hover': { textDecoration: 'underline' }
-              }}
-            >
-              <bdi>{event.name}</bdi>
-            </Box>
-          ) : (
-            <bdi>{event.name}</bdi>
-          )}
+          <bdi>{event.name}</bdi>
         </Typography>
         <Typography
           color="text.secondary"
@@ -95,6 +81,7 @@ function PastEvent({
           linkComponent={Link}
           href={event.published ? href + '?tab=1' : href}
           context={event.name}
+          stretch
         >
           {t(event.published ? 'viewResults' : 'open')}
         </HomeLink>
@@ -173,7 +160,6 @@ export function EventDirectory({
     : today.length
       ? t('events.today')
       : fallbackTitle;
-  const noUpcoming = !error && !!events?.length && upcoming.length === 0;
   const chooseSeason = seasons.length > 1 || (!season && !!seasons.length && error);
 
   return (
@@ -235,15 +221,6 @@ export function EventDirectory({
           <Feedback kind="loading" message={t(season ? 'events.loading' : 'season.loading')} />
         ))}
       {current.length > 0 && <EventList items={current} linkComponent={Link} />}
-      {noUpcoming && (
-        <Typography
-          role="status"
-          sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mt: today.length ? 2 : 0 }}
-        >
-          <InfoOutlined color="primary" />
-          {t('events.noUpcoming')}
-        </Typography>
-      )}
       {past.length > 0 && (
         <Box
           component="section"
@@ -254,7 +231,11 @@ export function EventDirectory({
         >
           <Typography
             variant="h2"
-            sx={{ mt: { xs: 4, md: 6 }, mb: 2, fontSize: { xs: '1.375rem', md: '1.875rem' } }}
+            sx={{
+              mt: current.length ? { xs: 4, md: 6 } : 0,
+              mb: 2,
+              fontSize: { xs: '1.375rem', md: '1.875rem' }
+            }}
           >
             {t('events.past')}
           </Typography>

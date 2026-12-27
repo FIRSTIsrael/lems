@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { PageContainer } from '../../../../ui/page-container';
 import { PageHeading } from '../../../../ui/page-heading';
-import { PracticeNote } from '../components/practice-note';
 import { MissionProvider } from './components/mission-context';
 import { ScoresheetPrint } from './components/scoresheet-print';
 import { ScoreFloater } from './components/score-floater';
@@ -14,9 +13,7 @@ export default async function ScorerPage() {
   return (
     <MissionProvider>
       <PageContainer maxWidth="md">
-        <PageHeading title={t('title')} actions={<ScorerOptions />}>
-          <PracticeNote />
-        </PageHeading>
+        <PageHeading title={t('title')} actions={<ScorerOptions />} />
         <ScoresheetForm />
       </PageContainer>
       <ScoreFloater />

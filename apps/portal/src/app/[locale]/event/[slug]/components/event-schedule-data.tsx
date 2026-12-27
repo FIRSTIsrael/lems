@@ -20,6 +20,7 @@ interface Props {
   earlier: boolean;
   onEarlierChange: (value: boolean) => void;
   divisionName?: string;
+  selectedTeam?: string;
   linkComponent: ElementType;
 }
 

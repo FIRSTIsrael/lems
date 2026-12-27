@@ -19,7 +19,14 @@ function MatchName({ match }: { match: TeamRobotGameMatch }) {
       {match.tablePartner && (
         <>
           {' '}
-          · <bdi>{getTablePartnerLabel(match.tablePartner)}</bdi>
+          ·{' '}
+          <strong>
+            <bdi>{getTablePartnerLabel(match.tablePartner)}</bdi>
+            <Box component="bdi" sx={{ displayPrint: 'none', overflowWrap: 'anywhere' }}>
+              {' '}
+              {match.tablePartner.name}
+            </Box>
+          </strong>
         </>
       )}
     </>
@@ -264,7 +271,7 @@ export function NextActivity({
       </Box>
       {match && (
         <Typography sx={{ fontSize: '1.0625rem' }}>
-          <MatchName match={match} /> · {t('round', { round: match.round })}
+          <ActivityName entry={next} />
         </Typography>
       )}
       {next.kind === 'practice' && (

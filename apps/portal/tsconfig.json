@@ -34,12 +34,5 @@
     "next-env.d.ts",
     "../../dist/apps/portal/.next/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    ".storybook",
-    "**/*.stories.tsx",
-    "jest.config.ts",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ]
+  "exclude": ["node_modules"]
 }

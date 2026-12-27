@@ -6,21 +6,11 @@ import { useRouter } from '../../../i18n/navigation';
 import { PortalSearch, type PortalSearchProps } from '../../../ui/portal-search';
 import { minimumQueryLength, normalizeQuery } from '../../../ui/portal-search-targets';
 
-interface NavSearchProps {
-  size?: PortalSearchProps['size'];
-  onSelect?: () => void;
-  eventsFirst?: boolean;
-  initialQuery?: string;
-}
+type NavSearchProps = Pick<PortalSearchProps, 'size' | 'eventsFirst'>;
 
-export function NavSearch({
-  size = 'nav',
-  onSelect,
-  eventsFirst,
-  initialQuery = ''
-}: NavSearchProps) {
+export function NavSearch({ size, eventsFirst }: NavSearchProps) {
   const router = useRouter();
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState('');
   const term = normalizeQuery(query);
   const deferredTerm = useDeferredValue(term);
   const params = new URLSearchParams({ q: deferredTerm, type: 'all', limit: '12' });
@@ -39,11 +29,7 @@ export function NavSearch({
       loading={term !== deferredTerm || isLoading}
       error={!!error}
       size={size}
-      autoFocus={!!onSelect}
-      onNavigate={href => {
-        onSelect?.();
-        router.push(href);
-      }}
+      onNavigate={href => router.push(href)}
     />
   );
 }

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import PeopleOutlined from '@mui/icons-material/PeopleOutlined';
 import type { EventDetails } from '@lems/types/api/portal';
 import {
   scheduleSlots,
@@ -26,6 +27,7 @@ interface ScheduleProps {
   now: number;
   filter: ScheduleFilter;
   divisionName?: string;
+  selectedTeam?: string;
   earlier: boolean;
   onEarlierChange: (value: boolean) => void;
   linkComponent: ElementType;
@@ -33,13 +35,14 @@ interface ScheduleProps {
   onRetry: () => void;
 }
 
-type Links = Pick<ScheduleProps, 'linkComponent' | 'event'>;
+type Links = Pick<ScheduleProps, 'linkComponent' | 'event' | 'selectedTeam'>;
 
 function Places({
   places,
   kind,
   available = false,
   linkComponent: Link,
+  selectedTeam,
   event
 }: Links & {
   places: Place[];
@@ -69,12 +72,13 @@ function Places({
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            {t(kind === 'judging' ? 'room' : 'table')} <bdi>{name}</bdi>
+            {t(kind === 'judging' ? 'room' : 'table')} <bdi dir="ltr">{name}</bdi>
           </Typography>
           {team ? (
             <Box
               component={Link}
               href={teamHref(team.slug, event)}
+              aria-current={team.slug === selectedTeam || undefined}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -82,6 +86,7 @@ function Places({
                 py: 0.5,
                 color: 'text.primary',
                 textDecoration: 'none',
+                '&[aria-current]': { bgcolor: 'action.selected' },
                 '&:hover': { textDecoration: 'underline', color: 'primary.main' }
               }}
             >
@@ -94,6 +99,51 @@ function Places({
       ))}
     </Box>
   );
+}
+
+function TablePlaces({
+  entry,
+  available,
+  ...links
+}: Links & {
+  entry: Extract<ScheduleEntry, { kind: 'field' | 'practice' }>;
+  available?: boolean;
+}) {
+  const t = useTranslations('eventSchedule');
+  if (!entry.division.futureEdition && entry.kind === 'practice') {
+    return <Places kind="practice" places={entry.pairs.flat()} available={available} {...links} />;
+  }
+  return entry.pairs.map(pair => {
+    const places = <Places kind={entry.kind} places={pair} available={available} {...links} />;
+    if (!entry.division.futureEdition) return <Fragment key={pair[0].id}>{places}</Fragment>;
+    const paired = pair.length === 2 && pair.every(place => place.team);
+    const label = t(paired ? 'partners' : 'sharedTable');
+    return (
+      <Box
+        key={pair[0].id}
+        role="group"
+        aria-label={label + ' ' + pair.map(place => place.name).join(', ')}
+        sx={{
+          mt: 1,
+          px: 1.5,
+          py: 0.75,
+          borderInlineStart: '3px solid',
+          borderColor: 'primary.main',
+          bgcolor: 'action.hover'
+        }}
+      >
+        <Typography
+          variant="body2"
+          color="primary"
+          sx={{ display: 'flex', gap: 0.75, alignItems: 'center', fontWeight: 600 }}
+        >
+          <PeopleOutlined fontSize="small" />
+          {label}
+        </Typography>
+        {places}
+      </Box>
+    );
+  });
 }
 
 function ActivityTitle({ entry }: { entry: ScheduleEntry }) {
@@ -150,9 +200,10 @@ function PracticePlaces({
     );
   }
   const ended = entry.end <= now;
-  const places = <Places kind="practice" places={entry.places} available={!ended} {...links} />;
+  const places = <TablePlaces entry={entry} available={!ended} {...links} />;
   if (!compact) return places;
-  const vacancies = entry.places.filter(place => !place.team).length;
+  const sides = entry.pairs.flat();
+  const vacancies = sides.filter(place => !place.team).length;
   return (
     <Box component="details">
       <Box
@@ -166,7 +217,7 @@ function PracticePlaces({
         }}
       >
         {ended
-          ? home('teams', { count: entry.places.length - vacancies })
+          ? home('teams', { count: sides.length - vacancies })
           : t('free', { count: vacancies })}
       </Box>
       {places}
@@ -178,19 +229,19 @@ function Activity({
   entry,
   divisionCount,
   clock,
-  compactPractice,
+  filter,
   now,
   ...links
 }: Links & {
   entry: ScheduleEntry;
   divisionCount: number;
   clock: Intl.DateTimeFormat;
-  compactPractice: boolean;
+  filter: ScheduleFilter;
   now: number;
 }) {
   const t = useTranslations('eventSchedule');
   const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
-  const practiceOnly = entry.kind === 'practice' && !compactPractice;
+  const practiceOnly = filter === 'practice';
   return (
     <Box sx={{ minWidth: 0 }}>
       <Stack
@@ -228,11 +279,15 @@ function Activity({
           <bdi>{entry.item.location}</bdi>
         </Typography>
       )}
-      {entry.kind === 'field' &&
-        entry.pairs.map(pair => <Places key={pair[0].id} kind="field" places={pair} {...links} />)}
+      {entry.kind === 'field' && <TablePlaces entry={entry} {...links} />}
       {entry.kind === 'judging' && <Places kind="judging" places={entry.rooms} {...links} />}
       {entry.kind === 'practice' && (
-        <PracticePlaces entry={entry} compact={compactPractice} now={now} {...links} />
+        <PracticePlaces
+          entry={entry}
+          compact={filter === 'all' && !links.selectedTeam}
+          now={now}
+          {...links}
+        />
       )}
     </Box>
   );
@@ -266,6 +321,7 @@ export function EventSchedule({
   sources,
   filter,
   divisionName,
+  selectedTeam,
   earlier: expanded,
   onEarlierChange,
   linkComponent,
@@ -276,8 +332,8 @@ export function EventSchedule({
   const t = useTranslations('eventSchedule');
   const locale = useLocale();
   const slots = useMemo(
-    () => scheduleSlots(sources ?? [], filter, event.timezone),
-    [sources, filter, event.timezone]
+    () => scheduleSlots(sources ?? [], filter, event.timezone, selectedTeam),
+    [sources, filter, event.timezone, selectedTeam]
   );
   const issues =
     sources?.flatMap(source =>
@@ -298,7 +354,9 @@ export function EventSchedule({
     month: 'long'
   });
   const multiDay = date.format(new Date(event.startDate)) !== date.format(new Date(event.endDate));
-  const { hiddenCount, remaining } = collapsedSchedule(slots, filter, now);
+  const { hiddenCount, remaining } = selectedTeam
+    ? { hiddenCount: 0, remaining: slots }
+    : collapsedSchedule(slots, filter, now);
   const visible = expanded ? slots : remaining;
   const headingDivision =
     divisionName ??
@@ -343,7 +401,7 @@ export function EventSchedule({
       )}
       {sources && !slots.length && !issues.length && (
         <Typography role="status" color="text.secondary">
-          {t(filter === 'all' ? 'unpublished' : 'empty')}
+          {t(filter === 'all' && !selectedTeam ? 'unpublished' : 'empty')}
         </Typography>
       )}
       {hiddenCount > 0 && (
@@ -423,7 +481,8 @@ export function EventSchedule({
                       event={event}
                       divisionCount={sources?.length ?? 0}
                       linkComponent={linkComponent}
-                      compactPractice={filter === 'all'}
+                      selectedTeam={selectedTeam}
+                      filter={filter}
                     />
                   ))}
                 </Stack>

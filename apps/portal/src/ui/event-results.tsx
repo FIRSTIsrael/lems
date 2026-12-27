@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ElementType, type ReactNode } from 'react';
+import type { ElementType, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Box,
@@ -13,7 +13,6 @@ import {
   TableRow,
   Typography
 } from '@mui/material';
-import ExpandMore from '@mui/icons-material/ExpandMore';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
 import { visuallyHidden } from '@mui/utils';
@@ -25,6 +24,7 @@ import {
   type RankingStrategy
 } from '@lems/shared/utils/robot-game-ranking';
 import type { Award, EventDetailsDivision, ScoreboardEntry, Team } from '@lems/types/api/portal';
+import { AwardPlace } from './award-place';
 import { Feedback } from './feedback';
 import { teamHref } from './portal-search-targets';
 import { TeamIdentity } from './team-identity';
@@ -163,7 +163,7 @@ export function ResultPanel({ scores, awards, error, onRetry, ...request }: Resu
   if (!loaded && !error) return <Feedback kind="loading" message={t(request.kind)} />;
 
   return (
-    <Stack sx={{ gap: 1.5 }}>
+    <Stack sx={{ gap: 1.5, containerType: 'inline-size' }}>
       {error && (
         <Feedback
           kind="error"
@@ -209,15 +209,26 @@ function TeamLink({
 
 function Standings({ scores, ...request }: ResultRequest & { scores: ResultScore[] }) {
   const t = useTranslations('eventResults');
-  if (!scores.some(entry => entry.maxScore != null)) return <EmptyResults kind="scoreboard" />;
+  const visible = request.selectedTeam
+    ? scores.filter(entry => entry.team.slug === request.selectedTeam)
+    : scores;
+  if (
+    !visible.length ||
+    (!request.selectedTeam && !visible.some(entry => entry.maxScore != null))
+  ) {
+    return <EmptyResults kind="scoreboard" />;
+  }
 
+  // Keep the division's round columns even if the selected team hasn't scored yet.
+  const count = Math.max(...scores.map(entry => entry.scores?.length ?? 0));
+  const rounds = Array.from({ length: count }, (_, index) => t('round', { number: index + 1 }));
   const strategy = getRankingStrategy(getEdition(request.division));
   const scoreLabel =
     scores[0].stage === 'PRACTICE'
       ? t(strategy === 'max' ? 'practiceMax' : 'practiceAverage')
       : t(strategy);
   // The API assigns tied ranks and the edition-specific headline score.
-  const ordered = [...scores].sort(
+  const ordered = [...visible].sort(
     (a, b) => (a.robotGameRank ?? Infinity) - (b.robotGameRank ?? Infinity)
   );
 
@@ -236,8 +247,16 @@ function Standings({ scores, ...request }: ResultRequest & { scores: ResultScore
           fontWeight: 500,
           fontSize: '0.875rem'
         },
-        '& tbody tr, & tbody a, & tbody button': {
+        '& tbody a': {
           scrollMarginBlockStart: 'calc(var(--event-menu-height, 0px) + 4rem)'
+        },
+        // Allow the name to wrap. Move the rounds together below it on narrow boards.
+        '& .round-column': { display: 'none' },
+        '& .team-score > *': { borderBottomWidth: count ? 0 : 1 },
+        [`@container (min-width: ${22 + count * 4.5}rem)`]: {
+          '& .round-column': { display: 'table-cell', width: '4.5rem' },
+          '& .team-score > *': { borderBottomWidth: 1 },
+          '& .round-list': { display: 'none' }
         }
       }}
     >
@@ -257,52 +276,46 @@ function Standings({ scores, ...request }: ResultRequest & { scores: ResultScore
           <TableCell scope="col" sx={{ textAlign: 'start' }}>
             {t('team')}
           </TableCell>
-          <TableCell scope="col" sx={{ textAlign: 'end', width: { xs: 96, sm: 160 } }}>
+          {rounds.map(label => (
+            <TableCell key={label} scope="col" className="round-column" align="center">
+              {label}
+            </TableCell>
+          ))}
+          <TableCell scope="col" sx={{ textAlign: 'end', width: { xs: 88, sm: 112 } }}>
             {scoreLabel}
           </TableCell>
         </TableRow>
       </TableHead>
       <TableBody>
         {ordered.map(entry => (
-          <TeamScore key={entry.team.id} {...request} entry={entry} strategy={strategy} />
+          <TeamScore
+            key={entry.team.id}
+            {...request}
+            entry={entry}
+            strategy={strategy}
+            rounds={rounds}
+          />
         ))}
       </TableBody>
     </Table>
   );
 }
 
-// A stable callback ref runs on selection or mount, not on score refresh.
-function revealTeam(row: HTMLTableRowElement | null) {
-  if (!row) return;
-  const { top, bottom } = row.getBoundingClientRect();
-  const viewport = window.visualViewport;
-  const start = viewport?.offsetTop ?? 0;
-  const end = start + (viewport?.height ?? window.innerHeight);
-  const headerBottom = row.closest('table')?.tHead?.getBoundingClientRect().bottom ?? start;
-  if (top >= Math.max(start, headerBottom) && bottom <= end) return;
-  row.focus({ preventScroll: true });
-  row.scrollIntoView({ block: 'nearest' });
-}
-
 function TeamScore({
   entry,
   strategy,
+  rounds,
   teamsById,
   selectedTeam,
   ...links
-}: ResultRequest & { entry: ResultScore; strategy: RankingStrategy }) {
+}: ResultRequest & { entry: ResultScore; strategy: RankingStrategy; rounds: string[] }) {
   const t = useTranslations('eventResults');
-  const [open, setOpen] = useState(false);
-  const detailsId = useId();
   const team = teamsById.get(entry.team.id) ?? entry.team;
   const selected = selectedTeam === team.slug;
   const score = entry.maxScore == null ? null : formatHeadlineScore(entry.maxScore, strategy);
-  const scores = entry.scores ?? [];
-  const expandable = scores.some(value => value != null);
-  const rounds = open ? scores.map((value, index) => ({ number: index + 1, value })) : [];
   const missing = (
     <>
-      <span aria-hidden>-</span>
+      <span aria-hidden>—</span>
       <Box component="span" sx={visuallyHidden}>
         {t('missing')}
       </Box>
@@ -312,14 +325,10 @@ function TeamScore({
   return (
     <>
       <TableRow
-        ref={selected ? revealTeam : undefined}
+        className="team-score"
         id={'result-' + team.slug}
-        tabIndex={-1}
         aria-current={selected || undefined}
-        sx={{
-          bgcolor: selected ? 'action.selected' : undefined,
-          '&:focus': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 }
-        }}
+        sx={{ bgcolor: selected ? 'action.selected' : undefined }}
       >
         <TableCell align="center" sx={{ fontSize: '1rem' }}>
           {entry.robotGameRank ?? '-'}
@@ -327,60 +336,37 @@ function TeamScore({
         <TableCell component="th" scope="row" sx={{ textAlign: 'start' }}>
           <TeamLink {...links} team={team} />
         </TableCell>
-        <TableCell sx={{ textAlign: 'end' }}>
-          {expandable ? (
-            <Button
-              aria-expanded={open}
-              aria-controls={open ? detailsId : undefined}
-              aria-label={[score, t('details', { team: String(team.number) })].join(' - ')}
-              onClick={() => setOpen(!open)}
-              sx={{
-                minHeight: controlHeight,
-                minWidth: controlHeight,
-                gap: 0.5,
-                p: 0,
-                fontSize: '1rem',
-                fontWeight: 700,
-                color: 'text.primary',
-                '&:hover': { color: 'primary.main' }
-              }}
-            >
-              <bdi dir="ltr">{score ?? missing}</bdi>
-              <ExpandMore
-                color="primary"
-                fontSize="small"
-                sx={{ transform: open ? 'rotate(180deg)' : undefined }}
-              />
-            </Button>
-          ) : (
-            <Box component="span" sx={{ paddingInlineEnd: 3 }}>
-              {score ?? missing}
-            </Box>
-          )}
+        {rounds.map((label, index) => (
+          <TableCell key={label} align="center" className="round-column">
+            <bdi dir="ltr">{entry.scores?.[index] ?? missing}</bdi>
+          </TableCell>
+        ))}
+        <TableCell sx={{ textAlign: 'end', fontWeight: 700, fontSize: '1rem' }}>
+          <bdi dir="ltr">{score ?? missing}</bdi>
         </TableCell>
       </TableRow>
-      {expandable && open && (
-        <TableRow id={detailsId} sx={{ bgcolor: 'action.hover' }}>
+      {rounds.length > 0 && (
+        <TableRow className="round-list" sx={{ bgcolor: selected ? 'action.selected' : undefined }}>
           <TableCell colSpan={3}>
             <Box
               component="dl"
+              aria-label={t('details', { team: String(team.number) })}
               sx={{
                 m: 0,
-                py: 0.75,
-                display: 'flex',
-                gap: 2,
-                justifyContent: 'space-around',
-                flexWrap: 'wrap',
+                pb: 0.5,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr))',
+                gap: 1,
                 textAlign: 'center'
               }}
             >
-              {rounds.map(round => (
-                <Box component="div" key={round.number}>
+              {rounds.map((label, index) => (
+                <Box component="div" key={label}>
                   <Typography component="dt" variant="body2" color="text.secondary">
-                    {t('round', { number: round.number })}
+                    {label}
                   </Typography>
                   <Typography component="dd" sx={{ m: 0, fontWeight: 600 }}>
-                    {round.value ?? missing}
+                    <bdi dir="ltr">{entry.scores?.[index] ?? missing}</bdi>
                   </Typography>
                 </Box>
               ))}
@@ -420,8 +406,22 @@ function Awards({
 }: ResultRequest & { awards: Award[] }) {
   const { getName } = useAwardTranslations(getEdition(division));
   const t = useTranslations('eventResults');
-  const labels = useTranslations('pages.team-in-event.awards');
-  const groups = groupAwards(awards);
+  const groups = groupAwards(
+    selectedTeam
+      ? awards.filter(
+          award =>
+            award.type === 'TEAM' &&
+            award.winner &&
+            teamsById.get(award.winner)?.slug === selectedTeam
+        )
+      : awards
+  );
+  if (!groups.length && selectedTeam)
+    return (
+      <Typography role="status" color="text.secondary">
+        {t('noTeamAwards')}
+      </Typography>
+    );
   if (!groups.length) return <EmptyResults kind="awards" />;
 
   return (
@@ -461,11 +461,7 @@ function Awards({
                   bgcolor: selected ? 'action.selected' : undefined
                 }}
               >
-                {award.showPlaces && (
-                  <Typography component="span" variant="body2" color="text.secondary">
-                    {labels('place', { place: award.place })}
-                  </Typography>
-                )}
+                {award.showPlaces && <AwardPlace place={award.place} />}
                 {team ? (
                   <TeamLink {...links} team={team} />
                 ) : (
