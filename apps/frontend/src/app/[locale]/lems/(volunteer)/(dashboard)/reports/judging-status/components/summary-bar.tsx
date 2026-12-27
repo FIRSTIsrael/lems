@@ -12,15 +12,24 @@ interface StatProps {
 }
 
 const Stat: React.FC<StatProps> = ({ label, value, color = 'text.primary', children }) => (
-  <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+  <Stack spacing={0.75} sx={{ flex: '1 0 auto', minWidth: 110 }}>
     <Typography
       variant="caption"
       sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}
     >
       {label}
     </Typography>
-    <Typography dir="ltr" sx={{ fontWeight: 800, fontSize: '1.75rem', lineHeight: 1.1, color }}>
-      {value}
+    <Typography
+      sx={{
+        fontWeight: 800,
+        fontSize: '1.75rem',
+        lineHeight: 1.1,
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+        color
+      }}
+    >
+      <bdi dir="ltr">{value}</bdi>
     </Typography>
     {children}
   </Stack>
@@ -32,14 +41,8 @@ export const SummaryBar: React.FC = () => {
   const { inSession, late, notArrived, completed, total, averageDelay } = summary;
 
   return (
-    <Paper sx={{ p: { xs: 2, md: 3 } }}>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(6, 1fr)' },
-          gap: 3
-        }}
-      >
+    <Paper sx={{ px: { xs: 2.5, md: 3.5 }, py: { xs: 2, md: 3 } }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 5, rowGap: 3 }}>
         <Stat label={t('time')} value={now.format('HH:mm:ss')} />
         <Stat label={t('in-session')} value={`${inSession}/${rooms.length}`} color="primary.main" />
         <Stat label={t('late')} value={`${late}`} color={late > 0 ? 'warning.main' : undefined} />
