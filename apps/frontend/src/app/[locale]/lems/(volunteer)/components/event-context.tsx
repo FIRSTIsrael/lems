@@ -7,6 +7,7 @@ type VolunteerDivision = { id: string; name: string; color: string; futureEditio
 
 interface EventContextType {
   eventId: string;
+  eventSlug: string;
   eventName: string;
   seasonSlug: string | null;
   currentDivision: VolunteerDivision;
@@ -19,12 +20,14 @@ const EventContext = createContext<EventContextType | null>(null);
 export function EventProvider({
   children,
   eventId,
+  eventSlug,
   eventName,
   seasonSlug,
   divisions
 }: {
   children: React.ReactNode;
   eventId: string;
+  eventSlug: string;
   eventName: string;
   seasonSlug: string | null;
   divisions: VolunteerDivision[];
@@ -48,6 +51,7 @@ export function EventProvider({
 
   const eventContext = {
     eventId,
+    eventSlug,
     eventName,
     seasonSlug,
     currentDivision,

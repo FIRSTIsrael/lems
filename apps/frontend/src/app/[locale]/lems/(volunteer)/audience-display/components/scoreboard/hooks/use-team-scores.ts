@@ -3,10 +3,11 @@ import {
   compareRobotGameScores,
   getRobotGameHeadlineScore,
   getRobotGameRank,
-  indexScoresByRound,
-  RankingStrategy
+  getRankingStrategy,
+  indexScoresByRound
 } from '@lems/shared/utils';
-import type { Scoresheet, Match } from '../graphql';
+import { useEdition } from '../../../../hooks/use-edition';
+import { useScoreboard } from '../scoreboard-context';
 
 export interface TeamScoreData {
   teamId: string;
@@ -20,13 +21,11 @@ export interface TeamScoreData {
   rank: number;
 }
 
-export const useTeamScores = (
-  scoresheets: Scoresheet[],
-  matches: Match[],
-  currentStage: string,
-  roundCount: number,
-  rankingStrategy: RankingStrategy = 'max'
-): TeamScoreData[] => {
+/** Scores and ranks of all teams in the current stage, best team first. */
+export const useTeamScores = (roundCount: number): TeamScoreData[] => {
+  const { scoresheets, matches, currentStage } = useScoreboard();
+  const rankingStrategy = getRankingStrategy(useEdition());
+
   return useMemo(() => {
     const teamsMap = new Map<
       string,

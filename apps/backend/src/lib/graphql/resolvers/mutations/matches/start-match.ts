@@ -68,10 +68,11 @@ export const startMatchResolver: GraphQLFieldResolver<
       );
     }
 
-    // Update division state with active match
+    // Update division state with active match, unloading it if it was the loaded match
     const divisionUpdateResult = await db.divisions.byId(divisionId).updateState({
       field: {
         activeMatch: matchId,
+        ...(divisionState.field.loadedMatch === matchId && { loadedMatch: null }),
         ...(shouldAdvanceStage && { currentStage: 'RANKING' })
       }
     });

@@ -8,6 +8,7 @@ export const GET_VOLUNTEER_EVENT_DATA_QUERY: TypedDocumentNode<
   query GetVolunteerEventData($eventId: String!, $userId: String!) {
     event(id: $eventId) {
       id
+      slug
       name
       seasonSlug
       volunteers(id: $userId) {

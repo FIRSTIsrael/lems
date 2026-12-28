@@ -11,7 +11,6 @@ from services.validator_service import ValidatorService
 from models.errors import ValidatorError, SchedulerError
 from models.requests import SchedulerRequest
 from config import (
-    MIN_MINUTES_BETWEEN_EVENTS,
     TABLE_DIVERSITY_WEIGHT,
     WAIT_TIME_POOL_SIZE,
     RANDOM_SEED,
@@ -29,6 +28,7 @@ class SchedulerService:
     ):
         self.lems_repository = lems_repository
         self.staggered = request.stagger_matches
+        self.min_gap_seconds = request.min_time_between_events_seconds
         self.teams = lems_repository.get_teams()
         self.rooms = lems_repository.get_rooms()
         self.tables = lems_repository.get_tables()
@@ -258,9 +258,8 @@ class SchedulerService:
             return True
 
         gap_seconds = (match_start_time - last_event_time).total_seconds()
-        min_gap_seconds = MIN_MINUTES_BETWEEN_EVENTS * 60
 
-        return gap_seconds >= min_gap_seconds
+        return gap_seconds >= self.min_gap_seconds
 
     def _score_team_for_table(
         self, team: str, table_id: str, stage: str, wait_time: float

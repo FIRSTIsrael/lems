@@ -10,8 +10,6 @@ import {
   Button,
   Stack,
   TextField,
-  FormControlLabel,
-  Switch,
   Box,
   Typography,
   Select,
@@ -60,36 +58,6 @@ export function AudienceDisplaySettingsModal({ open, onClose }: AudienceDisplayS
       }
     });
 
-  const handleShowActiveMatchChange = async (checked: boolean) =>
-    await updateAudienceDisplaySetting({
-      variables: {
-        divisionId: currentDivision.id,
-        display: 'scoreboard',
-        settingKey: 'showActiveMatch',
-        settingValue: checked
-      }
-    });
-
-  const handleShowPreviousMatchChange = async (checked: boolean) =>
-    await updateAudienceDisplaySetting({
-      variables: {
-        divisionId: currentDivision.id,
-        display: 'scoreboard',
-        settingKey: 'showPreviousMatch',
-        settingValue: checked
-      }
-    });
-
-  const handleShowSponsorsRowChange = async (checked: boolean) =>
-    await updateAudienceDisplaySetting({
-      variables: {
-        divisionId: currentDivision.id,
-        display: 'scoreboard',
-        settingKey: 'showSponsorsRow',
-        settingValue: checked
-      }
-    });
-
   const handleAwardWinnerSlideStyleChange = async (style: 'chroma' | 'full' | 'both') => {
     setAwardWinnerSlideStyle(style);
     await updateAudienceDisplaySetting({
@@ -125,50 +93,6 @@ export function AudienceDisplaySettingsModal({ open, onClose }: AudienceDisplayS
               variant="outlined"
               size="small"
             />
-          </Box>
-
-          <Box>
-            <Typography
-              variant="subtitle2"
-              sx={{ mb: 1.5, fontWeight: 600, color: 'text.primary' }}
-            >
-              {t('sections.scoreboard')}
-            </Typography>
-            <Stack spacing={1}>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={
-                      (audienceDisplay?.settings?.scoreboard?.showActiveMatch as boolean) || false
-                    }
-                    onChange={e => handleShowActiveMatchChange(e.target.checked)}
-                  />
-                }
-                label={t('fields.show-active-match')}
-              />
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={
-                      (audienceDisplay?.settings?.scoreboard?.showPreviousMatch as boolean) || false
-                    }
-                    onChange={e => handleShowPreviousMatchChange(e.target.checked)}
-                  />
-                }
-                label={t('fields.show-previous-match')}
-              />
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={
-                      (audienceDisplay?.settings?.scoreboard?.showSponsorsRow as boolean) || false
-                    }
-                    onChange={e => handleShowSponsorsRowChange(e.target.checked)}
-                  />
-                }
-                label={t('fields.show-sponsors-row')}
-              />
-            </Stack>
           </Box>
 
           <Box>

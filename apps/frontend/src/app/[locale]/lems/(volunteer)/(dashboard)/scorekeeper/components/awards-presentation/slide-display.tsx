@@ -2,20 +2,22 @@
 
 import React from 'react';
 import { Stack, Paper, Typography, useTheme } from '@mui/material';
-import { Deck, DeckRef, DeckView } from '@lems/presentations';
+import { Deck, DeckView } from '@lems/presentations';
 
 interface SlideDisplayProps {
   label: string;
-  deckRef: React.RefObject<DeckRef>;
   initialState: DeckView;
   awardSlides: React.ReactNode[];
+  skipDelays?: boolean;
+  onFinalStepsChange?: (finalStepIndices: number[]) => void;
 }
 
 export const SlideDisplay: React.FC<SlideDisplayProps> = ({
   label,
-  deckRef,
   initialState,
-  awardSlides
+  awardSlides,
+  skipDelays,
+  onFinalStepsChange
 }) => {
   const theme = useTheme();
 
@@ -67,7 +69,12 @@ export const SlideDisplay: React.FC<SlideDisplayProps> = ({
             flexDirection: 'column'
           }}
         >
-          <Deck ref={deckRef} initialState={initialState} enableReinitialize={true}>
+          <Deck
+            initialState={initialState}
+            enableReinitialize={true}
+            skipDelays={skipDelays}
+            onFinalStepsChange={onFinalStepsChange}
+          >
             {awardSlides}
           </Deck>
         </div>

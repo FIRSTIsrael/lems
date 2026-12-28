@@ -1,60 +1,41 @@
 'use client';
 
-import { Box, Typography } from '@mui/material';
-import { useAudienceDisplay } from './audience-display-context';
+import { DISPLAY_COLORS, FitText, Panel, Scenery } from '@lems/presentations';
+import { Minifigure } from './minifigure';
+import { SupportersStrip } from './supporters-strip';
 
-export const MessageDisplay = () => {
-  const { displayState } = useAudienceDisplay();
-  const settings = displayState?.settings;
-  const message = (settings?.message?.value as string) || '';
+interface MessageDisplayProps {
+  message: string;
+}
 
-  return (
-    <Box
+export const MessageDisplay: React.FC<MessageDisplayProps> = ({ message }) => (
+  <>
+    <Scenery variant="tall" />
+    <Panel
+      name="message"
+      width={1040}
+      height={369}
+      flipX
+      sx={{ insetInlineStart: 565, top: 248 }}
+    />
+    <Minifigure pose="message" sx={{ insetInlineStart: 316, top: 40 }} />
+    <FitText
+      max={64}
+      min={26}
+      lines={8}
       sx={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundImage: 'url(/assets/audience-display/audience-display-background.webp)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        position: 'relative',
-        overflow: 'hidden'
+        position: 'absolute',
+        insetInlineStart: 804,
+        top: 300,
+        width: 750,
+        height: 290,
+        color: DISPLAY_COLORS.text,
+        lineHeight: 1.22,
+        whiteSpace: 'pre-line'
       }}
     >
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          background: 'linear-gradient(135deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.05) 100%)',
-          pointerEvents: 'none'
-        }}
-      />
-
-      <Box
-        sx={{
-          position: 'relative',
-          zIndex: 1,
-          maxWidth: '90%',
-          textAlign: 'center',
-          padding: '40px'
-        }}
-      >
-        <Typography
-          variant="h1"
-          sx={{
-            fontSize: { xs: '2.5rem', sm: '3rem', md: '4rem', lg: '5rem' },
-            fontWeight: 800,
-            color: '#000',
-            textShadow: '0 2px 8px rgba(255, 255, 255, 0.5)',
-            lineHeight: 1.2,
-            wordWrap: 'break-word'
-          }}
-        >
-          {message}
-        </Typography>
-      </Box>
-    </Box>
-  );
-};
+      <span dir="auto">{message}</span>
+    </FitText>
+    <SupportersStrip />
+  </>
+);

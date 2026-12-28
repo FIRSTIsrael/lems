@@ -43,12 +43,14 @@ export const ScheduleSettings: React.FC = () => {
     matchLength,
     judgingSessionLength,
     minJudgingSessionLength,
+    minTimeBetweenEvents,
     setStaggerMatches,
     setPracticeCycleTime,
     setRankingCycleTime,
     setJudgingSessionCycleTime,
     setMatchLength,
     setJudgingSessionLength,
+    setMinTimeBetweenEvents,
     practiceRounds,
     rankingRounds,
     judgingStart,
@@ -417,6 +419,25 @@ export const ScheduleSettings: React.FC = () => {
                 }}
                 minTime={minJudgingSessionLength}
                 maxTime={judgingSessionCycleTime}
+              />
+            </Grid>
+            <Grid size={6}>
+              <TimePicker
+                label={t('timing.min-time-between-events')}
+                value={minTimeBetweenEvents}
+                onChange={(value: Dayjs | null) => {
+                  if (!value?.isValid()) return;
+                  setMinTimeBetweenEvents(value);
+                }}
+                ampm={false}
+                format="mm:ss"
+                views={['minutes', 'seconds']}
+                slotProps={{
+                  textField: {
+                    size: 'small',
+                    fullWidth: true
+                  }
+                }}
               />
             </Grid>
           </Grid>

@@ -21,6 +21,7 @@ import { useEvent } from '../../components/event-context';
 import { getDuration } from './calendar/calendar-utils';
 import { BlocksByType } from './calendar/calendar-types';
 import {
+  DEFAULT_MIN_TIME_BETWEEN_EVENTS,
   ScheduleDraft,
   ScheduleDraftFingerprint,
   ScheduleDraftSettings,
@@ -78,6 +79,8 @@ export interface ScheduleContextType {
   /** Shortest judging session that fits the edition's fixed judging stages. */
   minJudgingSessionLength: Dayjs;
 
+  minTimeBetweenEvents: Dayjs;
+
   judgingStart: Dayjs;
   fieldStart: Dayjs;
   timezone: string;
@@ -87,6 +90,7 @@ export interface ScheduleContextType {
   setRankingCycleTime: (value: Dayjs) => void;
   setJudgingSessionCycleTime: (value: Dayjs) => void;
   setMatchLength: (value: Dayjs) => void;
+  setMinTimeBetweenEvents: (value: Dayjs) => void;
   setJudgingSessionLength: (value: Dayjs) => void;
   setJudgingStart: React.Dispatch<React.SetStateAction<Dayjs>>;
   setFieldStart: React.Dispatch<React.SetStateAction<Dayjs>>;
@@ -148,6 +152,7 @@ const ScheduleStateProvider: React.FC<ScheduleStateProviderProps> = ({
     judgingSessionCycleTime: secondsToTime(judgingDefaults.cycleTimeSeconds),
     matchLength: DEFAULT_MATCH_LENGTH,
     judgingSessionLength: secondsToTime(judgingDefaults.sessionLengthSeconds),
+    minTimeBetweenEvents: DEFAULT_MIN_TIME_BETWEEN_EVENTS,
     fieldStart: getFieldStart(event.startDate),
     judgingStart: getJudgingStart(event.startDate)
   };
@@ -165,6 +170,10 @@ const ScheduleStateProvider: React.FC<ScheduleStateProviderProps> = ({
     initial.judgingSessionLength
   );
 
+  const [minTimeBetweenEvents, setMinTimeBetweenEvents] = useState<Dayjs>(
+    initial.minTimeBetweenEvents
+  );
+
   const [fieldStart, setFieldStart] = useState<Dayjs>(initial.fieldStart);
   const [judgingStart, setJudgingStart] = useState<Dayjs>(initial.judgingStart);
   const timezone = event.timezone;
@@ -179,6 +188,7 @@ const ScheduleStateProvider: React.FC<ScheduleStateProviderProps> = ({
       judgingSessionCycleTime,
       matchLength,
       judgingSessionLength,
+      minTimeBetweenEvents,
       fieldStart,
       judgingStart
     }),
@@ -191,6 +201,7 @@ const ScheduleStateProvider: React.FC<ScheduleStateProviderProps> = ({
       judgingSessionCycleTime,
       matchLength,
       judgingSessionLength,
+      minTimeBetweenEvents,
       fieldStart,
       judgingStart
     ]
@@ -266,6 +277,7 @@ const ScheduleStateProvider: React.FC<ScheduleStateProviderProps> = ({
     setJudgingSessionCycleTime(secondsToTime(judgingDefaults.cycleTimeSeconds));
     setMatchLength(DEFAULT_MATCH_LENGTH);
     setJudgingSessionLength(secondsToTime(judgingDefaults.sessionLengthSeconds));
+    setMinTimeBetweenEvents(DEFAULT_MIN_TIME_BETWEEN_EVENTS);
     setFieldStart(getFieldStart(event.startDate));
     setJudgingStart(getJudgingStart(event.startDate));
   };
@@ -291,12 +303,15 @@ const ScheduleStateProvider: React.FC<ScheduleStateProviderProps> = ({
     minJudgingSessionLength: secondsToTime(getMinimumJudgingSessionLength(edition)),
     matchesPerRound: Math.ceil((teamsCount / tablesCount) * (staggerMatches ? 2 : 1)),
 
+    minTimeBetweenEvents,
+
     judgingStart,
     fieldStart,
     timezone,
 
     setFieldStart,
     setMatchLength,
+    setMinTimeBetweenEvents,
     setStaggerMatches,
     setPracticeCycleTime,
     setRankingCycleTime,

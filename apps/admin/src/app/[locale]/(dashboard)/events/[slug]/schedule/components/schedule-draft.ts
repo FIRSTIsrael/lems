@@ -8,6 +8,8 @@ const DB_NAME = 'admin-schedule-drafts';
 const DB_VERSION = 1;
 const DRAFT_VERSION = 1;
 
+export const DEFAULT_MIN_TIME_BETWEEN_EVENTS = dayjs().hour(0).minute(15).second(0);
+
 export type ScheduleDraftSettings = Pick<
   ScheduleContextType,
   | 'staggerMatches'
@@ -18,6 +20,7 @@ export type ScheduleDraftSettings = Pick<
   | 'judgingSessionCycleTime'
   | 'matchLength'
   | 'judgingSessionLength'
+  | 'minTimeBetweenEvents'
   | 'fieldStart'
   | 'judgingStart'
 >;
@@ -86,17 +89,28 @@ const SETTING_KEYS: Record<keyof ScheduleDraftSettings, 'boolean' | 'number' | '
   judgingSessionCycleTime: 'time',
   matchLength: 'time',
   judgingSessionLength: 'time',
+  minTimeBetweenEvents: 'time',
   fieldStart: 'time',
   judgingStart: 'time'
 };
 
 const BLOCK_COLUMNS: ScheduleColumn[] = ['field', 'judging', 'agenda'];
 
+/** Settings added after drafts were first saved, used when a stored draft lacks them */
+const SETTING_FALLBACKS: Partial<ScheduleDraftSettings> = {
+  minTimeBetweenEvents: DEFAULT_MIN_TIME_BETWEEN_EVENTS
+};
+
 /** Rebuilds a draft from stored data, returning null if it is malformed */
 const parseStoredDraft = (stored: StoredScheduleDraft): ScheduleDraft | null => {
   const settings: Record<string, unknown> = {};
   for (const [key, kind] of Object.entries(SETTING_KEYS)) {
-    const value: unknown = stored.settings?.[key as keyof ScheduleDraftSettings];
+    const settingKey = key as keyof ScheduleDraftSettings;
+    const value: unknown = stored.settings?.[settingKey];
+    if (value === undefined && settingKey in SETTING_FALLBACKS) {
+      settings[key] = SETTING_FALLBACKS[settingKey];
+      continue;
+    }
     if (kind === 'time') {
       if (typeof value !== 'string') return null;
       const parsed = dayjs(value);

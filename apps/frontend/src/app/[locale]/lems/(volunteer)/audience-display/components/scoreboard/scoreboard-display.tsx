@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Box, Stack } from '@mui/material';
-import { useAudienceDisplay } from '../audience-display-context';
+import { DisplayHeader, Scenery } from '@lems/presentations';
 import { useEvent } from '../../../components/event-context';
 import { usePageData } from '../../../hooks/use-page-data';
 import {
@@ -17,16 +16,12 @@ import {
   parseScoreboardData
 } from './graphql';
 import { ScoreboardProvider } from './scoreboard-context';
-import { ActiveMatch } from './active-match';
-import { PreviousMatch } from './previous-match';
-import { ScoresTable } from './table/scores-table';
-import { SponsorsRow } from './sponsors-row';
+import { ActiveMatchView } from './active-match-view';
+import { TeamScoresView } from './team-scores-view';
 import { useFieldSounds } from './hooks/use-field-sounds';
 
 export const ScoreboardDisplay = () => {
   const { currentDivision } = useEvent();
-  const { displayState } = useAudienceDisplay();
-  const scoreboardSettings = displayState?.settings?.scoreboard;
   const playSound = useFieldSounds();
 
   const subscriptions = useMemo(
@@ -59,37 +54,17 @@ export const ScoreboardDisplay = () => {
     return null;
   }
 
+  const activeMatch = data.matches.find(match => match.id === data.activeMatch);
+
   return (
     <ScoreboardProvider fieldData={data}>
-      <Box
-        sx={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundImage: 'url(/assets/audience-display/audience-display-background.webp)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          position: 'relative',
-          overflow: 'hidden'
-        }}
-      >
-        <Stack
-          spacing={2}
-          sx={{
-            maxWidth: '80vw',
-            height: '90%',
-            width: '100%'
-          }}
-        >
-          {(scoreboardSettings?.showActiveMatch as boolean) && <ActiveMatch />}
-          {(scoreboardSettings?.showPreviousMatch as boolean) && <PreviousMatch />}
-          <ScoresTable />
-          {(scoreboardSettings?.showSponsorsRow as boolean) && <SponsorsRow />}
-        </Stack>
-      </Box>
+      <Scenery variant="grass" />
+      <DisplayHeader />
+      {activeMatch ? (
+        <ActiveMatchView match={activeMatch} />
+      ) : (
+        <TeamScoresView key={data.currentStage} />
+      )}
     </ScoreboardProvider>
   );
 };

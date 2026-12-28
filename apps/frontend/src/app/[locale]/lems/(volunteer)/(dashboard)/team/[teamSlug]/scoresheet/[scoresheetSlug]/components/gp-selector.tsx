@@ -16,11 +16,14 @@ import {
   TextField,
   Button,
   Box,
+  Checkbox,
+  FormControlLabel,
   useTheme
 } from '@mui/material';
 import UncheckedIcon from '@mui/icons-material/CircleOutlined';
 import CheckedIcon from '@mui/icons-material/TaskAltRounded';
 import { useEvent } from '../../../../../../components/event-context';
+import { useUser } from '../../../../../../components/user-context';
 import { useScoresheet } from '../scoresheet-context';
 import { UPDATE_SCORESHEET_ESCALATED_MUTATION, UPDATE_SCORESHEET_GP_MUTATION } from '../graphql';
 import { UPDATE_SCORESHEET_STATUS_MUTATION } from '../graphql/mutations/status';
@@ -43,12 +46,18 @@ export const GPSelector: React.FC<GPSelectorProps> = ({ disabled = false }) => {
   const [updateGP] = useMutation(UPDATE_SCORESHEET_GP_MUTATION);
   const [updateStatus] = useMutation(UPDATE_SCORESHEET_STATUS_MUTATION);
   const [updateEscalated] = useMutation(UPDATE_SCORESHEET_ESCALATED_MUTATION);
+  const user = useUser();
   const [localNotes, setLocalNotes] = useState(scoresheet.data?.gp?.notes || '');
+  const [headRefereeApproved, setHeadRefereeApproved] = useState(false);
 
   const value = scoresheet.data?.gp?.value;
   const notes = scoresheet.data?.gp?.notes || '';
+  const requiresNotes = value === 2 || value === 4;
+  const requiresHeadRefereeApproval =
+    requiresNotes && user.role === 'referee' && scoresheet.status !== 'submitted';
 
   const handleGPValueChange = (newValue: number) => {
+    setHeadRefereeApproved(false);
     updateGP({
       variables: {
         divisionId: currentDivision.id,
@@ -72,7 +81,8 @@ export const GPSelector: React.FC<GPSelectorProps> = ({ disabled = false }) => {
 
   const isFormValid = () => {
     if (!value) return false;
-    if ((value === 2 || value === 4) && !localNotes.trim()) return false;
+    if (requiresNotes && !localNotes.trim()) return false;
+    if (requiresHeadRefereeApproval && !headRefereeApproved) return false;
     return true;
   };
 
@@ -184,7 +194,7 @@ export const GPSelector: React.FC<GPSelectorProps> = ({ disabled = false }) => {
                 </TableCell>
               ))}
             </TableRow>
-            {(value === 4 || value === 2) && (
+            {requiresNotes && (
               <TableRow>
                 <TableCell
                   colSpan={3}
@@ -230,6 +240,20 @@ export const GPSelector: React.FC<GPSelectorProps> = ({ disabled = false }) => {
           </TableBody>
         </Table>
       </TableContainer>
+      {requiresHeadRefereeApproval && (
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', pt: 2 }}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={headRefereeApproved}
+                onChange={e => setHeadRefereeApproved(e.target.checked)}
+                disabled={disabled}
+              />
+            }
+            label={t(`head-referee-approval-${value}`)}
+          />
+        </Box>
+      )}
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
         <Button
           variant="contained"

@@ -3,7 +3,6 @@ Display screen type for audience display
 """
 enum AudienceDisplayScreen {
   scoreboard
-  match_preview
   sponsors
   logo
   message

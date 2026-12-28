@@ -1,14 +1,11 @@
 'use client';
 
 import React from 'react';
-import type { Edition } from '@lems/shared/edition';
 import { CO_WINNER_AWARDS } from '@lems/shared/awards';
 import { TitleSlide } from '../components/slides/title-slide';
 import { ImageSlide } from '../components/slides/image-slide';
-import {
-  AwardWinnerSlide,
-  type AwardWinnerSlideAward
-} from '../components/slides/award-winner-slide';
+import { AwardWinnerSlide } from '../components/slides/award-winner-slide';
+import type { AwardWinnerSlideAward } from '../components/slides/types';
 import {
   AdvancingTeamsSlide,
   type AdvancingTeamsAward
@@ -22,17 +19,14 @@ export interface Award {
   name: string;
   index: number;
   place: number;
-  divisionColor?: string;
   winner?: unknown;
 }
 
 export interface BuildAwardsSlidesOptions {
   getAwardName?: (awardId: string) => string;
   getAwardDescription?: (awardId: string) => React.ReactNode;
-  divisionColor?: string;
   awardTranslation: (name: string) => string;
   awardSectionTitle?: string;
-  edition?: Edition;
 }
 
 /**
@@ -40,7 +34,7 @@ export interface BuildAwardsSlidesOptions {
  * Components are automatically imported from the presentations library.
  * @param awards - Array of award objects to present
  * @param style - Style of award winner slides: 'chroma', 'full', or 'both'
- * @param options - Optional configuration including award name/description getters and division color
+ * @param options - Optional configuration including award name/description getters
  * @returns Array of React elements representing presentation slides
  */
 export function buildAwardsSlides(
@@ -58,19 +52,12 @@ export function buildAwardsSlides(
   slides.push(
     React.createElement(ImageSlide, {
       key: 'season-logo',
-      src: '/assets/audience-display/season-logo.svg',
+      src: '/assets/audience-display/season_logo.svg',
       alt: 'Season Logo'
     })
   );
 
-  const {
-    getAwardName,
-    getAwardDescription,
-    awardTranslation,
-    divisionColor,
-    awardSectionTitle,
-    edition
-  } = options || {};
+  const { getAwardName, getAwardDescription, awardTranslation, awardSectionTitle } = options || {};
 
   // Add title slide after logo
   slides.push(
@@ -124,8 +111,6 @@ export function buildAwardsSlides(
     const awardDescription = getAwardDescription ? getAwardDescription(firstAward.name) : undefined;
     const awardTitle = awardTranslation ? awardTranslation(awardDisplayName) : awardDisplayName;
 
-    const color = firstAward.divisionColor || divisionColor;
-
     // Add advancing teams slide immediately before champions (only once)
     if (!advancingTeamsAdded && advancingAwards.length > 0 && firstAward.name === 'champions') {
       slides.push(
@@ -137,28 +122,14 @@ export function buildAwardsSlides(
       advancingTeamsAdded = true;
     }
 
-    // Add title slide with name only
+    // The description appears on the same slide, shortly after the title
     slides.push(
       React.createElement(TitleSlide, {
         key: `title-${awardName}`,
         primary: awardTitle,
-        awardId: firstAward.name,
-        divisionColor: color
+        secondary: awardDescription
       })
     );
-
-    // Add title slide with description if available
-    if (awardDescription) {
-      slides.push(
-        React.createElement(TitleSlide, {
-          key: `title-description-${awardName}`,
-          primary: awardTitle,
-          secondary: awardDescription,
-          awardId: firstAward.name,
-          divisionColor: color
-        })
-      );
-    }
 
     // Add winner slides based on style
     // Rows sharing a place (co-winners) are revealed together on one slide
@@ -187,8 +158,8 @@ export function buildAwardsSlides(
       const awardWithPlace: AwardWinnerSlideAward = {
         id: award.id,
         name: award.name,
+        title: awardTitle,
         place: showPlace ? award.place : undefined,
-        divisionColor: color,
         winner: award.winner as AwardWinnerSlideAward['winner'],
         coWinner: coAward?.winner as AwardWinnerSlideAward['coWinner']
       };
@@ -197,8 +168,7 @@ export function buildAwardsSlides(
         slides.push(
           React.createElement(AwardWinnerChromaSlide, {
             key: `chroma-${award.id}`,
-            award: awardWithPlace,
-            edition
+            award: awardWithPlace
           })
         );
       }
@@ -207,8 +177,7 @@ export function buildAwardsSlides(
         slides.push(
           React.createElement(AwardWinnerSlide, {
             key: `full-${award.id}`,
-            award: awardWithPlace,
-            edition
+            award: awardWithPlace
           })
         );
       }

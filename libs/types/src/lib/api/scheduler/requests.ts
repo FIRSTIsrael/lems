@@ -13,6 +13,8 @@ export interface SchedulerRequest {
   judging_session_length_seconds: number;
   judging_cycle_time_seconds: number;
 
+  min_time_between_events_seconds: number;
+
   breaks: SchedulerRequestBreaks[];
   timezone?: string;
 }

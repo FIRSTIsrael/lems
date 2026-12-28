@@ -7,6 +7,7 @@ import { ActivationThresholds, useCollectSteps } from '../hooks/use-steps';
 import { GOTO_FINAL_STEP } from '../hooks/use-deck-state';
 import { SlideId, DeckContext } from './deck';
 import { SlideScaler } from './slide-scaler';
+import { DISPLAY_COLORS, DisplayHeader } from './display';
 
 export type SlideContextType = {
   slideId: SlideId;
@@ -32,7 +33,8 @@ export const Slide: React.FC<SlideProps> = ({
   children
 }) => {
   const { slideId, placeholder } = useSlide(userProvidedId);
-  const { setStepContainer, activationThresholds, finalStepIndex } = useCollectSteps();
+  const { setStepContainer, activationThresholds, finalStepIndex, stepsCollected } =
+    useCollectSteps();
   const immediate = false;
 
   const {
@@ -43,8 +45,13 @@ export const Slide: React.FC<SlideProps> = ({
     advanceSlide,
     regressSlide,
     commitTransition,
-    cancelTransition
+    cancelTransition,
+    reportFinalStep
   } = useContext(DeckContext);
+
+  useEffect(() => {
+    if (stepsCollected) reportFinalStep(slideId, finalStepIndex);
+  }, [stepsCollected, reportFinalStep, slideId, finalStepIndex]);
 
   const isActive = activeView.slideId === slideId;
   const isPending = pendingView.slideId === slideId;
@@ -133,16 +140,14 @@ export const Slide: React.FC<SlideProps> = ({
                 top: 0,
                 height: '100%',
                 width: '100%',
-                backgroundImage: chromaKey
-                  ? 'none'
-                  : 'url(/assets/audience-display/audience-display-background.webp)',
-                backgroundColor: chromaKey ? '#ff00ff' : 'transparent',
-                backgroundRepeat: 'no-repeat',
-                backgroundSize: 'cover',
+                backgroundColor: chromaKey ? DISPLAY_COLORS.chroma : 'transparent',
                 overflow: 'hidden'
               }}
             >
-              <SlideScaler>{children}</SlideScaler>
+              <SlideScaler>
+                <DisplayHeader />
+                {children}
+              </SlideScaler>
             </div>,
             slidePortalNode
           )}

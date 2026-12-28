@@ -63,6 +63,7 @@ interface SchedulerRequest {
   judging_start: string;
   judging_session_length_seconds: number;
   judging_cycle_time_seconds: number;
+  min_time_between_events_seconds: number;
   breaks: Array<ScheduleBreak>;
   timezone: string;
 }
@@ -144,6 +145,7 @@ export function prepareSchedulerRequest(
     judging_start: judgingStartInTz.toISOString(),
     judging_session_length_seconds: getDuration(scheduleContext.judgingSessionLength),
     judging_cycle_time_seconds: getDuration(scheduleContext.judgingSessionCycleTime),
+    min_time_between_events_seconds: getDuration(scheduleContext.minTimeBetweenEvents),
     breaks: calculateBreaks(calendarContext, scheduleContext),
     timezone: scheduleContext.timezone
   };
