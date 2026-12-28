@@ -1374,6 +1374,16 @@
         "open-full-compare": "Open Full Compare Page",
         "error-loading-teams": "Error loading team data"
       },
+      "team-compare": {
+        "add-team": "Add to comparison",
+        "remove-team": "Remove from comparison",
+        "max-reached": "You can compare up to {max} teams",
+        "selected": "Selected for comparison ({count}/{max})",
+        "min-teams": "Select at least 2 teams",
+        "clear": "Clear",
+        "start": "Compare",
+        "tie": "Tied with {teams}. Click to compare."
+      },
       "small-screen-block": {
         "title": "Screen Too Small",
         "message": "The deliberation view requires a larger screen to display all components properly.",
@@ -1418,8 +1428,7 @@
           "view-rubric": "View Rubric",
           "view-profile-document": "View Profile document",
           "no-profile-document": "No Profile document",
-          "add-to-picklist": "Add to Picklist",
-          "compare-teams": "Compare Teams"
+          "add-to-picklist": "Add to Picklist"
         }
       },
       "final": {
