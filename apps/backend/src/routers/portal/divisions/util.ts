@@ -22,7 +22,8 @@ export const makePortalDivisionResponse = (division: DbDivision): Division => {
     id: division.id,
     name: division.name,
     color: division.color,
-    futureEdition: division.future_edition
+    futureEdition: division.future_edition,
+    pitMapUrl: division.pit_map_url
   };
 };
 
