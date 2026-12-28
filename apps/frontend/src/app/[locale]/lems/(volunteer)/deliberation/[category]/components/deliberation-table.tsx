@@ -9,7 +9,13 @@ import { underscoresToHyphens } from '@lems/shared/utils';
 import { JudgingCategory } from '@lems/database';
 import { useCategoryDeliberation } from '../deliberation-context';
 import type { EnrichedTeam } from '../types';
-import { getTiedTeams, TiedRank, useTeamCompare } from '../../components/team-compare';
+import {
+  CompareSelectionBar,
+  CompareTeamButton,
+  getTiedTeams,
+  TiedRank,
+  useTeamCompare
+} from '../../components/team-compare';
 
 const FIELD_COLUMN_WIDTH = 60;
 
@@ -34,7 +40,9 @@ export function DeliberationTable() {
     deliberation?.category as string
   ) as JudgingCategory;
 
-  const { compareTeams, dialog } = useTeamCompare(teams || [], hypenatedCategory);
+  const { selectedTeams, toggleTeam, clearSelection, startCompare, compareTeams, dialog } =
+    useTeamCompare(teams || [], hypenatedCategory);
+  const compareIds = useMemo(() => new Set(selectedTeams.map(team => team.id)), [selectedTeams]);
   const tiedTeams = useMemo(() => getTiedTeams(teams || [], team => team.rank), [teams]);
 
   const columns: GridColDef<EnrichedTeam>[] = useMemo(
@@ -86,6 +94,22 @@ export function DeliberationTable() {
             </Tooltip>
           );
         }
+      },
+      {
+        field: 'compare',
+        headerName: '',
+        width: 50,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        align: 'center',
+        renderCell: params => (
+          <CompareTeamButton
+            team={params.row}
+            selectedTeams={selectedTeams}
+            onToggle={toggleTeam}
+          />
+        )
       },
       {
         field: 'rank',
@@ -266,7 +290,9 @@ export function DeliberationTable() {
       deliberation?.status,
       addToPicklist,
       tiedTeams,
-      compareTeams
+      compareTeams,
+      selectedTeams,
+      toggleTeam
     ]
   );
 
@@ -285,6 +311,7 @@ export function DeliberationTable() {
         disableVirtualization={theme.direction === 'rtl'}
         getRowClassName={params => {
           const team = params.row as EnrichedTeam;
+          if (compareIds.has(team.id)) return 'compare-selected-row';
           if (
             suggestedTeam?.id === team.id &&
             picklistTeams &&
@@ -304,6 +331,12 @@ export function DeliberationTable() {
               backgroundColor: alpha(theme.palette.success.main, 0.25)
             }
           },
+          '& .compare-selected-row': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.12),
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.primary.main, 0.18)
+            }
+          },
           '& .total-score-cell': {
             backgroundColor: alpha(theme.palette.primary.main, 0.1),
             fontWeight: 600,
@@ -318,6 +351,12 @@ export function DeliberationTable() {
             cursor: 'default'
           }
         }}
+      />
+      <CompareSelectionBar
+        selectedTeams={selectedTeams}
+        onRemove={toggleTeam}
+        onClear={clearSelection}
+        onStart={startCompare}
       />
       {dialog}
     </>
