@@ -1363,9 +1363,10 @@
       },
       "compare": {
         "title": "Porównaj drużyny",
-        "team-1": "Drużyna 1",
-        "team-2": "Drużyna 2",
-        "compare": "Porównaj",
+        "search": "Wyszukaj drużynę do dodania",
+        "open-compare-page": "Otwórz stronę porównania",
+        "opens-new-tab": "Strona porównania otworzy się w nowej karcie.",
+        "max-reached": "Możesz porównać maksymalnie {max} drużyn",
         "no-data-available": "Brak dostępnych drużyn"
       },
       "compare-dialog": {
@@ -1381,7 +1382,8 @@
         "min-teams": "Wybierz co najmniej 2 drużyny",
         "clear": "Wyczyść",
         "start": "Porównaj",
-        "tie": "Remis z {teams}. Kliknij, aby porównać."
+        "tie": "Remis z {teams}. Kliknij, aby porównać.",
+        "tie-add": "Remis z {teams}. Kliknij, aby dodać je do porównania."
       },
       "small-screen-block": {
         "title": "Zbyt mały ekran",

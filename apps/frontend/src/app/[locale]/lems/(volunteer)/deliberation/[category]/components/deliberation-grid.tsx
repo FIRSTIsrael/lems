@@ -6,6 +6,8 @@ import { Box, Paper, AppBar, Toolbar, IconButton, Typography } from '@mui/materi
 import { ArrowBack } from '@mui/icons-material';
 import { useJudgingCategoryTranslations } from '@lems/localization';
 import { underscoresToHyphens } from '@lems/shared/utils';
+import { JudgingCategory } from '@lems/types/judging';
+import { TeamCompareProvider } from '../../components/team-compare';
 import { useCategoryDeliberation } from '../deliberation-context';
 import { useEdition } from '../../../hooks/use-edition';
 import { DeliberationTable } from './deliberation-table';
@@ -18,93 +20,98 @@ export const DeliberationGrid: React.FC = () => {
   const t = useTranslations('pages.deliberations.category');
   const edition = useEdition();
   const { getCategory } = useJudgingCategoryTranslations(edition);
-  const { deliberation } = useCategoryDeliberation();
+  const { deliberation, teams } = useCategoryDeliberation();
+  const category = deliberation
+    ? (underscoresToHyphens(deliberation.category as string) as JudgingCategory)
+    : undefined;
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar
-        position="static"
-        elevation={1}
-        sx={{
-          backgroundColor: 'background.paper',
-          borderBottom: theme => `1px solid ${theme.palette.divider}`
-        }}
-      >
-        <Toolbar sx={{ minHeight: 56, gap: 1 }}>
-          <IconButton edge="start" color="inherit" onClick={() => router.back()} sx={{ mr: 1 }}>
-            <ArrowBack />
-          </IconButton>
-          <Typography variant="h6" sx={{ flex: 1, color: 'text.primary' }}>
-            {t('title', {
-              category: getCategory(underscoresToHyphens(deliberation?.category as string))
-            })}
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <Box sx={{ flex: 1, display: 'flex', p: 2.5, gap: 2.5, overflow: 'auto' }}>
-        <Box
+    <TeamCompareProvider teams={teams || []} category={category}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <AppBar
+          position="static"
+          elevation={1}
           sx={{
-            flex: '1 1 auto',
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2.5
+            backgroundColor: 'background.paper',
+            borderBottom: theme => `1px solid ${theme.palette.divider}`
           }}
         >
-          <Paper
+          <Toolbar sx={{ minHeight: 56, gap: 1 }}>
+            <IconButton edge="start" color="inherit" onClick={() => router.back()} sx={{ mr: 1 }}>
+              <ArrowBack />
+            </IconButton>
+            <Typography variant="h6" sx={{ flex: 1, color: 'text.primary' }}>
+              {t('title', {
+                category: getCategory(underscoresToHyphens(deliberation?.category as string))
+              })}
+            </Typography>
+          </Toolbar>
+        </AppBar>
+
+        <Box sx={{ flex: 1, display: 'flex', p: 2.5, gap: 2.5, overflow: 'auto' }}>
+          <Box
             sx={{
-              flex: 1,
-              minHeight: 600,
+              flex: '1 1 auto',
+              minWidth: 0,
               display: 'flex',
               flexDirection: 'column',
-              borderRadius: 1.5,
-              boxShadow: theme => theme.shadows[1],
-              overflow: 'hidden'
+              gap: 2.5
             }}
           >
-            <DeliberationTable />
-          </Paper>
+            <Paper
+              sx={{
+                flex: 1,
+                minHeight: 600,
+                display: 'flex',
+                flexDirection: 'column',
+                borderRadius: 1.5,
+                boxShadow: theme => theme.shadows[1],
+                overflow: 'hidden'
+              }}
+            >
+              <DeliberationTable />
+            </Paper>
 
-          <Metrics />
-        </Box>
+            <Metrics />
+          </Box>
 
-        <Box
-          sx={{
-            flex: '0 0 auto',
-            width: 300,
-            minWidth: 250,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2.5
-          }}
-        >
-          <Paper
+          <Box
             sx={{
               flex: '0 0 auto',
-              borderRadius: 1.5,
-              boxShadow: theme => theme.shadows[1],
-              overflow: 'auto'
-            }}
-          >
-            <ControlsPanel />
-          </Paper>
-
-          <Paper
-            sx={{
-              flex: 1,
-              minHeight: 400,
-              borderRadius: 1.5,
-              boxShadow: theme => theme.shadows[1],
+              width: 300,
+              minWidth: 250,
               display: 'flex',
               flexDirection: 'column',
-              overflow: 'auto'
+              gap: 2.5
             }}
           >
-            <PicklistPanel />
-          </Paper>
+            <Paper
+              sx={{
+                flex: '0 0 auto',
+                borderRadius: 1.5,
+                boxShadow: theme => theme.shadows[1],
+                overflow: 'auto'
+              }}
+            >
+              <ControlsPanel />
+            </Paper>
+
+            <Paper
+              sx={{
+                flex: 1,
+                minHeight: 400,
+                borderRadius: 1.5,
+                boxShadow: theme => theme.shadows[1],
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'auto'
+              }}
+            >
+              <PicklistPanel />
+            </Paper>
+          </Box>
         </Box>
       </Box>
-    </Box>
+    </TeamCompareProvider>
   );
 };

@@ -21,11 +21,7 @@ import { useAwardTranslations } from '@lems/localization';
 import { useEdition } from '../../../../hooks/use-edition';
 import { useFinalDeliberation } from '../../final-deliberation-context';
 import type { EnrichedTeam } from '../../types';
-import {
-  CompareSelectionBar,
-  CompareTeamButton,
-  useTeamCompare
-} from '../../../components/team-compare';
+import { CompareTeamButton, useTeamCompareContext } from '../../../components/team-compare';
 
 const FIELD_COLUMN_WIDTH = 60;
 
@@ -47,7 +43,7 @@ export function OptionalAwardsDataGrid() {
 
   const { getName } = useAwardTranslations(edition);
 
-  const { selectedTeams, toggleTeam, clearSelection, startCompare, dialog } = useTeamCompare(teams);
+  const { selectedTeams, toggleTeam } = useTeamCompareContext();
   const compareIds = useMemo(() => new Set(selectedTeams.map(team => team.id)), [selectedTeams]);
 
   // Get teams eligible for optional awards
@@ -428,15 +424,6 @@ export function OptionalAwardsDataGrid() {
           </Stack>
         </Box>
       </Popover>
-
-      <CompareSelectionBar
-        selectedTeams={selectedTeams}
-        onRemove={toggleTeam}
-        onClear={clearSelection}
-        onStart={startCompare}
-      />
-
-      {dialog}
     </>
   );
 }

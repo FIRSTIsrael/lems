@@ -4,6 +4,7 @@ import { Box, Paper } from '@mui/material';
 import { useFinalDeliberation } from '../../final-deliberation-context';
 import { RoomScoresDistribution } from '../../../components/room-metrics';
 import { CompareTeamsPicker } from '../../../components/compare-picker';
+import { TeamCompareProvider } from '../../../components/team-compare';
 import { CoreAwardsDataGrid } from './core-awards-data-grid';
 import { CoreAwardsAwardLists } from './core-awards-award-lists';
 import { CoreAwardsControlsPanel } from './core-awards-controls-panel';
@@ -12,7 +13,7 @@ export const CoreAwardsStage: React.FC = () => {
   const { teams, roomMetrics } = useFinalDeliberation();
 
   return (
-    <>
+    <TeamCompareProvider teams={teams}>
       <Box sx={{ flex: 1, display: 'flex', p: 2.5, gap: 2.5, overflow: 'auto' }}>
         <Box
           sx={{
@@ -75,6 +76,6 @@ export const CoreAwardsStage: React.FC = () => {
           <CoreAwardsControlsPanel />
         </Box>
       </Box>
-    </>
+    </TeamCompareProvider>
   );
 };
