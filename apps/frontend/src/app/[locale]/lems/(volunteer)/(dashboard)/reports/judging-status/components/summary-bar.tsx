@@ -2,11 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { Box, LinearProgress, Paper, Stack, Typography } from '@mui/material';
-import { formatDuration, useJudgingStatus } from '../judging-status-context';
+import { Countdown } from '../../../../../../../../lib/time/countdown';
+import { useJudgingStatus } from '../judging-status-context';
 
 interface StatProps {
   label: string;
-  value: string;
+  value: React.ReactNode;
   color?: string;
   children?: React.ReactNode;
 }
@@ -45,7 +46,7 @@ export const SummaryBar: React.FC = () => {
       <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 5, rowGap: 3 }}>
         <Stat label={t('time')} value={now.format('HH:mm:ss')} />
         <Stat label={t('in-session')} value={`${inSession}/${rooms.length}`} color="primary.main" />
-        <Stat label={t('late')} value={`${late}`} color={late > 0 ? 'warning.main' : undefined} />
+        <Stat label={t('late')} value={`${late}`} color={late > 0 ? 'error.main' : undefined} />
         <Stat
           label={t('not-arrived')}
           value={`${notArrived}`}
@@ -54,9 +55,16 @@ export const SummaryBar: React.FC = () => {
         <Stat
           label={t('average-delay')}
           value={
-            averageDelay === null
-              ? '—'
-              : `${averageDelay > 0 ? '+' : averageDelay < 0 ? '-' : ''}${formatDuration(averageDelay)}`
+            averageDelay === null ? (
+              '—'
+            ) : (
+              <Countdown
+                targetDate={now.subtract(averageDelay, 'second').toDate()}
+                allowNegativeValues
+                variant="inherit"
+                component="span"
+              />
+            )
           }
           color={averageDelay !== null && averageDelay > 120 ? 'error.main' : undefined}
         />

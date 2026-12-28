@@ -40,17 +40,18 @@ export const ReadinessSteps: React.FC<ReadinessStepsProps> = ({ session }) => {
   return (
     <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
       {!arrived && <NotArrivedChip />}
-      {steps.map(step => (
-        <Chip
-          key={step.key}
-          size="small"
-          icon={step.done ? <CheckCircleRoundedIcon /> : <RadioButtonUncheckedRoundedIcon />}
-          label={t(step.key)}
-          color={step.done ? 'success' : 'default'}
-          variant={step.done ? 'filled' : 'outlined'}
-          sx={{ fontWeight: 600, ...(!step.done && { color: 'text.disabled' }) }}
-        />
-      ))}
+      {arrived &&
+        steps.map(step => (
+          <Chip
+            key={step.key}
+            size="small"
+            icon={step.done ? <CheckCircleRoundedIcon /> : <RadioButtonUncheckedRoundedIcon />}
+            label={t(step.key)}
+            color={step.done ? 'success' : 'default'}
+            variant={step.done ? 'filled' : 'outlined'}
+            sx={{ fontWeight: 600, ...(!step.done && { color: 'text.disabled' }) }}
+          />
+        ))}
     </Stack>
   );
 };

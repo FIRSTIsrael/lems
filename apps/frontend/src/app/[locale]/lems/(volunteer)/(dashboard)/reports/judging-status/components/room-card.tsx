@@ -7,6 +7,7 @@ import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
 import { Flag } from '@lems/shared';
 import { formatDuration, RoomState, RoomStatus, useJudgingStatus } from '../judging-status-context';
 import type { JudgingSession } from '../graphql';
+import { Countdown } from '../../../../../../../../lib/time/countdown';
 import { ReadinessSteps } from './readiness-steps';
 
 export const ROOM_STATE_COLORS: Record<
@@ -16,7 +17,7 @@ export const ROOM_STATE_COLORS: Record<
   'in-session': 'primary',
   overtime: 'error',
   waiting: 'info',
-  late: 'warning',
+  late: 'error',
   done: 'success',
   empty: 'default'
 };
@@ -89,11 +90,18 @@ export const RoomCard: React.FC<RoomCardProps> = ({ status }) => {
       );
     }
 
-    const untilStart = dayjs(current.scheduledTime).diff(now, 'second');
+    const isLate = dayjs(current.scheduledTime).isBefore(now);
     return (
       <TimerValue
-        label={t(untilStart >= 0 ? 'timer.starts-in' : 'timer.late-by')}
-        value={formatDuration(untilStart)}
+        label={isLate ? undefined : t('timer.starts-in')}
+        value={
+          <Countdown
+            targetDate={dayjs(current.scheduledTime).toDate()}
+            allowNegativeValues={isLate}
+            variant="inherit"
+            component="span"
+          />
+        }
         color={accent}
         caption={t('scheduled-at', { time: dayjs(current.scheduledTime).format('HH:mm') })}
       />
@@ -232,8 +240,8 @@ const TeamHeader: React.FC<{ team: NonNullable<JudgingSession['team']> }> = ({ t
 };
 
 interface TimerValueProps {
-  label: string;
-  value: string;
+  label?: string;
+  value: React.ReactNode;
   color: string;
   caption?: React.ReactNode;
 }
@@ -241,11 +249,17 @@ interface TimerValueProps {
 const TimerValue: React.FC<TimerValueProps> = ({ label, value, color, caption }) => (
   <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
     <Box sx={{ minWidth: 0, flexShrink: 0 }}>
-      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>
-        {label}
-      </Typography>
+      {label && (
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+          {label}
+        </Typography>
+      )}
       {caption && (
-        <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
+        <Typography
+          variant={label ? 'caption' : 'body1'}
+          component="div"
+          sx={{ color: 'text.secondary', ...(!label && { fontWeight: 600 }) }}
+        >
           {caption}
         </Typography>
       )}

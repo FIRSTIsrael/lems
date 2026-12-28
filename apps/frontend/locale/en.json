@@ -890,8 +890,7 @@
       "timer": {
         "remaining": "Time remaining",
         "overtime": "Overtime",
-        "starts-in": "Starts in",
-        "late-by": "Late by"
+        "starts-in": "Starts in"
       },
       "steps": {
         "not-arrived": "Not arrived",
@@ -909,21 +908,6 @@
       "empty-state": {
         "message": "No judging rooms in this division",
         "no-sessions": "No sessions scheduled"
-      },
-      "legend": {
-        "title": "Status Legend",
-        "room-states": "Room status",
-        "team-steps": "Team readiness (queuing)",
-        "descriptions": {
-          "waiting": "Next session hasn't started and is still on time",
-          "late": "Scheduled time has passed but the session hasn't started",
-          "in-session": "Session is running",
-          "overtime": "Session is running longer than its scheduled length",
-          "done": "All sessions in the room are completed",
-          "not-arrived": "Team hasn't checked in at the venue yet",
-          "called": "Head queuer called the team to judging",
-          "queued": "Team was brought to the judging room"
-        }
       }
     },
     "scorekeeper": {

@@ -889,8 +889,7 @@
       "timer": {
         "remaining": "Pozostały czas",
         "overtime": "Przekroczenie",
-        "starts-in": "Start za",
-        "late-by": "Opóźnienie"
+        "starts-in": "Start za"
       },
       "steps": {
         "not-arrived": "Nie przybyła",
@@ -908,21 +907,6 @@
       "empty-state": {
         "message": "Brak sal sędziowskich w tej dywizji",
         "no-sessions": "Brak zaplanowanych sesji"
-      },
-      "legend": {
-        "title": "Legenda statusów",
-        "room-states": "Status sali",
-        "team-steps": "Gotowość drużyny (kolejka)",
-        "descriptions": {
-          "waiting": "Następna sesja jeszcze się nie rozpoczęła i jest na czas",
-          "late": "Zaplanowany czas minął, a sesja się nie rozpoczęła",
-          "in-session": "Sesja jest w toku",
-          "overtime": "Sesja trwa dłużej niż zaplanowano",
-          "done": "Wszystkie sesje w sali są ukończone",
-          "not-arrived": "Drużyna jeszcze nie zameldowała się na wydarzeniu",
-          "called": "Kierownik kolejki wezwał drużynę na sędziowanie",
-          "queued": "Drużyna została doprowadzona do sali sędziowskiej"
-        }
       }
     },
     "scorekeeper": {

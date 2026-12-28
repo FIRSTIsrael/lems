@@ -1,18 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  Box,
-  Container,
-  CircularProgress,
-  IconButton,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography
-} from '@mui/material';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Box, Container, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import { useEvent } from '../../../components/event-context';
 import { PageHeader } from '../../components/page-header';
 import { usePageData } from '../../../hooks/use-page-data';
@@ -26,22 +16,14 @@ import {
 import { JudgingStatusProvider, useJudgingStatus } from './judging-status-context';
 import { SummaryBar } from './components/summary-bar';
 import { RoomCard } from './components/room-card';
-import { StatusLegend } from './components/status-legend';
 
 function JudgingStatusContent() {
   const t = useTranslations('pages.judging-status');
   const { rooms } = useJudgingStatus();
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <>
-      <PageHeader title={t('page-title')}>
-        <Tooltip title={t('legend.title')} arrow>
-          <IconButton onClick={event => setAnchorEl(event.currentTarget)} color="primary">
-            <InfoOutlinedIcon />
-          </IconButton>
-        </Tooltip>
-      </PageHeader>
+      <PageHeader title={t('page-title')} />
 
       <Stack spacing={3} sx={{ py: 3 }}>
         <SummaryBar />
@@ -65,8 +47,6 @@ function JudgingStatusContent() {
           </Box>
         )}
       </Stack>
-
-      <StatusLegend open={!!anchorEl} anchorEl={anchorEl} onClose={() => setAnchorEl(null)} />
     </>
   );
 }
