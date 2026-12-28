@@ -1362,9 +1362,9 @@
       },
       "compare": {
         "title": "השוו קבוצות",
-        "team-1": "קבוצה 1",
-        "team-2": "קבוצה 2",
-        "compare": "השוו",
+        "search": "חפשו קבוצה להוספה",
+        "open-compare-page": "השוו בעמוד חדש",
+        "max-reached": "ניתן להשוות עד {max} קבוצות",
         "no-data-available": "אין קבוצות זמינות"
       },
       "compare-dialog": {
@@ -1380,7 +1380,7 @@
         "min-teams": "בחרו לפחות 2 קבוצות",
         "clear": "ניקוי",
         "start": "השוואה",
-        "tie": "שוויון עם {teams}. לחצו כדי להשוות."
+        "tie": "שוויון עם {teams}."
       },
       "small-screen-block": {
         "title": "המסך קטן מדי",

@@ -1,135 +1,74 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import {
-  Autocomplete,
-  Button,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-  IconButton
-} from '@mui/material';
-import { CompareArrows } from '@mui/icons-material';
+import { Autocomplete, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { OpenInNew } from '@mui/icons-material';
 import { JudgingCategory } from '@lems/types/judging';
-import { TeamComparisonDialog } from './team-comparison-dialog';
+import { MAX_COMPARE_TEAMS, useTeamCompareContext } from './team-compare';
 
 interface CompareTeamsPickerProps {
   teams: { id: string; number: string; name: string; slug: string }[];
   category?: JudgingCategory;
-  onCompare?: (team1Id: string, team2Id: string) => void;
 }
 
-export function CompareTeamsPicker({ teams, category, onCompare }: CompareTeamsPickerProps) {
+export function CompareTeamsPicker({ teams, category }: CompareTeamsPickerProps) {
   const t = useTranslations('pages.deliberations.compare');
-  const router = useRouter();
-  const [selectedTeam1, setSelectedTeam1] = useState<string | null>(null);
-  const [selectedTeam2, setSelectedTeam2] = useState<string | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const { selectedTeams, selectTeams } = useTeamCompareContext();
+  const [search, setSearch] = useState('');
 
-  const teamOptions = teams.map(t => ({
-    label: `${t.number} - ${t.name}`,
-    value: t.id,
-    slug: t.slug
-  }));
+  const selectedIds = new Set(selectedTeams.map(team => team.id));
+  const isFull = selectedTeams.length >= MAX_COMPARE_TEAMS;
+  const options = teams.filter(team => !selectedIds.has(team.id));
 
-  const handleCompare = () => {
-    if (selectedTeam1 && selectedTeam2) {
-      setDialogOpen(true);
-      onCompare?.(selectedTeam1, selectedTeam2);
-    }
-  };
-
-  const handleNavigateToComparePage = () => {
+  const handleOpenComparePage = () => {
     const params = new URLSearchParams();
-
-    if (category) {
-      params.set('category', category);
-    }
-
-    const validTeamSlugs = selectedTeamSlugs.filter(slug => slug && slug.trim() !== '');
-    if (validTeamSlugs.length > 0) {
-      params.set('teams', validTeamSlugs.join(','));
+    if (category) params.set('category', category);
+    if (selectedTeams.length > 0) {
+      params.set('teams', selectedTeams.map(team => team.slug).join(','));
     }
 
     const queryString = params.toString();
-    router.push(`/lems/deliberation/compare${queryString ? `?${queryString}` : ''}`);
+    window.open(`/lems/deliberation/compare${queryString ? `?${queryString}` : ''}`, '_blank');
   };
-
-  const selectedTeamSlugs: [string, string] = [
-    teamOptions.find(t => t.value === selectedTeam1)?.slug || '',
-    teamOptions.find(t => t.value === selectedTeam2)?.slug || ''
-  ];
 
   return (
     <Stack
       component={Paper}
+      spacing={2}
       sx={{
         p: 2.5,
-        justifyContent: 'space-between',
         flex: 1,
         border: theme => `1px solid ${theme.palette.divider}`,
         borderRadius: 1.5
       }}
     >
-      <Stack
-        direction="row"
+      <Typography
+        variant="subtitle2"
         sx={{
-          justifyContent: 'space-between',
-          alignItems: 'center'
+          fontWeight: 700,
+          fontSize: '0.95rem',
+          color: 'text.primary',
+          letterSpacing: '0.5px'
         }}
       >
-        <Typography
-          variant="subtitle2"
-          sx={{
-            fontWeight: 700,
-            fontSize: '0.95rem',
-            color: 'text.primary',
-            letterSpacing: '0.5px'
-          }}
-        >
-          {t('title')}
-        </Typography>
-        <IconButton size="small" onClick={handleNavigateToComparePage} sx={{ p: 0.5 }}>
-          <CompareArrows />
-        </IconButton>
-      </Stack>
+        {t('title')}
+      </Typography>
       <Autocomplete
-        options={teamOptions}
-        value={teamOptions.find(o => o.value === selectedTeam1) || null}
-        onChange={(_, value) => setSelectedTeam1(value?.value || null)}
+        options={options}
+        value={null}
+        inputValue={search}
+        onInputChange={(_, value, reason) => reason !== 'reset' && setSearch(value)}
+        disabled={isFull}
+        getOptionLabel={team => `${team.number} - ${team.name}`}
+        onChange={(_, team) => {
+          if (team) selectTeams([team]);
+          setSearch('');
+        }}
         renderInput={params => (
           <TextField
             {...params}
-            label={t('team-1')}
-            size="small"
-            variant="outlined"
-            slotProps={{
-              ...params.slotProps,
-
-              input: {
-                ...params.slotProps.input,
-                sx: {
-                  fontSize: '0.875rem'
-                }
-              }
-            }}
-          />
-        )}
-        size="small"
-        fullWidth
-        noOptionsText={t('no-data-available')}
-      />
-      <Autocomplete
-        options={teamOptions}
-        value={teamOptions.find(o => o.value === selectedTeam2) || null}
-        onChange={(_, value) => setSelectedTeam2(value?.value || null)}
-        renderInput={params => (
-          <TextField
-            {...params}
-            label={t('team-2')}
+            label={isFull ? t('max-reached', { max: MAX_COMPARE_TEAMS }) : t('search')}
             size="small"
             variant="outlined"
             slotProps={{
@@ -149,27 +88,14 @@ export function CompareTeamsPicker({ teams, category, onCompare }: CompareTeamsP
         noOptionsText={t('no-data-available')}
       />
       <Button
-        variant="contained"
-        color="primary"
+        variant="outlined"
         fullWidth
-        disabled={!selectedTeam1 || !selectedTeam2 || selectedTeam1 === selectedTeam2}
-        onClick={handleCompare}
-        sx={{
-          fontWeight: 600,
-          textTransform: 'none',
-          py: 1
-        }}
+        startIcon={<OpenInNew />}
+        onClick={handleOpenComparePage}
+        sx={{ fontWeight: 600, textTransform: 'none' }}
       >
-        {t('compare')}
+        {t('open-compare-page')}
       </Button>
-      {selectedTeam1 && selectedTeam2 && selectedTeamSlugs[0] && selectedTeamSlugs[1] && (
-        <TeamComparisonDialog
-          open={dialogOpen}
-          onClose={() => setDialogOpen(false)}
-          teamSlugs={selectedTeamSlugs}
-          category={category}
-        />
-      )}
     </Stack>
   );
 }

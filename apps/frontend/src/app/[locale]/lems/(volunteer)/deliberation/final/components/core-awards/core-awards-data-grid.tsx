@@ -11,11 +11,7 @@ import { JudgingCategory } from '@lems/database';
 import { JUDGING_CATEGORIES } from '@lems/types/judging';
 import { useFinalDeliberation } from '../../final-deliberation-context';
 import type { EnrichedTeam } from '../../types';
-import {
-  CompareSelectionBar,
-  CompareTeamButton,
-  useTeamCompare
-} from '../../../components/team-compare';
+import { CompareTeamButton, useTeamCompareContext } from '../../../components/team-compare';
 import { useEdition } from '../../../../hooks/use-edition';
 
 const FIELD_COLUMN_WIDTH = 130;
@@ -28,7 +24,7 @@ export function CoreAwardsDataGrid() {
   const { teams, eligibleTeams, categoryPicklists, deliberation, awards, updateAward } =
     useFinalDeliberation();
 
-  const { selectedTeams, toggleTeam, clearSelection, startCompare, dialog } = useTeamCompare(teams);
+  const { selectedTeams, toggleTeam } = useTeamCompareContext();
   const compareIds = useMemo(() => new Set(selectedTeams.map(team => team.id)), [selectedTeams]);
 
   // Get teams from picklists and manually added teams
@@ -302,48 +298,37 @@ export function CoreAwardsDataGrid() {
   );
 
   return (
-    <>
-      <DataGrid
-        rows={filteredTeams}
-        columns={columns}
-        getRowId={row => row.id}
-        density="compact"
-        disableRowSelectionOnClick
-        hideFooterSelectedRowCount
-        hideFooter
-        sx={{
-          width: '100%',
-          height: '100%',
-          '& .MuiDataGrid-row': {
+    <DataGrid
+      rows={filteredTeams}
+      columns={columns}
+      getRowId={row => row.id}
+      density="compact"
+      disableRowSelectionOnClick
+      hideFooterSelectedRowCount
+      hideFooter
+      sx={{
+        width: '100%',
+        height: '100%',
+        '& .MuiDataGrid-row': {
+          '&:hover': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.05)
+          },
+          '&.selected-award-row': {
+            backgroundColor: alpha(purple[400], 0.1),
             '&:hover': {
-              backgroundColor: alpha(theme.palette.primary.main, 0.05)
-            },
-            '&.selected-award-row': {
-              backgroundColor: alpha(purple[400], 0.1),
-              '&:hover': {
-                backgroundColor: alpha(purple[400], 0.15)
-              }
-            },
-            '&.compare-selected-row': {
-              backgroundColor: alpha(theme.palette.primary.main, 0.12)
+              backgroundColor: alpha(purple[400], 0.15)
             }
+          },
+          '&.compare-selected-row': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.12)
           }
-        }}
-        getRowClassName={params => {
-          const team = params.row as EnrichedTeam;
-          if (compareIds.has(team.id)) return 'compare-selected-row';
-          return selectedTeamIds.has(team.id) ? 'selected-award-row' : '';
-        }}
-      />
-
-      <CompareSelectionBar
-        selectedTeams={selectedTeams}
-        onRemove={toggleTeam}
-        onClear={clearSelection}
-        onStart={startCompare}
-      />
-
-      {dialog}
-    </>
+        }
+      }}
+      getRowClassName={params => {
+        const team = params.row as EnrichedTeam;
+        if (compareIds.has(team.id)) return 'compare-selected-row';
+        return selectedTeamIds.has(team.id) ? 'selected-award-row' : '';
+      }}
+    />
   );
 }

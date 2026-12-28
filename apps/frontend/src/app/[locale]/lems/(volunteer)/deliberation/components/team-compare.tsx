@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { createContext, use, useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   alpha,
@@ -54,6 +54,15 @@ export function useTeamCompare<T extends CompareTeam>(teams: T[], category?: Jud
     );
   }, []);
 
+  const selectTeams = useCallback((group: CompareTeam[]) => {
+    setSelectedIds(ids =>
+      [...ids, ...group.map(team => team.id).filter(id => !ids.includes(id))].slice(
+        0,
+        MAX_COMPARE_TEAMS
+      )
+    );
+  }, []);
+
   const clearSelection = useCallback(() => setSelectedIds([]), []);
 
   const startCompare = useCallback(() => {
@@ -70,34 +79,97 @@ export function useTeamCompare<T extends CompareTeam>(teams: T[], category?: Jud
     />
   );
 
-  return { selectedTeams, toggleTeam, clearSelection, startCompare, compareTeams, dialog };
+  return {
+    selectedTeams,
+    toggleTeam,
+    selectTeams,
+    clearSelection,
+    startCompare,
+    compareTeams,
+    dialog
+  };
+}
+
+type TeamCompareContextValue = Omit<ReturnType<typeof useTeamCompare<CompareTeam>>, 'dialog'>;
+
+const TeamCompareContext = createContext<TeamCompareContextValue | null>(null);
+
+interface TeamCompareProviderProps {
+  teams: CompareTeam[];
+  category?: JudgingCategory;
+  children: React.ReactNode;
+}
+
+/**
+ * Shares a single comparison selection across a deliberation page, and renders
+ * the selection bar and comparison dialog for it.
+ */
+export function TeamCompareProvider({ teams, category, children }: TeamCompareProviderProps) {
+  const { dialog, ...value } = useTeamCompare(teams, category);
+
+  return (
+    <TeamCompareContext value={value}>
+      {children}
+      <CompareSelectionBar
+        selectedTeams={value.selectedTeams}
+        onRemove={value.toggleTeam}
+        onClear={value.clearSelection}
+        onStart={value.startCompare}
+      />
+      {dialog}
+    </TeamCompareContext>
+  );
+}
+
+export function useTeamCompareContext() {
+  const context = use(TeamCompareContext);
+  if (!context) throw new Error('useTeamCompareContext must be used within a TeamCompareProvider');
+  return context;
 }
 
 interface CompareTeamButtonProps {
   team: CompareTeam;
   selectedTeams: CompareTeam[];
   onToggle: (team: CompareTeam) => void;
+  /** Teams tied with this team. When set, the button is highlighted and adds the whole group. */
+  tiedTeams?: CompareTeam[];
+  onSelectGroup?: (teams: CompareTeam[]) => void;
 }
 
-export function CompareTeamButton({ team, selectedTeams, onToggle }: CompareTeamButtonProps) {
+export function CompareTeamButton({
+  team,
+  selectedTeams,
+  onToggle,
+  tiedTeams,
+  onSelectGroup
+}: CompareTeamButtonProps) {
   const t = useTranslations('pages.deliberations.team-compare');
   const isSelected = selectedTeams.some(selected => selected.id === team.id);
   const isFull = !isSelected && selectedTeams.length >= MAX_COMPARE_TEAMS;
+  const tiedGroup = tiedTeams?.length && onSelectGroup ? tiedTeams : null;
+  const isTied = !!tiedGroup;
 
   const title = isSelected
     ? t('remove-team')
     : isFull
       ? t('max-reached', { max: MAX_COMPARE_TEAMS })
-      : t('add-team');
+      : tiedGroup
+        ? t('tie', { teams: tiedGroup.map(other => `#${other.number}`).join(', ') })
+        : t('add-team');
+
+  const handleClick = () => {
+    if (!isSelected && tiedGroup) onSelectGroup?.([team, ...tiedGroup]);
+    else onToggle(team);
+  };
 
   return (
     <Tooltip title={title}>
       <span>
         <IconButton
           size="small"
-          color={isSelected ? 'primary' : 'default'}
+          color={isSelected ? 'primary' : isTied ? 'warning' : 'default'}
           disabled={isFull}
-          onClick={() => onToggle(team)}
+          onClick={handleClick}
           sx={{
             width: 28,
             height: 28,

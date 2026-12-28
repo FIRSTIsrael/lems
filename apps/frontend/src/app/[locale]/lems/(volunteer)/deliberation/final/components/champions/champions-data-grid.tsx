@@ -8,7 +8,7 @@ import { useJudgingCategoryTranslations } from '@lems/localization';
 import { useFinalDeliberation } from '../../final-deliberation-context';
 import type { EnrichedTeam } from '../../types';
 import { useEdition } from '../../../../hooks/use-edition';
-import { getTiedTeams, TiedRank, useTeamCompare } from '../../../components/team-compare';
+import { getTiedTeams, TiedRank, useTeamCompareContext } from '../../../components/team-compare';
 
 export function ChampionsDataGrid() {
   const theme = useTheme();
@@ -16,7 +16,7 @@ export function ChampionsDataGrid() {
   const edition = useEdition();
   const { getCategory } = useJudgingCategoryTranslations(edition);
   const { teams, eligibleTeams, awards } = useFinalDeliberation();
-  const { compareTeams, dialog } = useTeamCompare(teams);
+  const { compareTeams } = useTeamCompareContext();
 
   // Filter and sort teams: eligible for champions, sorted by total rank ascending
   const filteredTeams = useMemo(() => {
@@ -119,44 +119,41 @@ export function ChampionsDataGrid() {
   );
 
   return (
-    <>
-      <DataGrid
-        rows={filteredTeams}
-        columns={columns}
-        getRowId={row => row.id}
-        density="compact"
-        disableRowSelectionOnClick
-        hideFooterSelectedRowCount
-        hideFooter
-        getRowClassName={params => {
-          const team = params.row as EnrichedTeam;
-          return selectedChampionIds.has(team.id) ? 'selected-champion' : '';
-        }}
-        sx={{
-          width: '100%',
-          height: '100%',
-          '& .selected-champion': {
-            backgroundColor: alpha(theme.palette.success.main, 0.15),
-            '&:hover': {
-              backgroundColor: alpha(theme.palette.success.main, 0.25)
-            }
-          },
-          '& .total-rank-cell': {
-            backgroundColor: alpha(theme.palette.primary.main, 0.1),
-            fontWeight: 600,
-            '&:hover': {
-              backgroundColor: alpha(theme.palette.primary.main, 0.15)
-            }
-          },
-          '& .MuiDataGrid-cell:focus': {
-            outline: 'none'
-          },
-          '& .MuiDataGrid-row:hover': {
-            cursor: 'default'
+    <DataGrid
+      rows={filteredTeams}
+      columns={columns}
+      getRowId={row => row.id}
+      density="compact"
+      disableRowSelectionOnClick
+      hideFooterSelectedRowCount
+      hideFooter
+      getRowClassName={params => {
+        const team = params.row as EnrichedTeam;
+        return selectedChampionIds.has(team.id) ? 'selected-champion' : '';
+      }}
+      sx={{
+        width: '100%',
+        height: '100%',
+        '& .selected-champion': {
+          backgroundColor: alpha(theme.palette.success.main, 0.15),
+          '&:hover': {
+            backgroundColor: alpha(theme.palette.success.main, 0.25)
           }
-        }}
-      />
-      {dialog}
-    </>
+        },
+        '& .total-rank-cell': {
+          backgroundColor: alpha(theme.palette.primary.main, 0.1),
+          fontWeight: 600,
+          '&:hover': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.15)
+          }
+        },
+        '& .MuiDataGrid-cell:focus': {
+          outline: 'none'
+        },
+        '& .MuiDataGrid-row:hover': {
+          cursor: 'default'
+        }
+      }}
+    />
   );
 }

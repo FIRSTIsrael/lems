@@ -1364,9 +1364,9 @@
       },
       "compare": {
         "title": "Compare Teams",
-        "team-1": "Team 1",
-        "team-2": "Team 2",
-        "compare": "Compare",
+        "search": "Search a team to add",
+        "open-compare-page": "Compare in new tab",
+        "max-reached": "You can compare up to {max} teams",
         "no-data-available": "No teams available"
       },
       "compare-dialog": {
@@ -1382,7 +1382,7 @@
         "min-teams": "Select at least 2 teams",
         "clear": "Clear",
         "start": "Compare",
-        "tie": "Tied with {teams}. Click to compare."
+        "tie": "Tied with {teams}."
       },
       "small-screen-block": {
         "title": "Screen Too Small",
