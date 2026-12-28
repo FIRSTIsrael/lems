@@ -87,20 +87,15 @@ export function CompareTeamsPicker({ teams, category }: CompareTeamsPickerProps)
         fullWidth
         noOptionsText={t('no-data-available')}
       />
-      <Stack spacing={0.5}>
-        <Button
-          variant="outlined"
-          fullWidth
-          startIcon={<OpenInNew />}
-          onClick={handleOpenComparePage}
-          sx={{ fontWeight: 600, textTransform: 'none' }}
-        >
-          {t('open-compare-page')}
-        </Button>
-        <Typography variant="caption" color="text.secondary">
-          {t('opens-new-tab')}
-        </Typography>
-      </Stack>
+      <Button
+        variant="outlined"
+        fullWidth
+        startIcon={<OpenInNew />}
+        onClick={handleOpenComparePage}
+        sx={{ fontWeight: 600, textTransform: 'none' }}
+      >
+        {t('open-compare-page')}
+      </Button>
     </Stack>
   );
 }

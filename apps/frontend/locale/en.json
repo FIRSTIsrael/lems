@@ -1366,7 +1366,6 @@
         "title": "Compare Teams",
         "search": "Search a team to add",
         "open-compare-page": "Compare in new tab",
-        "opens-new-tab": "The compare page will open in a new tab.",
         "max-reached": "You can compare up to {max} teams",
         "no-data-available": "No teams available"
       },
