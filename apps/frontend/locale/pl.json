@@ -1373,6 +1373,16 @@
         "open-full-compare": "Otwórz pełną stronę porównania",
         "error-loading-teams": "Błąd podczas ładowania danych drużyny"
       },
+      "team-compare": {
+        "add-team": "Dodaj do porównania",
+        "remove-team": "Usuń z porównania",
+        "max-reached": "Możesz porównać maksymalnie {max} drużyn",
+        "selected": "Wybrane do porównania ({count}/{max})",
+        "min-teams": "Wybierz co najmniej 2 drużyny",
+        "clear": "Wyczyść",
+        "start": "Porównaj",
+        "tie": "Remis z {teams}. Kliknij, aby porównać."
+      },
       "small-screen-block": {
         "title": "Zbyt mały ekran",
         "message": "Widok deliberacji wymaga większego ekranu, aby poprawnie wyświetlić wszystkie komponenty.",
@@ -1417,8 +1427,7 @@
           "view-rubric": "Zobacz rubrykę",
           "view-profile-document": "Zobacz dokument Profile",
           "no-profile-document": "Brak dokumentu Profile",
-          "add-to-picklist": "Dodaj do listy wyboru",
-          "compare-teams": "Porównaj drużyny"
+          "add-to-picklist": "Dodaj do listy wyboru"
         }
       },
       "final": {

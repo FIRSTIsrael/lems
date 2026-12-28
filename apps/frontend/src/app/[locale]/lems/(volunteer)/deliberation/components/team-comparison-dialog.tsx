@@ -32,7 +32,7 @@ import {
 interface TeamComparisonDialogProps {
   open: boolean;
   onClose: () => void;
-  teamSlugs: [string, string];
+  teamSlugs: string[];
   category?: JudgingCategory;
 }
 
@@ -53,16 +53,18 @@ export function TeamComparisonDialog({
 
   const { data, loading, error } = usePageData(
     GET_UNIFIED_DIVISION,
-    open && teamSlugs.length === 2 ? { divisionId: currentDivision.id, teamSlugs } : undefined
+    open && teamSlugs.length >= 2 ? { divisionId: currentDivision.id, teamSlugs } : undefined
   );
 
   if (!open) return null;
+
+  const isMultiTeam = teamSlugs.length > 2;
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="lg"
+      maxWidth={isMultiTeam ? 'xl' : 'lg'}
       fullWidth
       slotProps={{
         paper: {
@@ -121,7 +123,10 @@ export function TeamComparisonDialog({
           >
             <Grid container spacing={3}>
               {data.division.selectedTeams.map(team => (
-                <Grid key={team.id} size={{ xs: 12, md: 6 }}>
+                <Grid
+                  key={team.id}
+                  size={isMultiTeam ? { xs: 12, md: 6, lg: 4 } : { xs: 12, md: 6 }}
+                >
                   <Paper
                     sx={{
                       p: 2,
