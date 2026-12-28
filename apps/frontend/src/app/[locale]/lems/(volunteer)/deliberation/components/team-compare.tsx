@@ -56,10 +56,10 @@ export function useTeamCompare<T extends CompareTeam>(teams: T[], category?: Jud
 
   const clearSelection = useCallback(() => setSelectedIds([]), []);
 
-  const startCompare = useCallback(
-    () => compareTeams(selectedTeams.map(team => team.slug)),
-    [compareTeams, selectedTeams]
-  );
+  const startCompare = useCallback(() => {
+    compareTeams(selectedTeams.map(team => team.slug));
+    clearSelection();
+  }, [compareTeams, clearSelection, selectedTeams]);
 
   const dialog = dialogSlugs && (
     <TeamComparisonDialog
@@ -140,7 +140,7 @@ export function CompareSelectionBar({
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: 'none',
-        zIndex: theme => theme.zIndex.snackbar
+        zIndex: theme => theme.zIndex.appBar
       }}
     >
       <Slide direction="up" in={selectedTeams.length > 0} mountOnEnter unmountOnExit>
