@@ -174,7 +174,8 @@
         "judging-schedule": "Judging Schedule",
         "agenda": "Agenda",
         "general-schedule": "General Schedule",
-        "practice-tables": "Practice Tables"
+        "practice-tables": "Practice Tables",
+        "pit-map": "Pit Map"
       },
       "scoreboard": {
         "rank": "Rank",
@@ -220,6 +221,10 @@
         "unavailable": "Unavailable",
         "side": "Side {side}",
         "not-configured": "Practice tables have not been configured for this division."
+      },
+      "pit-map": {
+        "title": "Pit Map",
+        "open-full-size": "Open full size"
       }
     },
     "team-in-event": {
