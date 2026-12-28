@@ -1382,8 +1382,7 @@
         "min-teams": "Select at least 2 teams",
         "clear": "Clear",
         "start": "Compare",
-        "tie": "Tied with {teams}. Click to compare.",
-        "tie-add": "Tied with {teams}. Click to add them to the comparison."
+        "tie": "Tied with {teams}."
       },
       "small-screen-block": {
         "title": "Screen Too Small",

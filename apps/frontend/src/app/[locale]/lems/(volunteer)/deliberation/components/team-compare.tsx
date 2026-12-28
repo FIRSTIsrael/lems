@@ -154,7 +154,7 @@ export function CompareTeamButton({
     : isFull
       ? t('max-reached', { max: MAX_COMPARE_TEAMS })
       : tiedGroup
-        ? t('tie-add', { teams: tiedGroup.map(other => `#${other.number}`).join(', ') })
+        ? t('tie', { teams: tiedGroup.map(other => `#${other.number}`).join(', ') })
         : t('add-team');
 
   const handleClick = () => {

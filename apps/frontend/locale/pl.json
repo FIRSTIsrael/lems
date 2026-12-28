@@ -1381,8 +1381,7 @@
         "min-teams": "Wybierz co najmniej 2 drużyny",
         "clear": "Wyczyść",
         "start": "Porównaj",
-        "tie": "Remis z {teams}. Kliknij, aby porównać.",
-        "tie-add": "Remis z {teams}. Kliknij, aby dodać je do porównania."
+        "tie": "Remis z {teams}."
       },
       "small-screen-block": {
         "title": "Zbyt mały ekran",
