@@ -4,7 +4,8 @@ export const PortalDivisionResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
   color: z.string().nullable(),
-  futureEdition: z.boolean()
+  futureEdition: z.boolean(),
+  pitMapUrl: z.string().nullable()
 });
 
 export type Division = z.infer<typeof PortalDivisionResponseSchema>;

@@ -43,6 +43,10 @@ export function createMatchCompletedSubscription(divisionId: string) {
       return merge(prev, {
         division: {
           field: {
+            activeMatch:
+              prev.division.field.activeMatch === completedMatchId
+                ? null
+                : prev.division.field.activeMatch,
             matches: updatedMatches
           }
         }

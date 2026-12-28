@@ -10,12 +10,14 @@ import { Match } from '../graphql';
 import { useMc } from './mc-context';
 
 export const CurrentMatchHero: React.FC = () => {
-  const { loadedMatch, matches } = useMc();
+  const { loadedMatch, activeMatch, matches } = useMc();
   const t = useTranslations('pages.mc.current-match');
   const { getStage } = useMatchTranslations();
   const theme = useTheme();
 
-  const match = matches.find(m => m.id === loadedMatch);
+  // Keep showing the running match until it ends, then move on to the loaded one
+  const match =
+    matches.find(m => m.id === activeMatch) ?? matches.find(m => m.id === loadedMatch);
 
   if (!match) {
     return (
