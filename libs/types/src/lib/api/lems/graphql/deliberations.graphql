@@ -119,17 +119,6 @@ type DeliberationPicklistUpdated {
 }
 
 """
-Event fired when deliberation status changes
-"""
-type DeliberationStatusChanged {
-  "The ID of the deliberation"
-  deliberationId: String!
-
-  "The new status"
-  status: String!
-}
-
-"""
 Event fired when a deliberation is completed
 """
 type DeliberationCompleted {
@@ -157,13 +146,4 @@ extend type Subscription {
     "The division ID to listen for updates in"
     divisionId: String!
   ): DeliberationUpdatedEvent!
-
-  """
-  Subscribe to deliberation status changes in a division.
-  Fires when the deliberation status changes.
-  """
-  deliberationStatusChanged(
-    "The division ID to listen for updates in"
-    divisionId: String!
-  ): DeliberationStatusChanged!
 }

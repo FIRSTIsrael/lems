@@ -26,7 +26,6 @@ import {
 } from './audience-display';
 import {
   deliberationUpdatedResolver,
-  deliberationStatusChangedResolver,
   finalDeliberationUpdatedResolver,
   finalDeliberationStatusChangedResolver
 } from './deliberations';
@@ -104,8 +103,6 @@ export const subscriptionResolvers = {
     ['lead-judge', 'judge-advisor'],
     deliberationUpdatedResolver
   ),
-  // Not used by any page, so no role may subscribe
-  deliberationStatusChanged: authorizeSubscription([], deliberationStatusChangedResolver),
   finalDeliberationUpdated: authorizeSubscription(
     ['judge-advisor'],
     finalDeliberationUpdatedResolver
