@@ -9,10 +9,12 @@ export function HomeLink({
   href,
   context,
   children,
+  stretch = false,
   linkComponent: Link = 'a'
 }: {
   href: string;
   children: ReactNode;
+  stretch?: boolean;
   linkComponent?: ElementType;
   context?: string;
 }) {
@@ -31,7 +33,17 @@ export function HomeLink({
         fontSize: '1rem',
         fontWeight: 400,
         textDecoration: 'none',
-        '&:hover': { textDecoration: 'underline', textUnderlineOffset: '4px' }
+        '&:hover': { textDecoration: 'underline', textUnderlineOffset: '4px' },
+        ...(stretch && {
+          // Extend the native link to its positioned parent. Secondary links sit above it.
+          '&::after': { content: '""', position: 'absolute', inset: 0 },
+          '&:focus-visible': { outline: 'none' },
+          '&:focus-visible::after': {
+            outline: '3px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: 2
+          }
+        })
       }}
     >
       {children}

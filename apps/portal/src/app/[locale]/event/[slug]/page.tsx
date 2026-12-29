@@ -12,12 +12,10 @@ import { EventFrame } from '../../../../ui/event-frame';
 import {
   eventHref,
   eventView,
-  searchesScoreboard,
+  resolveTeamFilter,
   type EventView,
   type Registration
 } from '../../../../ui/event-view';
-import { teamHref } from '../../../../ui/portal-search-targets';
-import { NavSearch } from '../../components/nav-search';
 import { useRecentTeam } from '../../hooks/use-recent-team';
 import { useRealtimeData } from '../../hooks/use-realtime-data';
 import { EventLocationCard } from './components/event-location-card';
@@ -46,10 +44,15 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
     return result?.value?.map(team => ({ team, division })) ?? [];
   });
   roster.sort((a, b) => a.team.number - b.team.number || a.team.slug.localeCompare(b.team.slug));
-  const view = eventView(params, summary.status, event.divisions);
-  const divisions = view.division
-    ? event.divisions.filter(d => d.id === view.division)
-    : event.divisions;
+  const requested = eventView(params, summary.status, event.divisions);
+  const { view, divisionId, partial } = resolveTeamFilter(
+    requested,
+    roster,
+    failedDivisions,
+    isLoading
+  );
+  const division = event.divisions.find(d => d.id === divisionId);
+  const divisions = division ? [division] : event.divisions;
   const [origin] = useState(() =>
     visit?.from === '/event/' + encodeURIComponent(event.slug) + (params.size ? '?' + params : '')
       ? visit
@@ -89,15 +92,9 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
     if (anchor?.pathname.startsWith(window.location.pathname + '/team/'))
       saveOrigin(anchor.pathname, anchor.closest('li[id],tr[id]'));
   }
-  function chooseTeam({ team, division }: Registration) {
-    if (searchesScoreboard(view.section)) {
-      setQuery('');
-      changeView({ section: 'results', filter: 'all', team: team.slug, division: division.id });
-      return;
-    }
-    const href = teamHref(team.slug, event);
-    saveOrigin(href);
-    router.push(href);
+  function chooseTeam({ team }: Registration) {
+    setQuery('');
+    changeView({ ...view, team: team.slug });
   }
 
   return (
@@ -110,7 +107,7 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
         status={summary.status}
         roster={roster}
         loading={isLoading}
-        failedDivisions={failedDivisions}
+        partial={partial}
         stale={stale}
         query={query}
         onQueryChange={setQuery}
@@ -123,9 +120,6 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
           void mutate();
         }}
         linkComponent={Link}
-        renderSearch={(close, initialQuery) => (
-          <NavSearch onSelect={close} initialQuery={initialQuery} />
-        )}
         renderLocation={close =>
           event.coordinates && (
             <EventLocationCard
@@ -142,9 +136,10 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
             event={event}
             divisions={divisions}
             filter={view.filter}
+            selectedTeam={view.team}
             earlier={earlier}
             onEarlierChange={setEarlier}
-            divisionName={view.division ? divisions[0]?.name : undefined}
+            divisionName={division?.name}
             linkComponent={Link}
           />
         )}
@@ -155,7 +150,7 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
             teams={roster.map(item => item.team)}
             published={summary.published}
             completed={summary.status === 'past'}
-            divisionName={view.division ? divisions[0]?.name : undefined}
+            divisionName={division?.name}
             showAwards={view.section === 'awards'}
             selectedTeam={view.team}
             linkComponent={Link}

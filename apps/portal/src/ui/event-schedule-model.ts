@@ -60,9 +60,9 @@ export type ScheduleEntry =
   | { kind: 'agenda'; item: AgendaEvent; divisions: Division[]; end: number }
   | { kind: 'field'; match: RobotGameMatch; division: Division; pairs: Place[][] }
   | { kind: 'judging'; division: Division; rooms: Place[] }
-  | { kind: 'practice'; division: Division; end: number; places: Place[]; blocked?: string };
+  | { kind: 'practice'; division: Division; end: number; pairs: Place[][]; blocked?: string };
 
-type Slot = { time: number; entries: ScheduleEntry[] };
+export type Slot = { time: number; entries: ScheduleEntry[] };
 
 // The agenda shows one start per round, even when several rooms or divisions run together.
 function addRounds(source: ScheduleSource, at: (time: number) => Slot, day: Intl.DateTimeFormat) {
@@ -105,23 +105,23 @@ function addRounds(source: ScheduleSource, at: (time: number) => Slot, day: Intl
   }
 }
 
-export function showsActivity(filter: ScheduleFilter, kind: ScheduleKind) {
-  return (
-    filter === 'all' ||
-    filter === kind ||
-    (filter === 'agenda' && (kind === 'judging' || kind === 'field'))
-  );
+export function showsActivity(filter: ScheduleFilter, kind: ScheduleKind, selectedTeam?: string) {
+  // The general timeline includes Robot Game practice matches. Table bookings belong
+  // in the practice tab and in the selected team's schedule.
+  if (filter === 'all') return kind !== 'practice' || !!selectedTeam;
+  return filter === kind || (filter === 'agenda' && (kind === 'judging' || kind === 'field'));
 }
 
 function practiceSlots(
   division: Division,
   { config, assignments }: PracticeTables,
-  at: (time: number) => Slot
+  at: (time: number) => Slot,
+  selectedTeam?: string
 ) {
   const { startTime, endTime, slotDurationMinutes, tableCount, blockedTimeSlots } = config;
   if (slotDurationMinutes <= 0 || !tableCount) return;
   const sides = division.futureEdition ? TABLE_SIDES : [null];
-  const positions = Array.from({ length: tableCount }, (_, index) => index).flatMap(index =>
+  const tables = Array.from({ length: tableCount }, (_, index) =>
     sides.map(side => ({ id: index + ':' + (side ?? ''), name: String(index + 1) + (side ?? '') }))
   );
   const teams = new Map(
@@ -137,6 +137,14 @@ function practiceSlots(
     // A break spans multiple table slots. Show its range only once.
     if (block && previousBlock === block) continue;
     previousBlock = block;
+    const pairs = block
+      ? []
+      : tables
+          .map(sides =>
+            sides.map(({ name, id }) => ({ id, name, team: teams.get(time + ':' + id) ?? null }))
+          )
+          .filter(pair => !selectedTeam || pair.some(place => place.team?.slug === selectedTeam));
+    if (selectedTeam && !pairs.length) continue;
     at(time).entries.push({
       kind: 'practice',
       division,
@@ -144,14 +152,17 @@ function practiceSlots(
         ? Date.parse(block.end)
         : Math.min(time + slotDurationMinutes * 60000, Date.parse(endTime)),
       blocked: block ? (block.reason ?? '') : undefined,
-      places: block
-        ? []
-        : positions.map(({ name, id }) => ({ id, name, team: teams.get(time + ':' + id) ?? null }))
+      pairs
     });
   }
 }
 
-export function scheduleSlots(sources: ScheduleSource[], filter: ScheduleFilter, timezone: string) {
+export function scheduleSlots(
+  sources: ScheduleSource[],
+  filter: ScheduleFilter,
+  timezone: string,
+  selectedTeam?: string
+) {
   const slots = new Map<number, Slot>();
   const at = (time: number): Slot => {
     let slot = slots.get(time);
@@ -161,9 +172,12 @@ export function scheduleSlots(sources: ScheduleSource[], filter: ScheduleFilter,
     }
     return slot;
   };
-  const show = (kind: ScheduleKind) => filter === 'all' || filter === kind;
   const agendaDay =
-    filter === 'agenda' ? new Intl.DateTimeFormat('sv-SE', { timeZone: timezone }) : null;
+    filter === 'agenda' && !selectedTeam
+      ? new Intl.DateTimeFormat('sv-SE', { timeZone: timezone })
+      : null;
+  const show = (kind: ScheduleKind) =>
+    agendaDay ? kind === 'agenda' : showsActivity(filter, kind, selectedTeam);
   for (const source of sources) {
     const { division, agenda, field, judging, practice } = source;
     if (show('agenda'))
@@ -203,7 +217,12 @@ export function scheduleSlots(sources: ScheduleSource[], filter: ScheduleFilter,
         );
         // Staggered matches can include placeholders for every table in the division.
         // Keep both sides of a used pair and show all tables if assignments are pending.
-        const activePairs = pairs.filter(pair => pair.some(place => place.team !== null));
+        const activePairs = pairs.filter(pair =>
+          pair.some(place =>
+            selectedTeam ? place.team?.slug === selectedTeam : place.team !== null
+          )
+        );
+        if (selectedTeam && !activePairs.length) continue;
         at(new Date(match.scheduledTime).getTime()).entries.push({
           kind: 'field',
           division,
@@ -213,6 +232,7 @@ export function scheduleSlots(sources: ScheduleSource[], filter: ScheduleFilter,
       }
     if (show('judging'))
       for (const session of judging ?? []) {
+        if (selectedTeam && session.team?.slug !== selectedTeam) continue;
         const entries = at(new Date(session.scheduledTime).getTime()).entries;
         const group = entries.find(
           entry => entry.kind === 'judging' && entry.division === division
@@ -221,7 +241,7 @@ export function scheduleSlots(sources: ScheduleSource[], filter: ScheduleFilter,
         if (group?.kind === 'judging') group.rooms.push(room);
         else entries.push({ kind: 'judging', division, rooms: [room] });
       }
-    if (show('practice') && practice) practiceSlots(division, practice, at);
+    if (show('practice') && practice) practiceSlots(division, practice, at, selectedTeam);
   }
   return [...slots.values()].sort((a, b) => a.time - b.time);
 }

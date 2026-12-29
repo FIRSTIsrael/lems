@@ -55,7 +55,6 @@
       "loading": "Loading events",
       "error": "Unable to load events right now.",
       "upcoming": "Upcoming",
-      "noUpcoming": "No more events are scheduled.",
       "today": "Today",
       "past": "Past events",
       "more": "Show more events",
@@ -169,7 +168,6 @@
         },
         "field-notes-label": "Notes",
         "field-notes-placeholder": "How did the team exceed?",
-        "mobile-placeholder": "Not rated yet",
         "mobile-feedback": "Feedback",
         "number": "Team number",
         "name": "Team name",
@@ -194,7 +192,7 @@
   "layouts": {
     "main": {
       "app-bar": {
-        "home": "FIRST home",
+        "home": "FIRST LEGO League Challenge home",
         "menu": "Navigation menu",
         "teams": "Teams",
         "events": "Events",
@@ -202,7 +200,6 @@
         "rubrics": "Rubrics",
         "skip": "Skip to content",
         "navigation": "Main navigation",
-        "close": "Close",
         "language": "Language"
       }
     }
@@ -267,7 +264,6 @@
     "copyFailed": "Copy the link from the address bar",
     "profile": "Team profile",
     "timezone": "Times are local to the event",
-    "practiceNote": "Practice stays on this device. It won’t change your competition results.",
     "noMatches": "No matches are scheduled for this team yet"
   },
   "profile": {
@@ -295,7 +291,9 @@
     "empty": "No teams are listed for this event yet."
   },
   "practiceTools": {
-    "resetScore": "Reset score",
+    "print": "Print",
+    "answered": "All questions answered",
+    "resetScore": "Reset scoresheet",
     "resetRubrics": "Reset all rubrics",
     "scoreWarning": "This will erase all answers on this scoresheet from this device. You can’t undo this.",
     "rubricWarning": "This will erase ratings, notes and feedback for every category in this edition from this device. You can’t undo this.",
@@ -313,7 +311,6 @@
     "previous": "Previous stage",
     "restartStage": "Restart stage",
     "remaining": "Session time left",
-    "missions": "Missions",
     "jump": "Go to a mission",
     "errors": "Scoring errors",
     "equipment": "To score, no equipment may touch any part of this mission model at the end of the match.",
@@ -337,14 +334,11 @@
       "test": "Repeated robot and code tests",
       "robotImprove": "Improvements based on testing",
       "robotExplanation": "Process and lessons learned"
-    },
-    "progress": "{done} of {total} criteria rated"
+    }
   },
   "eventPage": {
-    "find": "Team number or name",
-    "findResults": "Find a team on the scoreboard",
+    "find": "Filter by team at this event",
     "clearTeam": "Clear team selection",
-    "portal": "Search the entire portal",
     "partial": "Some teams could not be loaded.",
     "notFound": "No matching team at this event.",
     "empty": "No teams are listed yet.",
@@ -370,12 +364,13 @@
     "agenda": "Event agenda",
     "match": "Match {number} · Round {round}",
     "practiceMatch": "Practice match {number} · Round {round}",
+    "sharedTable": "Shared table",
+    "time": "Time",
     "table": "Table",
     "room": "Room",
     "available": "Available",
     "unavailable": "Unavailable",
     "unassigned": "No team assigned",
-    "free": "{count, plural, one {# spot available} other {# spots available}}",
     "until": "Until {time}",
     "earlier": "Earlier times",
     "empty": "No activities to show.",
@@ -399,6 +394,7 @@
     "details": "Round scores for team {team}",
     "missing": "No score",
     "emptyScores": "No scores yet.",
+    "noTeamAwards": "No awards listed for this team.",
     "emptyAwards": "No awards have been published yet.",
     "unknownTeam": "Team details unavailable",
     "scoreError": "Couldn’t load the scores.",

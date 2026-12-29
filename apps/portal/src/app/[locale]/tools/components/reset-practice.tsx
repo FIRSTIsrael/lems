@@ -2,13 +2,13 @@
 
 import { useId, useState } from 'react';
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  IconButton,
   Typography
 } from '@mui/material';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
@@ -49,26 +49,18 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
 
   return (
     <>
-      {tool === 'score' ? (
-        <IconButton
-          aria-label={label}
-          title={label}
-          onClick={show}
-          disabled={disabled}
-          sx={{ width: controlHeight, height: controlHeight }}
-        >
-          <RestartAltRoundedIcon />
-        </IconButton>
-      ) : (
-        <Button
-          onClick={show}
-          disabled={disabled}
-          startIcon={<RestartAltRoundedIcon />}
-          sx={{ minHeight: controlHeight }}
-        >
+      <Button
+        onClick={show}
+        disabled={disabled}
+        aria-label={label}
+        title={label}
+        sx={{ minWidth: controlHeight, gap: 1, px: 1.5 }}
+      >
+        <RestartAltRoundedIcon fontSize="small" />
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
           {label}
-        </Button>
-      )}
+        </Box>
+      </Button>
       <Dialog
         open={open}
         onClose={() => !pending && setOpen(false)}
@@ -88,12 +80,7 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
           )}
         </DialogContent>
         <DialogActions sx={{ p: 2, gap: 1 }}>
-          <Button
-            autoFocus
-            onClick={() => setOpen(false)}
-            disabled={pending}
-            sx={{ minHeight: controlHeight }}
-          >
+          <Button autoFocus onClick={() => setOpen(false)} disabled={pending}>
             {t('cancel')}
           </Button>
           <Button
@@ -102,7 +89,6 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
             onClick={confirm}
             loading={pending}
             disabled={disabled}
-            sx={{ minHeight: controlHeight }}
           >
             {t('reset')}
           </Button>

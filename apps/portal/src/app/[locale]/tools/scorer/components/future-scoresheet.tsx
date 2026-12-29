@@ -7,12 +7,17 @@ import {
   useScoresheetGeneralTranslations,
   useScoresheetMissionTranslations
 } from '@lems/localization';
-import { futureScoresheet, type MissionSchema } from '@lems/shared/scoresheet';
+import {
+  futureScoresheet,
+  type MissionSchema,
+  type ScoresheetClauseValue
+} from '@lems/shared/scoresheet';
 import { Paper } from '../../components/practice-print';
 import { useMissionContext } from './mission-context';
+import type { FutureLayout, FutureMissionLayout } from './print-layouts';
 import styles from './future-scoresheet.module.css';
 
-function Choices({ value }: { value: boolean | null }) {
+function Choices({ value }: { value: ScoresheetClauseValue }) {
   const { yes, no } = useScoresheetGeneralTranslations(futureScoresheet.season);
   return (
     <div className={styles.decision}>
@@ -22,7 +27,13 @@ function Choices({ value }: { value: boolean | null }) {
   );
 }
 
-function Penalties({ mission, selected }: { mission: MissionSchema; selected?: string | null }) {
+function Penalties({
+  mission,
+  selected
+}: {
+  mission: MissionSchema;
+  selected?: ScoresheetClauseValue;
+}) {
   const t = useTranslations('pages.tools.scorer.future');
   const { getClauseDescription } = useScoresheetMissionTranslations(
     futureScoresheet.season,
@@ -54,23 +65,14 @@ function Penalties({ mission, selected }: { mission: MissionSchema; selected?: s
 }
 
 // The official form combines both Central Haven counts into one box.
-function haven(species?: number | null, resources?: number | null) {
+function haven(answers: ScoresheetClauseValue[]) {
+  const [species, resources] = answers.map(value => (typeof value === 'number' ? value : null));
   if (species == null && resources == null) return null;
   const sum = species != null && resources != null ? '=' + (species + resources) : '';
   return (species ?? '__') + '+' + (resources ?? '__') + sum;
 }
 
-// Printed scoring annotations. The practice total always comes from the shared scorer.
-const pointsByClause: Record<string, number[]> = {
-  m01: [0, 0, 0, 40],
-  m02: [5, 10],
-  m03: [5],
-  m04: [30, 20],
-  m05: [5],
-  luc: [20, 10]
-};
-
-function Mission({ mission }: { mission: MissionSchema }) {
+function Mission({ mission, layout }: { mission: MissionSchema; layout: FutureMissionLayout }) {
   const locale = useLocale();
   const t = useTranslations('pages.tools.scorer.future');
   const { id, clauses } = mission;
@@ -88,28 +90,34 @@ function Mission({ mission }: { mission: MissionSchema }) {
       <div className={styles.heading}>
         {id.startsWith('m') ? t('mission', { number: id.slice(1), title: name }) : name}
       </div>
-      {id === 'm01' && (
+      {layout.format === 'microbiomes' && (
         <div className={`${styles.row} ${styles.microbiomes}`}>
           <div className={styles.label}>
-            {t('microbiomes')} <span className={styles.points}>{t('each', { points: 20 })}</span>
+            {t('microbiomes')}{' '}
+            <span className={styles.points}>{t('each', { points: layout.eachPoints })}</span>
           </div>
         </div>
       )}
-      {id === 'pt' ? (
-        <Penalties mission={mission} selected={answers[0] as string | null} />
+      {layout.format === 'penalties' ? (
+        <Penalties mission={mission} selected={answers[0]} />
       ) : (
         clauses.map((clause, index) => {
-          if (id === 'm05' && index > 0) return null;
+          if (layout.format === 'haven' && index > 0) return null;
           const value = answers[index] ?? null;
-          const bonus = id === 'm01' && index === 3;
-          const points = pointsByClause[id][index];
+          const bonus = layout.format === 'microbiomes' && clause.type === 'boolean';
+          const points =
+            layout.format === 'microbiomes'
+              ? bonus
+                ? layout.bonusPoints
+                : 0
+              : layout.points[index];
           const maximum =
             clause.options?.at(-1) ??
-            (id === 'm03' || (id === 'm02' && index === 1) ? clause.max : null);
+            ('showMaximum' in layout && layout.showMaximum?.includes(index) ? clause.max : null);
           const label =
-            id === 'm05'
+            layout.format === 'haven'
               ? t('haven')
-              : id === 'm01' && !bonus
+              : layout.format === 'microbiomes' && !bonus
                 ? habitats[index]
                 : getClauseDescription(index);
           return (
@@ -121,18 +129,18 @@ function Mission({ mission }: { mission: MissionSchema }) {
                 {label}{' '}
                 {points > 0 && (
                   <span className={styles.points}>
-                    {t(bonus ? 'bonus' : id === 'm04' ? 'points' : 'each', { points })}
+                    {t(bonus ? 'bonus' : clause.type === 'boolean' ? 'points' : 'each', { points })}
                   </span>
                 )}
               </div>
               <div className={styles.answer}>
                 {clause.type === 'boolean' ? (
-                  <Choices value={value as boolean | null} />
+                  <Choices value={value} />
                 ) : (
                   <>
                     <bdi dir="ltr" className={styles.quantity}>
-                      {id === 'm05'
-                        ? haven(answers[0] as number | null, answers[1] as number | null)
+                      {layout.format === 'haven'
+                        ? haven(answers)
                         : typeof value === 'string'
                           ? getClauseLabel(index, value)
                           : value}
@@ -151,14 +159,23 @@ function Mission({ mission }: { mission: MissionSchema }) {
   );
 }
 
-export function FutureScoresheet({ children }: { children: ReactNode }) {
+export function FutureScoresheet({
+  children,
+  layout
+}: {
+  children: ReactNode;
+  layout: FutureLayout;
+}) {
   const t = useTranslations();
-  const sections = futureScoresheet.missions.map(m => <Mission key={m.id} mission={m} />);
+  const split = futureScoresheet.missions.findIndex(m => m.id === layout.secondColumnStartsAt);
+  const sections = futureScoresheet.missions.map(m => (
+    <Mission key={m.id} mission={m} layout={layout.missions[m.id] ?? { points: [] }} />
+  ));
   return (
     <Paper className={styles.futureSheet}>
       <Image
         className={styles.canopy}
-        src="/assets/print/canopy.webp"
+        src={layout.background}
         alt=""
         width={1644}
         height={708}
@@ -169,7 +186,7 @@ export function FutureScoresheet({ children }: { children: ReactNode }) {
         <header>
           <div className={styles.masthead}>
             <Image
-              src="/assets/print/bioglow-future.webp"
+              src={layout.logo}
               alt="BIOGLOW"
               width={708}
               height={509}
@@ -180,10 +197,10 @@ export function FutureScoresheet({ children }: { children: ReactNode }) {
           </div>
           <div className={styles.total}>{children}</div>
         </header>
-        {sections.slice(0, 3)}
+        {sections.slice(0, split)}
       </div>
       <div className={styles.secondColumn}>
-        {sections.slice(3)}
+        {sections.slice(split)}
         <div className={styles.professionalism}>
           <strong>{t('pages.tools.scorer.gp')}</strong>
           <div className={styles.levels}>

@@ -15,8 +15,10 @@ import {
   type ScheduleSource
 } from './event-schedule-model';
 import { Feedback } from './feedback';
+import { PracticeSchedule } from './practice-schedule';
 import { TeamIdentity } from './team-identity';
 import { teamHref } from './portal-search-targets';
+import { controlHeight } from './tokens';
 
 export type { ScheduleFilter };
 
@@ -26,6 +28,7 @@ interface ScheduleProps {
   now: number;
   filter: ScheduleFilter;
   divisionName?: string;
+  selectedTeam?: string;
   earlier: boolean;
   onEarlierChange: (value: boolean) => void;
   linkComponent: ElementType;
@@ -33,13 +36,14 @@ interface ScheduleProps {
   onRetry: () => void;
 }
 
-type Links = Pick<ScheduleProps, 'linkComponent' | 'event'>;
+type Links = Pick<ScheduleProps, 'linkComponent' | 'event' | 'selectedTeam'>;
 
 function Places({
   places,
   kind,
   available = false,
   linkComponent: Link,
+  selectedTeam,
   event
 }: Links & {
   places: Place[];
@@ -69,12 +73,13 @@ function Places({
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            {t(kind === 'judging' ? 'room' : 'table')} <bdi>{name}</bdi>
+            {t(kind === 'judging' ? 'room' : 'table')} <bdi dir="ltr">{name}</bdi>
           </Typography>
           {team ? (
             <Box
               component={Link}
               href={teamHref(team.slug, event)}
+              aria-current={team.slug === selectedTeam || undefined}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -82,6 +87,7 @@ function Places({
                 py: 0.5,
                 color: 'text.primary',
                 textDecoration: 'none',
+                '&[aria-current]': { bgcolor: 'action.selected' },
                 '&:hover': { textDecoration: 'underline', color: 'primary.main' }
               }}
             >
@@ -94,6 +100,41 @@ function Places({
       ))}
     </Box>
   );
+}
+
+function TablePlaces({
+  entry,
+  available,
+  ...links
+}: Links & {
+  entry: Extract<ScheduleEntry, { kind: 'field' | 'practice' }>;
+  available?: boolean;
+}) {
+  const t = useTranslations('eventSchedule');
+  if (!entry.division.futureEdition && entry.kind === 'practice') {
+    return <Places kind="practice" places={entry.pairs.flat()} available={available} {...links} />;
+  }
+  return entry.pairs.map(pair => {
+    const places = <Places kind={entry.kind} places={pair} available={available} {...links} />;
+    if (!entry.division.futureEdition) return <Fragment key={pair[0].id}>{places}</Fragment>;
+    return (
+      <Box
+        key={pair[0].id}
+        role="group"
+        aria-label={t('sharedTable') + ' ' + pair.map(place => place.name).join(', ')}
+        sx={{
+          mt: 1,
+          px: 1.5,
+          py: 0.75,
+          borderInlineStart: '3px solid',
+          borderColor: 'primary.main',
+          bgcolor: 'action.hover'
+        }}
+      >
+        {places}
+      </Box>
+    );
+  });
 }
 
 function ActivityTitle({ entry }: { entry: ScheduleEntry }) {
@@ -124,52 +165,53 @@ function MatchNumbers({ numbers }: { numbers: number[] }) {
   );
 }
 
-function PracticePlaces({
-  entry,
-  compact,
-  now,
-  ...links
-}: Links & {
-  entry: Extract<ScheduleEntry, { kind: 'practice' }>;
-  compact: boolean;
-  now: number;
-}) {
+interface ActivityHeadingProps {
+  entry: ScheduleEntry;
+  divisionCount: number;
+  clock: Intl.DateTimeFormat;
+  filter: ScheduleFilter;
+}
+
+function ActivityHeading({ entry, divisionCount, clock, filter }: ActivityHeadingProps) {
   const t = useTranslations('eventSchedule');
-  const home = useTranslations('pages.index.home');
-  if (entry.blocked !== undefined) {
-    return (
-      <Typography variant="body2" color="text.secondary">
-        {t('unavailable')}
-        {entry.blocked && (
-          <>
-            {' '}
-            · <bdi>{entry.blocked}</bdi>
-          </>
-        )}
-      </Typography>
-    );
-  }
-  const ended = entry.end <= now;
-  const places = <Places kind="practice" places={entry.places} available={!ended} {...links} />;
-  if (!compact) return places;
-  const vacancies = entry.places.filter(place => !place.team).length;
+  const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
+  const practiceOnly = filter === 'practice';
   return (
-    <Box component="details">
-      <Box
-        component="summary"
-        sx={{
-          cursor: 'pointer',
-          color: 'primary.main',
-          py: 0.75,
-          typography: 'body2',
-          fontWeight: 600
-        }}
-      >
-        {ended
-          ? home('teams', { count: entry.places.length - vacancies })
-          : t('free', { count: vacancies })}
-      </Box>
-      {places}
+    <Box
+      component="span"
+      sx={{
+        display: 'flex',
+        alignItems: 'baseline',
+        flexWrap: 'wrap',
+        columnGap: 1.5,
+        rowGap: 0.25
+      }}
+    >
+      {!practiceOnly && (
+        <Typography component="span" sx={{ fontWeight: 700 }}>
+          <ActivityTitle entry={entry} />
+        </Typography>
+      )}
+      {entry.kind === 'round' && entry.matches && <MatchNumbers numbers={entry.matches} />}
+      {divisionCount > 1 && divisions.length < divisionCount && (
+        <Typography
+          component="span"
+          variant={practiceOnly ? 'body1' : 'body2'}
+          sx={practiceOnly ? { fontWeight: 700 } : { color: 'text.secondary' }}
+        >
+          {divisions.map((division, index) => (
+            <Fragment key={division.id}>
+              {index > 0 && ' · '}
+              <bdi>{division.name}</bdi>
+            </Fragment>
+          ))}
+        </Typography>
+      )}
+      {'end' in entry && (
+        <Typography component="span" variant="body2" color="text.secondary">
+          {t('until', { time: clock.format(entry.end) })}
+        </Typography>
+      )}
     </Box>
   );
 }
@@ -178,62 +220,79 @@ function Activity({
   entry,
   divisionCount,
   clock,
-  compactPractice,
+  filter,
   now,
   ...links
-}: Links & {
-  entry: ScheduleEntry;
-  divisionCount: number;
-  clock: Intl.DateTimeFormat;
-  compactPractice: boolean;
-  now: number;
-}) {
+}: Links & ActivityHeadingProps & { now: number }) {
   const t = useTranslations('eventSchedule');
-  const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
-  const practiceOnly = entry.kind === 'practice' && !compactPractice;
+  const home = useTranslations('pages.index.home');
+  const compact = filter === 'all' && !links.selectedTeam;
+  const title = (
+    <ActivityHeading entry={entry} divisionCount={divisionCount} clock={clock} filter={filter} />
+  );
+  const padding = compact ? 1.25 : 0;
+  if (entry.kind === 'agenda' || entry.kind === 'round') {
+    return (
+      <Box sx={{ py: padding }}>
+        {title}
+        {entry.kind === 'agenda' && entry.item.location && (
+          <Typography variant="body2" color="text.secondary">
+            <bdi>{entry.item.location}</bdi>
+          </Typography>
+        )}
+      </Box>
+    );
+  }
+  const available = entry.kind === 'practice' && entry.end > now;
+  const places =
+    entry.kind === 'judging' ? (
+      <Places kind="judging" places={entry.rooms} {...links} />
+    ) : (
+      <TablePlaces entry={entry} available={available} {...links} />
+    );
+  if (!compact) {
+    return (
+      <Box>
+        {title}
+        {places}
+      </Box>
+    );
+  }
+
+  const positions = entry.kind === 'judging' ? entry.rooms : entry.pairs.flat();
+  const assigned = positions.filter(place => place.team).length;
+  if (!positions.length) {
+    return <Box sx={{ py: padding }}>{title}</Box>;
+  }
   return (
-    <Box sx={{ minWidth: 0 }}>
-      <Stack
-        direction="row"
-        sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25 }}
+    <Box component="details" sx={{ '&[open] > summary svg': { transform: 'rotate(180deg)' } }}>
+      <Box
+        component="summary"
+        sx={{
+          cursor: 'pointer',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: 1.5,
+          boxSizing: 'border-box',
+          minHeight: controlHeight,
+          py: 0.75,
+          '&::-webkit-details-marker': { display: 'none' },
+          '&:hover': { bgcolor: 'action.hover' }
+        }}
       >
-        {!practiceOnly && (
-          <Typography component="span" sx={{ fontWeight: 700 }}>
-            <ActivityTitle entry={entry} />
-          </Typography>
-        )}
-        {entry.kind === 'round' && entry.matches && <MatchNumbers numbers={entry.matches} />}
-        {divisionCount > 1 && divisions.length < divisionCount && (
-          <Typography
-            component="span"
-            variant={practiceOnly ? 'body1' : 'body2'}
-            sx={practiceOnly ? { fontWeight: 700 } : { color: 'text.secondary' }}
-          >
-            {divisions.map((division, index) => (
-              <Fragment key={division.id}>
-                {index > 0 && ' · '}
-                <bdi>{division.name}</bdi>
-              </Fragment>
-            ))}
-          </Typography>
-        )}
-        {'end' in entry && (
-          <Typography component="span" variant="body2" color="text.secondary">
-            {t('until', { time: clock.format(entry.end) })}
-          </Typography>
-        )}
-      </Stack>
-      {entry.kind === 'agenda' && entry.item.location && (
-        <Typography variant="body2" color="text.secondary">
-          <bdi>{entry.item.location}</bdi>
+        {title}
+        <Typography
+          component="span"
+          variant="body2"
+          color="primary"
+          sx={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+        >
+          {assigned ? home('teams', { count: assigned }) : t('unassigned')}
+          <ExpandMore fontSize="small" />
         </Typography>
-      )}
-      {entry.kind === 'field' &&
-        entry.pairs.map(pair => <Places key={pair[0].id} kind="field" places={pair} {...links} />)}
-      {entry.kind === 'judging' && <Places kind="judging" places={entry.rooms} {...links} />}
-      {entry.kind === 'practice' && (
-        <PracticePlaces entry={entry} compact={compactPractice} now={now} {...links} />
-      )}
+      </Box>
+      {places}
     </Box>
   );
 }
@@ -266,6 +325,7 @@ export function EventSchedule({
   sources,
   filter,
   divisionName,
+  selectedTeam,
   earlier: expanded,
   onEarlierChange,
   linkComponent,
@@ -276,13 +336,13 @@ export function EventSchedule({
   const t = useTranslations('eventSchedule');
   const locale = useLocale();
   const slots = useMemo(
-    () => scheduleSlots(sources ?? [], filter, event.timezone),
-    [sources, filter, event.timezone]
+    () => scheduleSlots(sources ?? [], filter, event.timezone, selectedTeam),
+    [sources, filter, event.timezone, selectedTeam]
   );
   const issues =
     sources?.flatMap(source =>
       (source.failed ?? [])
-        .filter(kind => showsActivity(filter, kind))
+        .filter(kind => showsActivity(filter, kind, selectedTeam))
         .map(kind => ({ division: source.division, kind, stale: source[kind] !== undefined }))
     ) ?? [];
   const clock = new Intl.DateTimeFormat(locale, {
@@ -298,8 +358,12 @@ export function EventSchedule({
     month: 'long'
   });
   const multiDay = date.format(new Date(event.startDate)) !== date.format(new Date(event.endDate));
-  const { hiddenCount, remaining } = collapsedSchedule(slots, filter, now);
+  const { hiddenCount, remaining } = selectedTeam
+    ? { hiddenCount: 0, remaining: slots }
+    : collapsedSchedule(slots, filter, now);
+  const compact = filter === 'all' && !selectedTeam;
   const visible = expanded ? slots : remaining;
+  const showPracticeGrid = filter === 'practice' && !selectedTeam;
   const headingDivision =
     divisionName ??
     (filter === 'practice' && sources?.length === 1 ? sources[0].division.name : undefined);
@@ -343,7 +407,7 @@ export function EventSchedule({
       )}
       {sources && !slots.length && !issues.length && (
         <Typography role="status" color="text.secondary">
-          {t(filter === 'all' ? 'unpublished' : 'empty')}
+          {t(filter === 'all' && !selectedTeam ? 'unpublished' : 'empty')}
         </Typography>
       )}
       {hiddenCount > 0 && (
@@ -353,10 +417,22 @@ export function EventSchedule({
           endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
           sx={{ mb: 1 }}
         >
-          {t('earlier')} ({hiddenCount})
+          {t('earlier')}
+          {!compact && ` (${hiddenCount})`}
         </Button>
       )}
-      {visible.length > 0 && (
+      {showPracticeGrid && (
+        <PracticeSchedule
+          slots={visible}
+          sources={sources ?? []}
+          clock={clock}
+          date={multiDay ? date : undefined}
+          now={now}
+          event={event}
+          linkComponent={linkComponent}
+        />
+      )}
+      {!showPracticeGrid && visible.length > 0 && (
         <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
           {visible.map(({ time, entries }, i) => (
             <Box component="li" id={'slot-' + time} key={time}>
@@ -368,12 +444,15 @@ export function EventSchedule({
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: { xs: '3.75rem minmax(0,1fr)', sm: '5.5rem minmax(0,1fr)' },
+                  gridTemplateColumns: {
+                    xs: '3.75rem minmax(0,1fr)',
+                    sm: '5.5rem minmax(0,1fr)'
+                  },
                   gap: { xs: 1, sm: 2 },
                   alignItems: 'start',
                   borderTop: 1,
                   borderColor: 'divider',
-                  py: 1.5
+                  py: compact ? 0 : 1.5
                 }}
               >
                 <Typography
@@ -384,9 +463,9 @@ export function EventSchedule({
                     position: 'sticky',
                     top: 'calc(var(--event-menu-height, 0px) + 8px)',
                     justifySelf: 'start',
-                    lineHeight: 1.25,
                     fontWeight: 700,
-                    fontSize: { xs: '1.125rem', sm: '1.375rem' },
+                    fontSize: compact ? '1.0625rem' : { xs: '1.125rem', sm: '1.375rem' },
+                    lineHeight: compact ? `${controlHeight}px` : 1.25,
                     fontVariantNumeric: 'tabular-nums'
                   }}
                 >
@@ -396,8 +475,8 @@ export function EventSchedule({
                   sx={{
                     minWidth: 0,
                     '& > * + *':
-                      filter === 'agenda'
-                        ? { mt: 0.75 }
+                      compact || filter === 'agenda'
+                        ? { mt: compact ? 0 : 0.75 }
                         : {
                             mt: 1,
                             pt: 1.25,
@@ -423,7 +502,8 @@ export function EventSchedule({
                       event={event}
                       divisionCount={sources?.length ?? 0}
                       linkComponent={linkComponent}
-                      compactPractice={filter === 'all'}
+                      selectedTeam={selectedTeam}
+                      filter={filter}
                     />
                   ))}
                 </Stack>

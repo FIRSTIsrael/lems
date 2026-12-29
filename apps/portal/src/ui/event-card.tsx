@@ -85,13 +85,13 @@ export function EventCard({
         display: 'flex',
         flexDirection: 'column',
         overflowWrap: 'anywhere',
+        position: 'relative',
+        isolation: 'isolate',
         ...(!compact && {
-          position: 'relative',
           border: '1px solid',
           borderColor: 'divider',
           borderRadius: 1,
-          '&:hover': { borderColor: 'text.secondary' },
-          '& a:first-of-type::after': { content: '""', position: 'absolute', inset: 0 }
+          '&:hover': { borderColor: 'text.secondary' }
         })
       }}
     >
@@ -158,7 +158,7 @@ export function EventCard({
             flexWrap: 'wrap'
           }}
         >
-          <HomeLink linkComponent={Link} href={primary} context={event.name}>
+          <HomeLink linkComponent={Link} href={primary} context={event.name} stretch>
             {t(results ? 'viewResults' : 'open')}
           </HomeLink>
           {active && (
@@ -167,6 +167,7 @@ export function EventCard({
               href={href + '?tab=1'}
               aria-label={t('scoreboard') + ' - ' + event.name}
               sx={{
+                zIndex: 1,
                 p: 0,
                 fontSize: '1rem',
                 fontWeight: 500,

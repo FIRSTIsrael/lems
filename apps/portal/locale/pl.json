@@ -55,7 +55,6 @@
       "loading": "Wczytywanie wydarzeń",
       "error": "Nie udało się wczytać wydarzeń.",
       "upcoming": "Nadchodzące wydarzenia",
-      "noUpcoming": "Nie zaplanowano kolejnych wydarzeń.",
       "today": "Dzisiaj",
       "past": "Zakończone wydarzenia",
       "more": "Pokaż więcej wydarzeń",
@@ -169,7 +168,6 @@
         },
         "field-notes-label": "Notatki",
         "field-notes-placeholder": "Jak drużyna się wyróżniła?",
-        "mobile-placeholder": "Bez oceny",
         "mobile-feedback": "Informacja zwrotna",
         "number": "Numer drużyny",
         "name": "Nazwa drużyny",
@@ -194,7 +192,7 @@
   "layouts": {
     "main": {
       "app-bar": {
-        "home": "Strona główna FIRST",
+        "home": "Strona główna FIRST LEGO League Challenge",
         "menu": "Menu nawigacyjne",
         "teams": "Drużyny",
         "events": "Wydarzenia",
@@ -202,7 +200,6 @@
         "rubrics": "Rubryki",
         "skip": "Przejdź do treści",
         "navigation": "Nawigacja główna",
-        "close": "Zamknij",
         "language": "Język"
       }
     }
@@ -267,7 +264,6 @@
     "copyFailed": "Skopiuj link z paska adresu",
     "profile": "Profil drużyny",
     "timezone": "Czas lokalny zawodów",
-    "practiceNote": "Ćwiczenia są zapisywane tylko na tym urządzeniu. Nie wpływają na wyniki zawodów.",
     "noMatches": "Ta drużyna nie ma jeszcze zaplanowanych meczów"
   },
   "profile": {
@@ -295,7 +291,9 @@
     "empty": "Lista drużyn na to wydarzenie jest jeszcze pusta."
   },
   "practiceTools": {
-    "resetScore": "Wyzeruj wynik",
+    "print": "Drukuj",
+    "answered": "Udzielono wszystkich odpowiedzi",
+    "resetScore": "Wyczyść arkusz punktacji",
     "resetRubrics": "Wyczyść wszystkie arkusze",
     "scoreWarning": "Wszystkie odpowiedzi z bieżącego arkusza punktacji zostaną usunięte z tego urządzenia. Tej czynności nie można cofnąć.",
     "rubricWarning": "Oceny, notatki i opinie ze wszystkich kategorii tej edycji zostaną usunięte z tego urządzenia. Tej czynności nie można cofnąć.",
@@ -313,7 +311,6 @@
     "previous": "Poprzedni etap",
     "restartStage": "Rozpocznij etap od nowa",
     "remaining": "Do końca sesji",
-    "missions": "Misje",
     "jump": "Przejdź do misji",
     "errors": "Błędy punktacji",
     "equipment": "Aby zdobyć punkty, na koniec meczu sprzęt nie może dotykać żadnej części modelu tej misji.",
@@ -337,14 +334,11 @@
       "test": "Wielokrotne testy robota i kodu",
       "robotImprove": "Ulepszenia na podstawie testów",
       "robotExplanation": "Przebieg prac i wnioski"
-    },
-    "progress": "Oceniono {done} z {total} kryteriów"
+    }
   },
   "eventPage": {
-    "find": "Numer lub nazwa drużyny",
-    "findResults": "Znajdź drużynę w wynikach",
+    "find": "Filtruj drużyny na wydarzeniu",
     "clearTeam": "Wyczyść wybór drużyny",
-    "portal": "Szukaj w całym portalu",
     "partial": "Nie udało się wczytać wszystkich drużyn.",
     "notFound": "Nie znaleziono takiej drużyny na tych zawodach.",
     "empty": "Nie ma jeszcze zgłoszonych drużyn.",
@@ -370,12 +364,13 @@
     "agenda": "Program wydarzenia",
     "match": "Mecz {number} · Runda {round}",
     "practiceMatch": "Mecz próbny {number} · Runda {round}",
+    "sharedTable": "Wspólny stół",
+    "time": "Godzina",
     "table": "Stół",
     "room": "Sala",
     "available": "Wolne",
     "unavailable": "Niedostępne",
     "unassigned": "Nie przypisano drużyny",
-    "free": "{count, plural, one {# wolne miejsce} few {# wolne miejsca} other {# wolnych miejsc}}",
     "until": "Do {time}",
     "earlier": "Wcześniejsze godziny",
     "empty": "Brak zaplanowanych aktywności.",
@@ -399,6 +394,7 @@
     "details": "Wyniki drużyny {team} w poszczególnych rundach",
     "missing": "Brak wyniku",
     "emptyScores": "Nie ma jeszcze wyników.",
+    "noTeamAwards": "Brak nagród dla tej drużyny.",
     "emptyAwards": "Nie ogłoszono jeszcze nagród.",
     "unknownTeam": "Brak danych drużyny",
     "scoreError": "Nie udało się wczytać wyników.",

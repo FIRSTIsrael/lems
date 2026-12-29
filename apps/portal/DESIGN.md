@@ -1,24 +1,6 @@
 # Portal components and product review
 
-Start a review by naming the visitor, the task and the information they have when they arrive. For example, a team at a venue might know only its number. The first test is whether it can find its next scheduled match, table and available score without knowing the division. Check this path before choosing which existing components to reuse.
-
-## Local preview
-
-From the repository root, run `npm run storybook` and open [Storybook](http://127.0.0.1:6006/). The preview uses isolated examples, local font files and the portal theme. It works without a database. The language control switches both the messages and direction. A story link records the intended destination in Actions. Check actual route changes in the [local portal](http://localhost:3000/).
-
-| Where to start | What to check |
-| --- | --- |
-| [Foundations / Guidelines](http://127.0.0.1:6006/?path=/story/foundations-guidelines--overview-story) | Color roles, type, spacing and standard actions |
-| [Frame / Portal](http://127.0.0.1:6006/?path=/story/frame-portal--directory) | Navigation, search dialog, language, active section and the skip link |
-| [Frame / Home](http://127.0.0.1:6006/?path=/story/frame-home--competition-day) | Team search, return shortcut, event order, results visibility, loading and recovery |
-| [Frame / Events](http://127.0.0.1:6006/?path=/story/frame-events--upcoming) | Event cards, past results, season selection, search order, empty states and retry |
-| [Frame / Competition day](http://127.0.0.1:6006/?path=/story/frame-competition-day--before-first-match) | Match time, table, judging, delayed and active matches, scores, previous activities, incomplete results and errors |
-| [Patterns / Search / Choose event](http://127.0.0.1:6006/?path=/story/patterns-search--choose-event) | Choose between two events by name and location without a default selection |
-| Patterns / Page heading | One h1, season selection and local search |
-| Patterns / Directory rows | Team name, number direction and destination |
-| Patterns / Filter controls | Keyboard selection, clearing and exclusive editions |
-| Patterns / Search | Minimum length, loading, matches, keyboard selection and service failure |
-| Patterns / Feedback | Loading, empty results and retry |
+Start a review by naming the visitor, the task and the information they have when they arrive. For example, a team at a venue might know only its number. Check that the team can find its next scheduled match, table and available score without knowing the division.
 
 ## Working rules
 
@@ -27,12 +9,12 @@ From the repository root, run `npm run storybook` and open [Storybook](http://12
 - Use an 8 px spacing unit, 16 px phone gutters, 24 px section gaps and 44 px primary touch targets. Let translated text wrap before it collides with controls. Choose page width according to content density.
 - Use PageContainer and PageHeading for the page structure. Give each page one primary heading. Keep page filters close to the list they change. PortalSearch navigates across the site. FilterInput narrows the current list. Give each destination one link and one keyboard stop.
 - Use next-intl in the UI and maintain all three dictionaries. Use logical alignment in RTL and LTR. Isolate names with bdi, keep team numbers and table identifiers in LTR, and format times in the event time zone.
-- Keep fetches, URL parameters and routing in the application layer. Components receive data and callbacks. Keep fixtures inside the story dependency graph. The application must show genuine loading, empty and failure states.
+- Keep fetches, URL parameters and routing in the application layer. Components receive data and callbacks. The application must show genuine loading, empty and failure states.
 - For competition views, distinguish scheduled time, actual status, submitted scores and published awards. Zero is a score. A missing score, a missing rank and a failed request are separate states. Keep practice tools clearly identifiable.
 
 ## Home
 
-- Keep the FIRST logo in the navigation. Use `colors.homeIntro` (#DFEFF9) behind the page title and search. Reserve the stronger FIRST blue for the current event and actions.
+- Keep the FIRST LEGO League Challenge logo in the navigation. Use `colors.homeIntro` (#DFEFF9) behind the page title and search. Reserve the stronger FIRST blue for the current event and actions.
 - At 680 px and above, give the title and search equal columns in reading order. Below 680 px, put the search immediately after the introduction. Check 320, 390 and 731 px as well as a wide screen. Keep the search action visible and its focus ring clear.
 - Show up to three events, starting with competition days in progress. Use a results link only for a published past event. Offer a removable return link only while the previously viewed event is active in this tab.
 - Give the footer its own space below the scrolling content. At very short heights, let the whole document scroll so the keyboard and footer leave room for search.
@@ -40,9 +22,9 @@ From the repository root, run `npm run storybook` and open [Storybook](http://12
 ## Events
 
 - Put today's events first, followed by the next dates at each venue. Use the API status and the venue time zone. Keep the date in the same place on every card. Use a solid blue band for today and a pale band with the weekday for upcoming events.
-- Fit up to three cards per row with a minimum width of 328 px, shrinking a single card to fit smaller phones. Reveal six at a time. Use one event per card and keep the scoreboard link separately actionable. Only unofficial events need a label.
+- Fit up to three cards per row with a minimum width of 328 px, shrinking a single card to fit smaller phones. Reveal six at a time. Make the whole card link to its event and keep the scoreboard link separately actionable. Only unofficial events need a label.
 - List past events below the grid, most recent first. Offer a jump link when more than two current events precede the list. Link to results only after publication.
-- When there are events but none scheduled after today, show a brief status after today's cards and before past results. Keep separate messages for an empty season, loading and failed requests.
+- Omit empty date groups. Keep separate messages for an empty season, loading and failed requests.
 - Show the season control when there is a choice or a failed season link can be recovered. Keep the header search as the single entry point. Prioritize events for text queries on this page and preserve direct team number lookup.
 
 ## Competition day
@@ -53,10 +35,15 @@ From the repository root, run `npm run storybook` and open [Storybook](http://12
 4. Match a score to the event match number only through stage and team round. Practice points have their own heading. After the competition, lead with results. Show awards only after publication.
 5. Poll every 90 seconds and refresh on reconnect. Keep the last successful data visible on a failed refresh with an explicit notice. Preserve the return route to the team when opening a practice tool.
 
+## Event and practice views
+
+- Keep global search inline on every page. Use the introductory search on the home page. In an event, keep a separate team filter that follows the visitor across sections and a direct link to the team's schedule.
+- Show each published round alongside the best score. On phones, list the rounds below the team name. Group teams playing together at Future tables and retain the partner when filtering by team.
+- Keep the clock accessible during scoring and judging. Closing the panel keeps the clock running. Use the portal typeface with tabular digits and the primary action color for play and pause.
+- Follow the printed rubric's level colors and section order on mobile. On narrow screens, place Future criteria above the four rating cells. Configure the scoring print layout per scoresheet in `print-layouts.ts`.
+
 ## Review a change
 
-1. Walk through the actual route on a narrow viewport with a realistic task. Record any extra selection, misleading label or intermediate page.
-2. In Storybook, exercise Hebrew, English and Polish at phone, tablet and desktop widths. Check long names, keyboard controls, visible focus, Escape and return focus. Read the Interactions and Accessibility panels.
-3. Type-check the application and the preview separately with `npx tsc -p apps/portal --noEmit --incremental false` and `npx tsc -p apps/portal/.storybook --noEmit --incremental false`.
-4. Run `npm run build-storybook` to write a static preview to `dist/storybook/portal`. The static build compiles the stories. Open stories with play functions to run their interaction checks.
-5. Verify the task again with the portal and API running. Confirm the result at each step with the visible data and the URL.
+1. Run `npm run dev` from the repository root. Open the [local portal](http://localhost:3000/) and follow the visitor's route on a narrow screen. Check the data and URL at each step.
+2. Review Hebrew, English and Polish at phone, tablet and desktop widths. Check long names, keyboard navigation, visible focus and focus after pressing Escape.
+3. Run `npx tsc -p apps/portal --noEmit --incremental false`.

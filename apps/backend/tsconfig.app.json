@@ -7,6 +7,5 @@
     "strict": true,
     "types": ["node", "express"]
   },
-  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
   "include": ["src/**/*.ts"]
 }

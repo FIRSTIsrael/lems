@@ -16,10 +16,6 @@ export interface EventView {
   team?: string;
 }
 
-export function searchesScoreboard(section: EventSection) {
-  return section === 'results' || section === 'awards';
-}
-
 // Old shared links identify the event sections with tab numbers 0 through 6.
 const scheduleTabs: Record<ScheduleFilter, string> = {
   all: 'schedule',
@@ -46,8 +42,27 @@ export function eventView(
     section,
     filter: filter ?? (section === 'schedule' ? 'agenda' : 'all'),
     division: divisions.find(d => d.id === params.get('division'))?.id,
-    team: section === 'results' ? params.get('team') || undefined : undefined
+    team: params.get('team') || undefined
   };
+}
+
+export function resolveTeamFilter(
+  requested: EventView,
+  roster: Registration[],
+  failedDivisions: string[],
+  loading: boolean
+) {
+  const matches = requested.team ? roster.filter(item => item.team.slug === requested.team) : [];
+  const match = matches.find(item => item.division.id === requested.division) ?? matches[0];
+  // A team narrows the schedule and results, but keep "all divisions" in the picker if requested.
+  const divisionId = match?.division.id ?? requested.division;
+  const division = requested.division ? divisionId : undefined;
+  // A shared link may point at a former division. Wait for every roster before ruling out the team.
+  const unresolved = !!requested.team && !match;
+  const partial =
+    division && !unresolved ? failedDivisions.includes(division) : failedDivisions.length > 0;
+  const team = match || loading || partial ? requested.team : undefined;
+  return { view: { ...requested, division, team }, divisionId, partial };
 }
 
 export function eventHref(slug: string, { section, filter, division, team }: EventView) {
@@ -55,7 +70,7 @@ export function eventHref(slug: string, { section, filter, division, team }: Eve
     tab: section === 'schedule' ? scheduleTabs[filter] : sections[section]
   });
   if (division) params.set('division', division);
-  if (section === 'results' && team) params.set('team', team);
+  if (team) params.set('team', team);
   return '/event/' + encodeURIComponent(slug) + '?' + params;
 }
 

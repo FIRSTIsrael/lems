@@ -16,13 +16,11 @@ const getPracticeSessionLength = (edition: Edition, locale: string): number => {
   return JUDGING_DEFAULTS[edition].sessionLengthSeconds;
 };
 
-export const getPracticeJudgingStages = (
-  edition: Edition,
-  locale: string
-): PracticeJudgingStage[] =>
+const getPracticeJudgingStages = (edition: Edition, locale: string): PracticeJudgingStage[] =>
   resolveJudgingStages(getJudgingStages(edition), getPracticeSessionLength(edition, locale));
 
 export interface JudgingTimerState {
+  stages: PracticeJudgingStage[];
   currentStage: number;
   stageTimeRemaining: number;
   totalTimeRemaining: number;
@@ -124,15 +122,12 @@ export const useJudgingTimer = (edition: Edition): [JudgingTimerState, JudgingTi
   const locale = useLocale();
   const { playSound } = useJudgingSounds();
 
-  const JUDGING_STAGES = useMemo(
-    () => getPracticeJudgingStages(edition, locale),
-    [edition, locale]
-  );
-  const timerReducer = useMemo(() => createTimerReducer(JUDGING_STAGES), [JUDGING_STAGES]);
+  const stages = useMemo(() => getPracticeJudgingStages(edition, locale), [edition, locale]);
+  const timerReducer = useMemo(() => createTimerReducer(stages), [stages]);
 
   const [state, dispatch] = useReducer(timerReducer, {
     currentStage: 0,
-    stageTimeRemaining: JUDGING_STAGES[0].duration,
+    stageTimeRemaining: stages[0].duration,
     isRunning: false
   });
 
@@ -179,30 +174,23 @@ export const useJudgingTimer = (edition: Edition): [JudgingTimerState, JudgingTi
 
   // Handle timer completion sound
   useEffect(() => {
-    if (state.currentStage === JUDGING_STAGES.length - 1 && state.stageTimeRemaining === 0) {
+    if (state.currentStage === stages.length - 1 && state.stageTimeRemaining === 0) {
       playSound('end');
     }
-  }, [JUDGING_STAGES.length, state.currentStage, state.stageTimeRemaining, playSound]);
+  }, [stages.length, state.currentStage, state.stageTimeRemaining, playSound]);
 
   const totalTimeRemaining = useMemo(
     () =>
-      JUDGING_STAGES.slice(state.currentStage + 1).reduce((sum, stage) => sum + stage.duration, 0) +
+      stages.slice(state.currentStage + 1).reduce((sum, stage) => sum + stage.duration, 0) +
       state.stageTimeRemaining,
-    [JUDGING_STAGES, state.currentStage, state.stageTimeRemaining]
+    [stages, state.currentStage, state.stageTimeRemaining]
   );
 
-  const isFinished =
-    state.currentStage >= JUDGING_STAGES.length - 1 && state.stageTimeRemaining === 0;
+  const isFinished = state.currentStage >= stages.length - 1 && state.stageTimeRemaining === 0;
 
-  const timerState: JudgingTimerState = useMemo(
-    () => ({
-      currentStage: state.currentStage,
-      stageTimeRemaining: state.stageTimeRemaining,
-      totalTimeRemaining,
-      isRunning: state.isRunning,
-      isFinished
-    }),
-    [state.currentStage, state.stageTimeRemaining, totalTimeRemaining, state.isRunning, isFinished]
+  const timerState = useMemo(
+    () => ({ ...state, stages, totalTimeRemaining, isFinished }),
+    [state, stages, totalTimeRemaining, isFinished]
   );
 
   const controls: JudgingTimerControls = useMemo(

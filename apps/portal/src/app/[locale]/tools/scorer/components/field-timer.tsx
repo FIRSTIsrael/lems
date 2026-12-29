@@ -11,6 +11,7 @@ export const FieldTimer = () => {
 
   return (
     <PracticeTimer
+      docked
       time={formatTime(timeRemaining)}
       running={isRunning}
       initial={initial}

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import type { TeamEventResult } from '@lems/types/api/portal';
+import { AwardPlace } from './award-place';
 import { HomeLink } from './home-link';
 import { teamHref } from './portal-search-targets';
 import { colors } from './tokens';
@@ -56,7 +57,6 @@ const linkStyle = {
   position: 'relative',
   overflowWrap: 'anywhere',
   '& a': { fontWeight: 500, color: 'primary.main' },
-  '& a::after': { content: '""', position: 'absolute', inset: 0 },
   '&:hover a': { textDecoration: 'underline', textUnderlineOffset: 4 }
 };
 
@@ -130,7 +130,7 @@ export function SeasonEvent({ event, today, featured, wide, teamSlug, linkCompon
         </Typography>
       </Box>
       <Box sx={{ mt: featured && !wide ? 1.25 : 0.25, flexShrink: 0, maxWidth: '100%' }}>
-        <HomeLink linkComponent={linkComponent} context={event.eventName} href={href}>
+        <HomeLink linkComponent={linkComponent} context={event.eventName} href={href} stretch>
           {t(label)}
         </HomeLink>
       </Box>
@@ -216,7 +216,6 @@ function Scores({ item, record }: { item: SeasonResult; record: boolean }) {
 
 function Awards({ results }: { results: NonNullable<SeasonResult['results']> }) {
   const { getName } = useAwardTranslations(getEdition(results));
-  const t = useTranslations('pages.team-in-event.awards');
   const profile = useTranslations('profile');
   const locale = useLocale();
   return (
@@ -227,12 +226,15 @@ function Awards({ results }: { results: NonNullable<SeasonResult['results']> }) 
           key={award.name + '-' + award.place}
           sx={{ gap: 1, alignItems: 'center' }}
         >
-          <EmojiEventsOutlined aria-hidden sx={{ fontSize: 21, color: 'primary.dark' }} />
+          {award.place != null ? (
+            <AwardPlace place={award.place} />
+          ) : (
+            <EmojiEventsOutlined aria-hidden sx={{ fontSize: 21, color: 'primary.dark' }} />
+          )}
           <Typography sx={{ fontWeight: 500 }}>
             {award.name === 'advancement' || (locale === 'en' && award.name === 'judges-award')
               ? getName(award.name)
               : profile('award', { name: getName(award.name) })}
-            {award.place != null && <> · {t('place', { place: award.place })}</>}
           </Typography>
         </Stack>
       ))}

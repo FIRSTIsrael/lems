@@ -106,15 +106,16 @@ const ScoresheetMission: React.FC<ScoresheetMissionProps> = ({
           </Grid>
         ))}
       </Grid>
-      <Grid size={{ md: 4 }} sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Image
-          src={src}
-          width={0}
-          height={0}
-          sizes="260px"
-          alt={title}
-          style={{ width: '100%', height: 'auto' }}
-        />
+      <Grid
+        size={{ md: 4 }}
+        sx={{
+          display: { xs: 'none', md: 'block' },
+          position: 'relative',
+          alignSelf: 'flex-start',
+          aspectRatio: '1'
+        }}
+      >
+        <Image src={src} fill sizes="260px" alt={title} style={{ objectFit: 'contain' }} />
       </Grid>
     </Grid>
   );

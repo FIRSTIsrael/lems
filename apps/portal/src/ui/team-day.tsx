@@ -9,6 +9,7 @@ import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
+import { AwardPlace } from './award-place';
 import { colors } from './tokens';
 import { TeamDayPrint } from './team-day-print';
 import { CopyLink } from './copy-link';
@@ -145,8 +146,7 @@ function TeamScore({
           </Typography>
           {awards.map(award => (
             <Typography key={award.id}>
-              {getName(award.name)}
-              {award.showPlaces && <> · {labels('awards.place', { place: award.place })}</>}
+              {award.showPlaces && <AwardPlace place={award.place} />} {getName(award.name)}
             </Typography>
           ))}
         </Box>
