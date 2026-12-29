@@ -45,6 +45,7 @@ export function PortalFooter() {
         <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 3 }}>
           <HomeLink href={ui('index.resources.fll-website-link')}>{t('resources')}</HomeLink>
           <HomeLink href="https://github.com/FIRSTIsrael/lems">{t('source')}</HomeLink>
+          <HomeLink href="https://www.technion.ac.il/en/privacy-policy/">{t('privacy')}</HomeLink>
         </Stack>
       </Container>
     </Box>
