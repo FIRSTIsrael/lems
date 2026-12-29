@@ -1,0 +1,374 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import {
+  Box,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Typography
+} from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
+import { useAwardTranslations } from '@lems/localization';
+import { getEdition } from '@lems/shared/edition';
+import {
+  formatHeadlineScore,
+  getRankingStrategy,
+  type RankingStrategy
+} from '@lems/shared/utils/robot-game-ranking';
+import type { Award, EventDetailsDivision, ScoreboardEntry, Team } from '@lems/types/api/portal';
+import { Link } from '../i18n/navigation';
+import { AwardPlace } from './award-place';
+import { Feedback } from './feedback';
+import { teamHref } from './links';
+import { TeamIdentity } from './team-identity';
+import { controlHeight } from './tokens';
+
+export type Division = Pick<EventDetailsDivision, 'id' | 'name' | 'futureEdition'>;
+export type ResultTeam = Pick<Team, 'id' | 'name' | 'number' | 'slug'> & {
+  logoUrl?: string | null;
+};
+
+export interface ResultRequest {
+  kind: 'scoreboard' | 'awards';
+  division: Division;
+  teamsById: ReadonlyMap<string, ResultTeam>;
+  eventSlug: string;
+  selectedTeam?: string;
+}
+
+export function EmptyResults({ kind }: Pick<ResultRequest, 'kind'>) {
+  const t = useTranslations('eventResults');
+  return (
+    <Typography role="status" color="text.secondary">
+      {t(kind === 'awards' ? 'emptyAwards' : 'emptyScores')}
+    </Typography>
+  );
+}
+
+interface ResultPanelProps extends ResultRequest {
+  scores?: ScoreboardEntry[];
+  awards?: Award[] | null;
+  error?: boolean;
+  onRetry: () => void;
+}
+
+export function ResultPanel({ scores, awards, error, onRetry, ...request }: ResultPanelProps) {
+  const t = useTranslations('eventResults');
+  const season = useTranslations('pages.season');
+  const isAwards = request.kind === 'awards';
+  const loaded = (isAwards ? awards : scores) !== undefined;
+  if (!loaded && !error) return <Feedback kind="loading" message={t(request.kind)} />;
+
+  return (
+    <Stack sx={{ gap: 1.5, containerType: 'inline-size' }}>
+      {error && (
+        <Feedback
+          kind="error"
+          message={t(loaded ? 'stale' : isAwards ? 'awardError' : 'scoreError')}
+          action={{ label: season('retry'), onClick: onRetry }}
+        />
+      )}
+      {loaded &&
+        (isAwards ? (
+          <Awards {...request} awards={awards ?? []} />
+        ) : (
+          <Standings {...request} scores={scores ?? []} />
+        ))}
+    </Stack>
+  );
+}
+
+function TeamLink({ team, eventSlug }: Pick<ResultRequest, 'eventSlug'> & { team: ResultTeam }) {
+  return (
+    <Box
+      component={Link}
+      href={teamHref(team.slug, { slug: eventSlug })}
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        minHeight: controlHeight,
+        minWidth: 0,
+        maxWidth: '100%',
+        verticalAlign: 'middle',
+        color: 'text.primary',
+        textDecoration: 'none',
+        '&:hover': { textDecoration: 'underline' }
+      }}
+    >
+      <TeamIdentity team={team} size="small" />
+    </Box>
+  );
+}
+
+function Standings({ scores, ...request }: ResultRequest & { scores: ScoreboardEntry[] }) {
+  const t = useTranslations('eventResults');
+  const visible = request.selectedTeam
+    ? scores.filter(entry => entry.team.slug === request.selectedTeam)
+    : scores;
+  if (
+    !visible.length ||
+    (!request.selectedTeam && !visible.some(entry => entry.maxScore != null))
+  ) {
+    return <EmptyResults kind="scoreboard" />;
+  }
+
+  // Keep the division's round columns even if the selected team hasn't scored yet.
+  const count = Math.max(...scores.map(entry => entry.scores?.length ?? 0));
+  const rounds = Array.from({ length: count }, (_, index) => t('round', { number: index + 1 }));
+  const strategy = getRankingStrategy(getEdition(request.division));
+  const scoreLabel =
+    scores[0].stage === 'PRACTICE'
+      ? t(strategy === 'max' ? 'practiceMax' : 'practiceAverage')
+      : t(strategy);
+  // The API assigns tied ranks and the edition-specific headline score.
+  const ordered = [...visible].sort(
+    (a, b) => (a.robotGameRank ?? Infinity) - (b.robotGameRank ?? Infinity)
+  );
+
+  return (
+    <Table
+      size="small"
+      stickyHeader
+      aria-label={`${t('scoreboard')} - ${request.division.name}`}
+      sx={{
+        tableLayout: 'fixed',
+        fontVariantNumeric: 'tabular-nums',
+        '& td, & th': { px: 0.5, py: 0.75, borderColor: 'divider', overflowWrap: 'anywhere' },
+        '& thead th': {
+          top: 'var(--event-menu-height, 0px)',
+          color: 'text.secondary',
+          fontWeight: 500,
+          fontSize: '0.875rem'
+        },
+        '& tbody a': {
+          scrollMarginBlockStart: 'calc(var(--event-menu-height, 0px) + 4rem)'
+        },
+        // Allow the name to wrap. Move the rounds together below it on narrow boards.
+        '& .round-column': { display: 'none' },
+        '& .team-score > *': { borderBottomWidth: count ? 0 : 1 },
+        [`@container (min-width: ${22 + count * 4.5}rem)`]: {
+          '& .round-column': { display: 'table-cell', width: '4.5rem' },
+          '& .team-score > *': { borderBottomWidth: 1 },
+          '& .round-list': { display: 'none' }
+        }
+      }}
+    >
+      <TableHead>
+        <TableRow>
+          <TableCell scope="col" align="center" sx={{ width: { xs: 44, sm: 72 } }}>
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              {t('rank')}
+            </Box>
+            <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
+              <span aria-hidden>#</span>
+              <Box component="span" sx={visuallyHidden}>
+                {t('rank')}
+              </Box>
+            </Box>
+          </TableCell>
+          <TableCell scope="col" sx={{ textAlign: 'start' }}>
+            {t('team')}
+          </TableCell>
+          {rounds.map(label => (
+            <TableCell key={label} scope="col" className="round-column" align="center">
+              {label}
+            </TableCell>
+          ))}
+          <TableCell scope="col" sx={{ textAlign: 'end', width: { xs: 88, sm: 112 } }}>
+            {scoreLabel}
+          </TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {ordered.map(entry => (
+          <TeamScore
+            key={entry.team.id}
+            {...request}
+            entry={entry}
+            strategy={strategy}
+            rounds={rounds}
+          />
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+function TeamScore({
+  entry,
+  strategy,
+  rounds,
+  teamsById,
+  selectedTeam,
+  ...links
+}: ResultRequest & { entry: ScoreboardEntry; strategy: RankingStrategy; rounds: string[] }) {
+  const t = useTranslations('eventResults');
+  const team = teamsById.get(entry.team.id) ?? entry.team;
+  const selected = selectedTeam === team.slug;
+  const score = entry.maxScore == null ? null : formatHeadlineScore(entry.maxScore, strategy);
+  const missing = (
+    <>
+      <span aria-hidden>—</span>
+      <Box component="span" sx={visuallyHidden}>
+        {t('missing')}
+      </Box>
+    </>
+  );
+
+  return (
+    <>
+      <TableRow
+        className="team-score"
+        id={`result-${team.slug}`}
+        aria-current={selected || undefined}
+        sx={{ bgcolor: selected ? 'action.selected' : undefined }}
+      >
+        <TableCell align="center" sx={{ fontSize: '1rem' }}>
+          {entry.robotGameRank ?? '-'}
+        </TableCell>
+        <TableCell component="th" scope="row" sx={{ textAlign: 'start' }}>
+          <TeamLink {...links} team={team} />
+        </TableCell>
+        {rounds.map((label, index) => (
+          <TableCell key={label} align="center" className="round-column">
+            <bdi dir="ltr">{entry.scores?.[index] ?? missing}</bdi>
+          </TableCell>
+        ))}
+        <TableCell sx={{ textAlign: 'end', fontWeight: 700, fontSize: '1rem' }}>
+          <bdi dir="ltr">{score ?? missing}</bdi>
+        </TableCell>
+      </TableRow>
+      {rounds.length > 0 && (
+        <TableRow className="round-list" sx={{ bgcolor: selected ? 'action.selected' : undefined }}>
+          <TableCell colSpan={3}>
+            <Box
+              component="dl"
+              aria-label={t('details', { team: String(team.number) })}
+              sx={{
+                m: 0,
+                pb: 0.5,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr))',
+                gap: 1,
+                textAlign: 'center'
+              }}
+            >
+              {rounds.map((label, index) => (
+                <Box component="div" key={label}>
+                  <Typography component="dt" variant="body2" color="text.secondary">
+                    {label}
+                  </Typography>
+                  <Typography component="dd" sx={{ m: 0, fontWeight: 600 }}>
+                    <bdi dir="ltr">{entry.scores?.[index] ?? missing}</bdi>
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </TableCell>
+        </TableRow>
+      )}
+    </>
+  );
+}
+
+function groupAwards(awards: Award[]) {
+  const groups = new Map<string, Award[]>();
+  for (const award of awards) {
+    if (!award.winner) continue;
+    const group = groups.get(award.name);
+    if (group) group.push(award);
+    else groups.set(award.name, [award]);
+  }
+  const names = [...groups.keys()];
+  if (groups.has('advancement') && groups.has('champions')) {
+    names.splice(names.indexOf('advancement'), 1);
+    names.splice(names.indexOf('champions'), 0, 'advancement');
+  }
+  return names.map(name => ({
+    name,
+    winners: groups.get(name)!.sort((a, b) => a.place - b.place)
+  }));
+}
+
+function Awards({
+  awards,
+  division,
+  teamsById,
+  selectedTeam,
+  ...links
+}: ResultRequest & { awards: Award[] }) {
+  const { getName } = useAwardTranslations(getEdition(division));
+  const t = useTranslations('eventResults');
+  const groups = groupAwards(
+    selectedTeam
+      ? awards.filter(
+          award =>
+            award.type === 'TEAM' &&
+            award.winner &&
+            teamsById.get(award.winner)?.slug === selectedTeam
+        )
+      : awards
+  );
+  if (!groups.length && selectedTeam)
+    return (
+      <Typography role="status" color="text.secondary">
+        {t('noTeamAwards')}
+      </Typography>
+    );
+  if (!groups.length) return <EmptyResults kind="awards" />;
+
+  return (
+    <Box component="dl" sx={{ m: 0 }}>
+      {groups.map(({ name, winners }) => (
+        <Box
+          key={name}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0,1fr)', sm: 'minmax(0, 35%) minmax(0, 1fr)' },
+            columnGap: 2,
+            py: 1,
+            borderBlockStart: '1px solid',
+            borderColor: 'divider',
+            overflowWrap: 'anywhere'
+          }}
+        >
+          <Typography component="dt" sx={{ fontWeight: 600, py: 1.25 }}>
+            {getName(name)}
+          </Typography>
+          {winners.map(award => {
+            const team =
+              award.type === 'TEAM' && award.winner ? teamsById.get(award.winner) : undefined;
+            const selected = team && team.slug === selectedTeam;
+            return (
+              <Stack
+                key={award.id}
+                component="dd"
+                direction="row"
+                sx={{
+                  m: 0,
+                  minHeight: controlHeight,
+                  gridColumn: { sm: 2 },
+                  gap: 1,
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  bgcolor: selected ? 'action.selected' : undefined
+                }}
+              >
+                {award.showPlaces && <AwardPlace place={award.place} />}
+                {team ? (
+                  <TeamLink {...links} team={team} />
+                ) : (
+                  <bdi>{award.type === 'PERSONAL' ? award.winner : t('unknownTeam')}</bdi>
+                )}
+              </Stack>
+            );
+          })}
+        </Box>
+      ))}
+    </Box>
+  );
+}

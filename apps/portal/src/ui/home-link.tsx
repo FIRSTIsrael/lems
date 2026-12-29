@@ -1,28 +1,27 @@
-import type { ElementType, ReactNode } from 'react';
-import { Box, useTheme } from '@mui/material';
+import type { ReactNode } from 'react';
+import { Box } from '@mui/material';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import OpenInNew from '@mui/icons-material/OpenInNew';
 import { visuallyHidden } from '@mui/utils';
+import { DirectionalIcon } from '@lems/localization';
+import { Link } from '../i18n/navigation';
 
 export function HomeLink({
   href,
   context,
   children,
-  stretch = false,
-  linkComponent: Link = 'a'
+  stretch = false
 }: {
   href: string;
   children: ReactNode;
   stretch?: boolean;
-  linkComponent?: ElementType;
   context?: string;
 }) {
-  const rtl = useTheme().direction === 'rtl';
-  const Arrow = href.startsWith('https://') ? OpenInNew : rtl ? ArrowBack : ArrowForward;
+  const external = href.startsWith('https://');
   return (
     <Box
-      component={Link}
+      component={external ? 'a' : Link}
       href={href}
       sx={{
         display: 'inline-flex',
@@ -49,10 +48,14 @@ export function HomeLink({
       {children}
       {context && (
         <Box component="span" sx={visuallyHidden}>
-          {' - ' + context}
+          {` - ${context}`}
         </Box>
       )}
-      <Arrow sx={{ fontSize: 18, flexShrink: 0 }} />
+      <DirectionalIcon
+        ltr={external ? OpenInNew : ArrowForward}
+        rtl={external ? OpenInNew : ArrowBack}
+        sx={{ fontSize: 18, flexShrink: 0 }}
+      />
     </Box>
   );
 }

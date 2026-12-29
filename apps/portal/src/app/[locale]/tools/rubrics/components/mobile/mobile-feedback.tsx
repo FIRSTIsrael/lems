@@ -4,13 +4,13 @@ import { TextField } from '@mui/material';
 import { useRubricsGeneralTranslations } from '@lems/localization';
 import { useTranslations } from 'next-intl';
 import { useToolEdition } from '../../../hooks/use-tool-edition';
-import { useRubricFeedback } from '../rubric-context';
+import { feedbackFields, useRubricFeedback } from '../rubric-context';
 import styles from './rubric-form.module.css';
 
 export const MobileFeedback = ({ disabled }: { disabled?: boolean }) => {
   const t = useTranslations('pages.tools.rubrics');
   const { getFeedbackTitle } = useRubricsGeneralTranslations(useToolEdition());
-  const { feedback, feedbackFields, setFeedback } = useRubricFeedback();
+  const { feedback, setFeedback } = useRubricFeedback();
 
   return (
     <table className={styles.sheet} aria-label={t('mobile-feedback')}>

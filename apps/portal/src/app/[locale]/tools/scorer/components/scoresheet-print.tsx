@@ -6,6 +6,7 @@ import {
   useScoresheetGeneralTranslations,
   useScoresheetMissionTranslations
 } from '@lems/localization';
+import { ensureArray } from '@lems/shared/utils/arrays';
 import type { MissionSchema, ScoresheetClauseValue } from '@lems/shared/scoresheet';
 import NoEquipmentImage from '../../../../../../public/assets/scoresheet/no-equipment.svg';
 import { Paper, PracticePrint } from '../../components/practice-print';
@@ -41,7 +42,7 @@ function EquipmentSymbol() {
 
 function ForumCount({ value, options }: { value: ScoresheetClauseValue; options: string[] }) {
   const t = useTranslations('pages.tools.scorer');
-  const items = value == null ? [] : Array.isArray(value) ? value : [value];
+  const items = ensureArray(value);
   const count = items.includes('none') ? (items.length === 1 ? 0 : null) : items.length || null;
 
   return (
@@ -177,7 +178,7 @@ function FoundersScoresheet({ layout }: { layout: FoundersLayout }) {
             <div>
               {(['developing', 'accomplished', 'exceeds'] as const).map((level, index) => (
                 <span key={level}>
-                  {t('shared.rubrics.columns.' + level)}
+                  {t(`shared.rubrics.columns.${level}`)}
                   <br />
                   {index + 2}
                 </span>

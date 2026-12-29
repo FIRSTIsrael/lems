@@ -80,14 +80,14 @@ export function planTeamDay(
       scoreForMatch(match, performance) != null ||
       (match.status !== 'in-progress' &&
         (day.format(time) < today || (!match.status && time < now)));
-    entries.push({ kind: 'match', key: 'match-' + match.id, time, earlier, match });
+    entries.push({ kind: 'match', key: `match-${match.id}`, time, earlier, match });
   }
   const session = activities?.session;
   if (session) {
     const time = new Date(session.scheduledTime).getTime();
     entries.push({
       kind: 'judging',
-      key: 'judging-' + session.id,
+      key: `judging-${session.id}`,
       time,
       room: session.room.name,
       inProgress: session.status === 'in-progress',
@@ -100,7 +100,7 @@ export function planTeamDay(
   for (const assignment of activities?.practiceAssignments ?? []) {
     entries.push({
       kind: 'practice',
-      key: 'practice-' + assignment.id,
+      key: `practice-${assignment.id}`,
       time: new Date(assignment.startTime).getTime(),
       assignment,
       earlier: ended || new Date(assignment.endTime).getTime() <= now
@@ -111,7 +111,7 @@ export function planTeamDay(
     const end = time + item.duration * 1000;
     entries.push({
       kind: 'agenda',
-      key: 'agenda-' + item.id,
+      key: `agenda-${item.id}`,
       time,
       title: item.title,
       location: item.location,

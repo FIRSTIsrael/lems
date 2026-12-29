@@ -6,6 +6,7 @@ import { Box } from '@mui/material';
 import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
+import { clockFormat, dateFormat, shortDateFormat } from './date-format';
 import { AwardPlace } from './award-place';
 import type { TeamDayProps } from './team-day';
 import { matchForRound, scoreForMatch, type TeamDayPlan } from './team-day-plan';
@@ -49,18 +50,8 @@ function PrintNotices({
 }) {
   const t = useTranslations('teamDay');
   const locale = useLocale();
-  const date = new Intl.DateTimeFormat(locale, {
-    timeZone: timezone,
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  }).format(printedAt);
-  const time = new Intl.DateTimeFormat(locale, {
-    timeZone: timezone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  }).format(printedAt);
+  const date = dateFormat(locale, timezone).format(printedAt);
+  const time = clockFormat(locale, timezone).format(printedAt);
   return (
     <footer>
       <div className={styles.update}>
@@ -109,13 +100,8 @@ export function TeamDayPrint({
   const { getName } = useAwardTranslations(edition);
   const points = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const timeZone = event.timezone;
-  const day = new Intl.DateTimeFormat(locale, { timeZone, day: 'numeric', month: 'short' });
-  const clock = new Intl.DateTimeFormat(locale, {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  });
+  const day = shortDateFormat(locale, timeZone);
+  const clock = clockFormat(locale, timeZone);
   const sheetRef = useRef<HTMLElement>(null);
   const [snapshot, setSnapshot] = useState(() => ({
     time: now,
@@ -190,14 +176,14 @@ export function TeamDayPrint({
                 const round = index + 1;
                 if (value == null || matchForRound(plan.matches, performance, round)) return null;
                 return (
-                  <span key={performance.stage + '-' + round}>
+                  <span key={`${performance.stage}-${round}`}>
                     {t('round', { round })} <strong>{points.format(value)}</strong>
                   </span>
                 );
               })}
             </div>
           )}
-          {errors?.performance && !performance && <p>{t('scoreError')}</p>}
+          {errors.performance && !performance && <p>{t('scoreError')}</p>}
           {plan.ended && !event.published && <p>{t('pending')}</p>}
           {plan.entries.length ? (
             <table>
@@ -262,7 +248,7 @@ export function TeamDayPrint({
             <p>
               {t(
                 !activities
-                  ? errors?.activities
+                  ? errors.activities
                     ? 'scheduleError'
                     : 'loading'
                   : plan.ended
@@ -281,7 +267,7 @@ export function TeamDayPrint({
               ))}
             </div>
           )}
-          {errors?.awards && !awards && <p>{t('awardsError')}</p>}
+          {errors.awards && !awards && <p>{t('awardsError')}</p>}
         </div>
       </div>
       <PrintNotices

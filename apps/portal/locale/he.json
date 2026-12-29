@@ -8,10 +8,6 @@
     },
     "index": {
       "events": {
-        "teams-registered": "{count} קבוצות רשומות",
-        "view-event": "צפייה באירוע",
-        "view-results": "צפייה בתוצאות",
-        "view-details": "פרטים נוספים",
         "unofficial-event": "אירוע לא רשמי"
       },
       "search": {
@@ -88,10 +84,7 @@
         "description": "הקבוצה שאתה מחפש לא קיימת במאגר הנתונים שלנו.",
         "back-to-teams": "חזרה לקבוצות"
       },
-      "team-logo-alt": "לוגו של קבוצה {number}",
-      "events": {
-        "robot-game-rank": "דירוג במשחק הרובוט"
-      }
+      "events": {}
     },
     "event": {
       "navigation": {
@@ -350,7 +343,9 @@
     "schedule": "לוח זמנים מלא",
     "teams": "קבוצות",
     "results": "תוצאות",
-    "awards": "פרסים"
+    "awards": "פרסים",
+    "pitMap": "מפת פיטים",
+    "openPitMap": "פתיחה בגודל מלא"
   },
   "eventSchedule": {
     "title": "לוח זמנים מלא",

@@ -1,29 +1,23 @@
-import type { ElementType } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import EmojiEventsOutlined from '@mui/icons-material/EmojiEventsOutlined';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import type { TeamEventResult } from '@lems/types/api/portal';
+import { dateFormat } from './date-format';
 import { AwardPlace } from './award-place';
 import { HomeLink } from './home-link';
-import { teamHref } from './portal-search-targets';
+import { eventPath, teamHref } from './links';
 import { colors } from './tokens';
 import type { SeasonResult } from './team-season';
 
 export interface SeasonLinks {
   teamSlug: string;
-  linkComponent: ElementType;
 }
 
 function EventDate({ event }: { event: TeamEventResult }) {
   const locale = useLocale();
-  const date = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: event.timezone
-  });
+  const date = dateFormat(locale, event.timezone);
   const start = new Date(event.eventDate);
   return (
     <time dateTime={start.toISOString()}>
@@ -67,11 +61,11 @@ interface NextProps extends SeasonLinks {
   wide: boolean;
 }
 
-export function SeasonEvent({ event, today, featured, wide, teamSlug, linkComponent }: NextProps) {
+export function SeasonEvent({ event, today, featured, wide, teamSlug }: NextProps) {
   const t = useTranslations();
   const href = event.hasTeamSchedule
     ? teamHref(teamSlug, { slug: event.eventSlug })
-    : '/event/' + encodeURIComponent(event.eventSlug);
+    : eventPath(event.eventSlug);
   const label = !event.hasTeamSchedule
     ? 'profile.details'
     : today
@@ -130,7 +124,7 @@ export function SeasonEvent({ event, today, featured, wide, teamSlug, linkCompon
         </Typography>
       </Box>
       <Box sx={{ mt: featured && !wide ? 1.25 : 0.25, flexShrink: 0, maxWidth: '100%' }}>
-        <HomeLink linkComponent={linkComponent} context={event.eventName} href={href} stretch>
+        <HomeLink context={event.eventName} href={href} stretch>
           {t(label)}
         </HomeLink>
       </Box>
@@ -223,7 +217,7 @@ function Awards({ results }: { results: NonNullable<SeasonResult['results']> }) 
       {results.awards.map(award => (
         <Stack
           direction="row"
-          key={award.name + '-' + award.place}
+          key={`${award.name}-${award.place}`}
           sx={{ gap: 1, alignItems: 'center' }}
         >
           {award.place != null ? (
@@ -249,11 +243,11 @@ interface ResultProps extends SeasonLinks {
   featured: boolean;
 }
 
-export function TeamResult({ item, record, wide, featured, teamSlug, linkComponent }: ResultProps) {
+export function TeamResult({ item, record, wide, featured, teamSlug }: ResultProps) {
   const { event, results } = item;
   const t = useTranslations('profile');
   const teamLink = results || event.hasTeamSchedule;
-  const eventHref = '/event/' + encodeURIComponent(event.eventSlug);
+  const eventHref = eventPath(event.eventSlug);
   return (
     <Box
       component="li"
@@ -296,15 +290,11 @@ export function TeamResult({ item, record, wide, featured, teamSlug, linkCompone
       </Box>
       <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 2.5, alignSelf: 'start' }}>
         {teamLink && (
-          <HomeLink
-            href={teamHref(teamSlug, { slug: event.eventSlug })}
-            linkComponent={linkComponent}
-            context={event.eventName}
-          >
+          <HomeLink href={teamHref(teamSlug, { slug: event.eventSlug })} context={event.eventName}>
             {t(results ? 'results' : 'schedule')}
           </HomeLink>
         )}
-        <HomeLink href={eventHref} linkComponent={linkComponent} context={event.eventName}>
+        <HomeLink href={eventHref} context={event.eventName}>
           {t('details')}
         </HomeLink>
       </Stack>

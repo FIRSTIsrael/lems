@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useNow, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
-import { Link, usePathname } from '../../../../../../i18n/navigation';
+import { usePathname } from '../../../../../../i18n/navigation';
 import { useEventVisit } from '../../components/event-visit';
 import { PageContainer } from '../../../../../../ui/page-container';
 import { TeamDay } from '../../../../../../ui/team-day';
@@ -29,9 +29,9 @@ function Day({ path }: { path: string }) {
   const now = useNow({ updateInterval: 30000 });
   const details = useTeamResource<TeamAtEventData>(path);
   useRememberTeam(details.data);
-  const activities = useTeamResource<TeamActivities>(path + '/activities');
-  const performance = useTeamResource<TeamRobotPerformance>(path + '/robot-performance');
-  const awards = useTeamResource<Award[]>(path + '/awards');
+  const activities = useTeamResource<TeamActivities>(`${path}/activities`);
+  const performance = useTeamResource<TeamRobotPerformance>(`${path}/robot-performance`);
+  const awards = useTeamResource<Award[]>(`${path}/awards`);
   const resources = [details, activities, performance, awards];
   const refresh = () => {
     void Promise.allSettled(resources.map(resource => resource.mutate()));
@@ -73,7 +73,6 @@ function Day({ path }: { path: string }) {
           ? Math.min(...resources.map(r => r.updatedAt!))
           : undefined
       }
-      linkComponent={Link}
     />
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import type { TeamAtEventData } from '@lems/types/api/portal';
-import type { RecentTeam } from '../../../ui/portal-home';
+import type { RecentTeam } from '../../../ui/links';
 import { eventDays } from '../../../ui/team-day-plan';
 
 // A single return link for this tab. Never persist a schedule, result or search history.

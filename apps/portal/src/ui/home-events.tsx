@@ -1,4 +1,3 @@
-import type { ElementType } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Typography } from '@mui/material';
 import { EventCard } from './event-card';
@@ -12,13 +11,7 @@ function featuredEvents(events: CatalogEvent[]) {
   return [...today, ...upcoming.slice(0, remaining - reserve), ...past].slice(0, 3);
 }
 
-export function HomeEvents({
-  events,
-  linkComponent
-}: {
-  events: CatalogEvent[];
-  linkComponent: ElementType;
-}) {
+export function HomeEvents({ events }: { events: CatalogEvent[] }) {
   const items = featuredEvents(events);
   const t = useTranslations('pages.index.home');
   if (!items.length) return <Typography>{t('empty')}</Typography>;
@@ -39,7 +32,7 @@ export function HomeEvents({
           borderColor: 'divider'
         },
         '@media (min-width:768px)': {
-          gridTemplateColumns: 'repeat(' + items.length + ',minmax(0,1fr))',
+          gridTemplateColumns: `repeat(${items.length},minmax(0,1fr))`,
           '& > li + li': {
             borderBlockStart: 0,
             borderInlineStart: '1px solid',
@@ -49,7 +42,7 @@ export function HomeEvents({
       }}
     >
       {items.map(event => (
-        <EventCard compact key={event.slug} event={event} linkComponent={linkComponent} />
+        <EventCard compact key={event.slug} event={event} />
       ))}
     </Box>
   );

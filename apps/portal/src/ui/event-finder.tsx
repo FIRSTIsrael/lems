@@ -46,8 +46,8 @@ export function EventFinder({
       loadingText={ui('searching')}
       noOptionsText={t(partial ? 'partial' : roster.length ? 'notFound' : 'empty')}
       filterOptions={all => all}
-      getOptionKey={item => item.division.id + ':' + item.team.id}
-      getOptionLabel={({ team }) => team.name + ' #' + team.number}
+      getOptionKey={item => `${item.division.id}:${item.team.id}`}
+      getOptionLabel={({ team }) => `${team.name} #${team.number}`}
       value={null}
       onInputChange={(_, value, reason) => {
         if (reason === 'input' || reason === 'clear') onQueryChange(value);

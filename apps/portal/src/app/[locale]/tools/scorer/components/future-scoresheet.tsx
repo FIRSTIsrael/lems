@@ -68,8 +68,8 @@ function Penalties({
 function haven(answers: ScoresheetClauseValue[]) {
   const [species, resources] = answers.map(value => (typeof value === 'number' ? value : null));
   if (species == null && resources == null) return null;
-  const sum = species != null && resources != null ? '=' + (species + resources) : '';
-  return (species ?? '__') + '+' + (resources ?? '__') + sum;
+  const sum = species != null && resources != null ? `=${species + resources}` : '';
+  return `${species ?? '__'}+${resources ?? '__'}${sum}`;
 }
 
 function Mission({ mission, layout }: { mission: MissionSchema; layout: FutureMissionLayout }) {
@@ -205,7 +205,7 @@ export function FutureScoresheet({
           <strong>{t('pages.tools.scorer.gp')}</strong>
           <div className={styles.levels}>
             {(['developing', 'accomplished', 'exceeds'] as const).map(level => (
-              <span key={level}>{t('shared.rubrics.columns.' + level)}</span>
+              <span key={level}>{t(`shared.rubrics.columns.${level}`)}</span>
             ))}
           </div>
           <div className={styles.ratings}>

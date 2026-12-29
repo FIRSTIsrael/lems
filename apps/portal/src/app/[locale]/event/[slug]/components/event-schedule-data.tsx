@@ -1,17 +1,15 @@
 'use client';
 
-import type { ElementType } from 'react';
 import { useNow } from 'next-intl';
 import type { EventDetails, EventDetailsDivision } from '@lems/types/api/portal';
-import { EventSchedule, type ScheduleFilter } from '../../../../../ui/event-schedule';
+import { EventSchedule } from '../../../../../ui/event-schedule';
 import {
   showsActivity,
+  type ScheduleFilter,
   type ScheduleKind,
   type ScheduleSource
 } from '../../../../../ui/event-schedule-model';
 import { useDivisionData } from './use-division-data';
-
-export type { ScheduleFilter };
 
 interface Props {
   event: EventDetails;
@@ -21,7 +19,6 @@ interface Props {
   onEarlierChange: (value: boolean) => void;
   divisionName?: string;
   selectedTeam?: string;
-  linkComponent: ElementType;
 }
 
 // Share the same activity cache across filters, including the rounds shown in the agenda.

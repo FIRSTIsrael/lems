@@ -9,16 +9,14 @@ export interface FilterInputProps {
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
-  onClear?: () => void;
 }
 
-export function FilterInput({ value, placeholder, onChange, onClear }: FilterInputProps) {
+export function FilterInput({ value, placeholder, onChange }: FilterInputProps) {
   const t = useTranslations('pages.index.search');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const clear = () => {
-    if (onClear) onClear();
-    else onChange('');
+    onChange('');
     inputRef.current?.focus();
   };
 

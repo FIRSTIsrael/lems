@@ -1,13 +1,14 @@
 import type { EventDetailsDivision, EventSummary, Team } from '@lems/types/api/portal';
-import type { ScheduleFilter } from './event-schedule';
-import { normalizeQuery } from './portal-search-targets';
+import type { ScheduleFilter } from './event-schedule-model';
+import { eventPath } from './links';
+import { normalizeQuery } from './search-query';
 
 export interface Registration {
   team: Team;
   division: EventDetailsDivision;
 }
 
-export type EventSection = 'schedule' | 'results' | 'teams' | 'awards';
+export type EventSection = 'schedule' | 'results' | 'teams' | 'awards' | 'pitMap';
 
 export interface EventView {
   section: EventSection;
@@ -16,7 +17,7 @@ export interface EventView {
   team?: string;
 }
 
-// Old shared links identify the event sections with tab numbers 0 through 6.
+// Old shared links identify the event sections with tab numbers 0 through 7.
 const scheduleTabs: Record<ScheduleFilter, string> = {
   all: 'schedule',
   field: '3',
@@ -24,7 +25,11 @@ const scheduleTabs: Record<ScheduleFilter, string> = {
   practice: '5',
   agenda: '6'
 };
-const sections = { teams: '0', results: '1', awards: '2' } as const;
+const sections = { teams: '0', results: '1', awards: '2', pitMap: '7' } as const;
+
+export function hasPitMap(divisions: EventDetailsDivision[], divisionId?: string) {
+  return divisions.some(d => d.pitMapUrl && (!divisionId || d.id === divisionId));
+}
 
 export function eventView(
   params: Pick<URLSearchParams, 'get'>,
@@ -35,13 +40,17 @@ export function eventView(
   const filter = (Object.keys(scheduleTabs) as ScheduleFilter[]).find(
     key => scheduleTabs[key] === tab
   );
+  const division = divisions.find(d => d.id === params.get('division'))?.id;
+  const requested = (Object.keys(sections) as (keyof typeof sections)[]).find(
+    key => sections[key] === tab
+  );
+  const available = requested !== 'pitMap' || hasPitMap(divisions, division);
   const section =
-    (Object.keys(sections) as (keyof typeof sections)[]).find(key => sections[key] === tab) ??
-    (filter || status !== 'past' ? 'schedule' : 'results');
+    (available && requested) || (filter || status !== 'past' ? 'schedule' : 'results');
   return {
     section,
     filter: filter ?? (section === 'schedule' ? 'agenda' : 'all'),
-    division: divisions.find(d => d.id === params.get('division'))?.id,
+    division,
     team: params.get('team') || undefined
   };
 }
@@ -71,7 +80,7 @@ export function eventHref(slug: string, { section, filter, division, team }: Eve
   });
   if (division) params.set('division', division);
   if (team) params.set('team', team);
-  return '/event/' + encodeURIComponent(slug) + '?' + params;
+  return `${eventPath(slug)}?${params}`;
 }
 
 export function findRegistrations(roster: Registration[], query: string, locale: string) {

@@ -1,23 +1,22 @@
 'use client';
 
-import type { ElementType, ReactNode } from 'react';
-import { Box, Button, Container, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { useLocale, useTranslations } from 'next-intl';
-import { useAwardTranslations } from '@lems/localization';
-import { getEdition } from '@lems/shared/edition';
-import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
+import { DirectionalIcon } from '@lems/localization';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
-import { AwardPlace } from './award-place';
+import { Link } from '../i18n/navigation';
+import { clockFormat, dateFormat } from './date-format';
 import { colors } from './tokens';
+import { TeamDayScore } from './team-day-score';
 import { TeamDayPrint } from './team-day-print';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
-import { teamHref } from './portal-search-targets';
+import { eventPath, teamHref } from './links';
 import { TeamIdentity } from './team-identity';
 import { NextActivity, TeamTimeline } from './team-day-schedule';
-import { matchForRound, planTeamDay, type TeamActivities, type TeamDayPlan } from './team-day-plan';
+import { planTeamDay, type TeamActivities } from './team-day-plan';
 
 export interface TeamDayProps {
   details: TeamAtEventData;
@@ -26,10 +25,9 @@ export interface TeamDayProps {
   awards?: Award[];
   now: number;
   updatedAt?: number;
-  refreshing?: boolean;
-  errors?: { details?: boolean; activities?: boolean; performance?: boolean; awards?: boolean };
+  refreshing: boolean;
+  errors: Record<'details' | 'activities' | 'performance' | 'awards', boolean>;
   refresh: () => void;
-  linkComponent?: ElementType;
   returnHref?: string;
 }
 
@@ -39,122 +37,6 @@ const panelStyle = {
   py: { xs: 2, sm: 2.5 },
   overflowWrap: 'anywhere'
 } as const;
-
-function TeamScore({
-  plan,
-  details,
-  performance,
-  scoreError,
-  awardsError,
-  awards
-}: Pick<TeamDayProps, 'details' | 'performance' | 'awards'> & {
-  plan: TeamDayPlan;
-  scoreError: ReactNode;
-  awardsError: ReactNode;
-}) {
-  const t = useTranslations('teamDay');
-  const caption = useTranslations('robot-game.headline-score');
-  const labels = useTranslations('pages.team-in-event');
-  const locale = useLocale();
-  const edition = getEdition(details.division);
-  const strategy = getRankingStrategy(edition);
-  const { getName } = useAwardTranslations(edition);
-  const practice = performance?.stage === 'PRACTICE';
-  const score = performance?.highestScore;
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const rank = performance?.robotGameRank;
-  return (
-    <Box component="section" sx={{ minWidth: 0 }}>
-      <Typography variant="h4" component="h2" sx={{ mb: 1.25 }}>
-        {t(practice ? 'practiceScore' : plan.ended ? 'results' : 'score')}
-      </Typography>
-      <Box aria-live={scoreError ? undefined : 'polite'}>
-        {!performance ? (
-          (scoreError ?? <Feedback kind="loading" message={t('score')} />)
-        ) : score == null ? (
-          <Typography color="text.secondary">{t(plan.ended ? 'noScore' : 'awaitScore')}</Typography>
-        ) : (
-          <>
-            <Stack direction="row" sx={{ gap: 4, flexWrap: 'wrap', mb: 1.5 }}>
-              <Box>
-                <Typography variant="body2" color="text.secondary">
-                  {caption(strategy)}
-                </Typography>
-                <Typography
-                  component="strong"
-                  sx={{ fontWeight: 800, fontSize: '2rem', lineHeight: 1.2 }}
-                >
-                  {number.format(score)}
-                </Typography>
-              </Box>
-              {!practice && rank != null && (
-                <Box>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('rank')}
-                  </Typography>
-                  <Typography
-                    component="strong"
-                    sx={{ fontWeight: 800, fontSize: '2rem', lineHeight: 1.2 }}
-                  >
-                    {rank}
-                  </Typography>
-                </Box>
-              )}
-            </Stack>
-            {performance.scores.map((value, index) => {
-              if (value == null) return null;
-              const round = index + 1;
-              const match = matchForRound(plan.matches, performance, round);
-              return (
-                <Stack
-                  direction="row"
-                  key={match?.id ?? performance.stage + '-' + round}
-                  sx={{
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    gap: 1,
-                    borderTop: 1,
-                    borderColor: 'divider',
-                    py: 1
-                  }}
-                >
-                  <Typography>
-                    {t('round', { round })}
-                    {match && (
-                      <Typography component="span" color="text.secondary" variant="body2">
-                        {' '}
-                        · {t(practice ? 'practice' : 'match', { number: match.number })}
-                      </Typography>
-                    )}
-                  </Typography>
-                  <strong>{number.format(value)}</strong>
-                </Stack>
-              );
-            })}
-          </>
-        )}
-      </Box>
-      {plan.ended && !details.event.published && (
-        <Typography sx={{ mt: 1.5 }} color="text.secondary">
-          {t('pending')}
-        </Typography>
-      )}
-      {details.event.published && !!awards?.length && (
-        <Box sx={{ mt: 2 }}>
-          <Typography variant="h6" component="h3" sx={{ mb: 0.5 }}>
-            {labels('awards.title')}
-          </Typography>
-          {awards.map(award => (
-            <Typography key={award.id}>
-              {award.showPlaces && <AwardPlace place={award.place} />} {getName(award.name)}
-            </Typography>
-          ))}
-        </Box>
-      )}
-      {awardsError}
-    </Box>
-  );
-}
 
 export function TeamDay({
   details,
@@ -166,42 +48,30 @@ export function TeamDay({
   refresh,
   refreshing,
   updatedAt,
-  returnHref,
-  linkComponent: Link = 'a'
+  returnHref
 }: TeamDayProps) {
   const t = useTranslations('teamDay');
   const retryLabel = useTranslations('pages.season')('retry');
   const locale = useLocale();
   const { team, event, division } = details;
   const divisionLabel = useTranslations('eventPage')('division');
-  const Back = useTheme().direction === 'rtl' ? ChevronRight : ChevronLeft;
   const plan = planTeamDay(event, now, activities, performance);
-  const formatter = new Intl.DateTimeFormat(locale, {
-    timeZone: event.timezone,
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
+  const formatter = dateFormat(locale, event.timezone);
   const date = formatter.formatRange(new Date(event.startDate), new Date(event.endDate));
   const updateTime =
     !plan.ended &&
     !plan.upcoming &&
     updatedAt != null &&
-    new Intl.DateTimeFormat(locale, {
-      timeZone: event.timezone,
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23'
-    }).format(updatedAt);
+    clockFormat(locale, event.timezone).format(updatedAt);
   const failures = {
     stale:
-      errors?.details ||
-      (errors?.performance && !!performance) ||
-      (errors?.activities && !!activities) ||
-      (errors?.awards && !!awards),
-    scoreError: errors?.performance && !performance,
-    awardsError: errors?.awards && !awards,
-    scheduleError: errors?.activities && !activities
+      errors.details ||
+      (errors.performance && !!performance) ||
+      (errors.activities && !!activities) ||
+      (errors.awards && !!awards),
+    scoreError: errors.performance && !performance,
+    awardsError: errors.awards && !awards,
+    scheduleError: errors.activities && !activities
   };
   // A retry reloads all resources, so give the first visible error a single action.
   const firstFailure = Object.entries(failures).find(([, failed]) => failed)?.[0];
@@ -228,7 +98,7 @@ export function TeamDay({
             <Box
               component={Link}
               href={
-                returnHref ?? `/event/${event.slug}?division=${encodeURIComponent(division.id)}`
+                returnHref ?? `${eventPath(event.slug)}?division=${encodeURIComponent(division.id)}`
               }
               sx={{
                 display: 'flex',
@@ -244,7 +114,11 @@ export function TeamDay({
                 '&:focus-visible': { outline: '2px solid white', outlineOffset: -3 }
               }}
             >
-              <Back sx={{ marginInlineStart: -0.5 }} />
+              <DirectionalIcon
+                ltr={ChevronLeft}
+                rtl={ChevronRight}
+                sx={{ marginInlineStart: -0.5 }}
+              />
               <Box component="span" sx={{ flex: 1 }}>
                 <bdi>{event.name}</bdi>
               </Box>
@@ -280,7 +154,7 @@ export function TeamDay({
             >
               <Box
                 component={Link}
-                href={teamHref(team.slug) + '?season=' + encodeURIComponent(event.seasonSlug)}
+                href={`${teamHref(team.slug)}?season=${encodeURIComponent(event.seasonSlug)}`}
                 title={t('profile')}
                 sx={{
                   color: 'inherit',
@@ -318,7 +192,7 @@ export function TeamDay({
                 </Box>
               )}
               <Box sx={panelStyle}>
-                <TeamScore
+                <TeamDayScore
                   plan={plan}
                   performance={performance}
                   details={details}

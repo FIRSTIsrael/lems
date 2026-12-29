@@ -5,6 +5,7 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import { useMatchTranslations } from '@lems/localization';
 import type { TeamRobotGameMatch } from '@lems/types/api/portal';
+import { clockFormat, shortDateFormat } from './date-format';
 import { colors } from './tokens';
 import type { Activity, TeamDayPlan } from './team-day-plan';
 
@@ -92,17 +93,8 @@ function ActivityList({
   const locale = useLocale();
   const t = useTranslations('teamDay');
   const tSchedule = useTranslations('eventSchedule');
-  const time = new Intl.DateTimeFormat(locale, {
-    timeZone: clock.timezone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  });
-  const date = new Intl.DateTimeFormat(locale, {
-    timeZone: clock.timezone,
-    day: 'numeric',
-    month: 'short'
-  });
+  const time = clockFormat(locale, clock.timezone);
+  const date = shortDateFormat(locale, clock.timezone);
   return (
     <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
       {entries.map(entry => {
@@ -201,12 +193,7 @@ export function NextActivity({
       ? t(next.inProgress ? 'judgingNow' : 'judging')
       : t(time <= now ? 'practiceNow' : 'practiceTable');
   const location = entryLocation(next);
-  const clock = new Intl.DateTimeFormat(locale, {
-    timeZone: timezone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  });
+  const clock = clockFormat(locale, timezone);
   const date = new Intl.DateTimeFormat(locale, {
     timeZone: timezone,
     day: 'numeric',

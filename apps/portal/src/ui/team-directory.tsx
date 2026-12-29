@@ -1,16 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type ElementType } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Box, IconButton, Pagination, Stack, Typography } from '@mui/material';
-import Close from '@mui/icons-material/Close';
+import { Box, Pagination, Stack, Typography } from '@mui/material';
 import type { Team } from '@lems/types/api/portal';
+import { RecentTeamLink } from './recent-team-link';
 import { Feedback } from './feedback';
 import { FilterInput } from './filter-controls';
 import { HomeLink } from './home-link';
 import { DirectoryFrame } from './directory-frame';
-import type { RecentTeam } from './portal-home';
-import { minimumQueryLength, teamHref, type TodayEvent } from './portal-search-targets';
+import { eventPath, type RecentTeam, type TodayEvent } from './links';
+import { minimumQueryLength } from './search-query';
 import { TeamCard } from './team-card';
 import type { TeamSearch } from './team-search';
 
@@ -24,20 +24,18 @@ export interface TeamDirectoryProps {
   error?: boolean;
   regionsError?: boolean;
   recent?: RecentTeam;
-  onForget?: () => void;
+  onForget: () => void;
   onQueryChange: (value: string) => void;
   onPageChange: (page: number) => void;
   onRetry: () => void;
-  linkComponent?: ElementType;
 }
 
-function DirectoryContext({
+function DirectoryShortcuts({
   event,
   teams,
   recent,
-  onForget,
-  linkComponent: Link = 'a'
-}: Pick<TeamDirectoryProps, 'teams' | 'recent' | 'onForget' | 'linkComponent'> & {
+  onForget
+}: Pick<TeamDirectoryProps, 'teams' | 'recent' | 'onForget'> & {
   event?: TodayEvent;
 }) {
   const t = useTranslations('pages.index.home');
@@ -63,28 +61,12 @@ function DirectoryContext({
           }}
         >
           {t('today')} ·{' '}
-          <HomeLink linkComponent={Link} href={'/event/' + encodeURIComponent(event.slug)}>
+          <HomeLink href={eventPath(event.slug)}>
             <bdi>{event.name}</bdi>
           </HomeLink>
         </Typography>
       )}
-      {resume && recent && (
-        <Stack direction="row" sx={{ alignItems: 'center' }}>
-          <HomeLink linkComponent={Link} href={teamHref(recent.teamSlug, resume)}>
-            <span>
-              {t.rich('back', {
-                number: chunks => <bdi dir="ltr">#{chunks}</bdi>,
-                numberValue: String(recent.number)
-              })}
-            </span>
-          </HomeLink>
-          {onForget && (
-            <IconButton aria-label={t('forget')} onClick={onForget} sx={{ width: 44, height: 44 }}>
-              <Close fontSize="small" />
-            </IconButton>
-          )}
-        </Stack>
-      )}
+      {resume && recent && <RecentTeamLink team={recent} event={resume} onForget={onForget} />}
     </Stack>
   );
 }
@@ -110,8 +92,7 @@ export function TeamDirectory({
   onForget,
   onQueryChange,
   onPageChange,
-  onRetry,
-  linkComponent: Link = 'a'
+  onRetry
 }: TeamDirectoryProps) {
   const t = useTranslations('pages.teams');
   const title = useTranslations('layouts.main.app-bar')('teams');
@@ -155,7 +136,6 @@ export function TeamDirectory({
   return (
     <DirectoryFrame
       title={title}
-      linkComponent={Link}
       controls={
         <>
           <Typography
@@ -222,12 +202,11 @@ export function TeamDirectory({
       )}
       {!!teams?.length && (
         <>
-          <DirectoryContext
+          <DirectoryShortcuts
             event={sharedEvent}
             teams={teams}
             recent={filtered ? undefined : recent}
             onForget={onForget}
-            linkComponent={Link}
           />
           <Box
             component="ul"
@@ -256,7 +235,6 @@ export function TeamDirectory({
                     : undefined
                 }
                 countryMatch={!!search.region}
-                linkComponent={Link}
               />
             ))}
           </Box>

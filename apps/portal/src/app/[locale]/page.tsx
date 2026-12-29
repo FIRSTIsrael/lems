@@ -2,7 +2,6 @@
 
 import useSWR from 'swr';
 import type { EventSummary, Season } from '@lems/types/api/portal';
-import { Link } from '../../i18n/navigation';
 import { PortalHome } from '../../ui/portal-home';
 import { NavSearch } from './components/nav-search';
 import { liveEventOptions } from './hooks/use-realtime-data';
@@ -31,7 +30,6 @@ export default function HomePage() {
       events={events.data}
       error={!!season.error || !!events.error}
       onRetry={retry}
-      linkComponent={Link}
       {...recent}
     />
   );

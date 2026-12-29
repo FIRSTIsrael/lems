@@ -1,37 +1,28 @@
 'use client';
 
-import { useId, useRef, useState, type ElementType, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import {
-  Box,
-  Button,
-  Container,
-  IconButton,
-  Radio,
-  RadioGroup,
-  FormControlLabel,
-  Stack,
-  Typography,
-  useTheme
-} from '@mui/material';
+import { Box, Button, Container, IconButton, Stack, Typography } from '@mui/material';
 import CalendarTodayOutlined from '@mui/icons-material/CalendarTodayOutlined';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
 import Close from '@mui/icons-material/Close';
+import { DirectionalIcon } from '@lems/localization';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
-import { scheduleFilters } from './event-schedule-model';
+import { Link } from '../i18n/navigation';
+import { dateFormat } from './date-format';
 import { EventFinder } from './event-finder';
-import { eventHref, type EventSection, type EventView, type Registration } from './event-view';
+import { type EventView, type Registration } from './event-view';
+import { EventNavigation } from './event-navigation';
+import { EventRoster } from './event-roster';
 import { Feedback } from './feedback';
 import { PortalFooter } from './portal-footer';
 import { CopyLink } from './copy-link';
 import { TeamIdentity } from './team-identity';
-import { teamHref } from './portal-search-targets';
-import { colors, headerHeight } from './tokens';
+import { teamHref } from './links';
+import { contentHeight } from './tokens';
 
 export interface EventFrameProps {
   event: EventDetails;
@@ -39,9 +30,9 @@ export interface EventFrameProps {
   published: boolean;
   view: EventView;
   roster: Registration[];
-  loading?: boolean;
-  partial?: boolean;
-  stale?: boolean;
+  loading: boolean;
+  partial: boolean;
+  stale: boolean;
   recent?: string;
   onForget: () => void;
   onRetry: () => void;
@@ -49,283 +40,8 @@ export interface EventFrameProps {
   onQueryChange: (query: string) => void;
   onSelect: (item: Registration) => void;
   onViewChange: (view: EventView) => void;
-  renderLocation?: (close: () => void) => ReactNode;
-  linkComponent?: ElementType;
-  renderFlag?: (region: string) => ReactNode;
+  renderLocation: (close: () => void) => ReactNode;
   children?: ReactNode;
-}
-
-function EventNavigation({
-  event,
-  status,
-  published,
-  view,
-  onViewChange,
-  linkComponent: Link = 'a'
-}: Pick<
-  EventFrameProps,
-  'event' | 'status' | 'published' | 'view' | 'onViewChange' | 'linkComponent'
->) {
-  const t = useTranslations('eventPage');
-  const schedule = useTranslations('eventSchedule');
-  const Next = useTheme().direction === 'rtl' ? ChevronLeft : ChevronRight;
-  const [expanded, setExpanded] = useState(false);
-  const id = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLElement>(null);
-  const sections: EventSection[] = [];
-  if (status !== 'upcoming' || published) sections.push('results');
-  if (published) sections.push('awards');
-  sections.push('teams');
-
-  const close = () => {
-    if (expanded) {
-      setExpanded(false);
-      triggerRef.current?.focus({ preventScroll: true });
-    }
-  };
-  function navigate() {
-    close();
-    const frame = menuRef.current?.parentElement;
-    if (frame && frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: 'start' });
-  }
-  function item(section: EventSection, filter: EventView['filter'] = 'all') {
-    const active = section === view.section && filter === view.filter;
-    const sub = section === 'schedule' && filter !== 'agenda';
-    return (
-      <Box
-        key={section + '-' + filter}
-        component={Link}
-        href={eventHref(event.slug, { ...view, section, filter })}
-        aria-current={active ? 'page' : undefined}
-        onClick={navigate}
-        sx={{
-          minHeight: 44,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 1,
-          py: 0.75,
-          paddingInlineStart: 1.5,
-          paddingInlineEnd: 1,
-          textDecoration: 'none',
-          fontSize: sub ? '1rem' : '1.0625rem',
-          fontWeight: active ? 700 : sub ? 400 : 600,
-          color: 'text.primary',
-          bgcolor: active ? 'background.paper' : 'transparent',
-          '&:hover:not([aria-current])': { bgcolor: 'rgba(255,255,255,0.55)' },
-          '&:focus-visible': {
-            outline: '2px solid currentColor',
-            outlineOffset: -2
-          }
-        }}
-      >
-        {filter !== 'all' ? schedule(filter) : t(section)}
-        {!active && <Next sx={{ fontSize: 19 }} />}
-      </Box>
-    );
-  }
-
-  return (
-    <Box
-      component="nav"
-      ref={menuRef}
-      aria-label={t('navigation')}
-      onKeyDown={e => {
-        if (e.key === 'Escape' && expanded) close();
-      }}
-      sx={{
-        gridArea: 'nav',
-        minWidth: 0,
-        alignSelf: 'start',
-        position: 'sticky',
-        zIndex: 3,
-        top: { xs: 0, md: 16 },
-        maxHeight: { xs: '90dvh', md: 'calc(100dvh - 32px)' },
-        overflowY: 'auto',
-        bgcolor: colors.homeIntro,
-        px: { xs: 1, md: 1.5 },
-        py: { md: 1.5 }
-      }}
-    >
-      <Button
-        fullWidth
-        ref={triggerRef}
-        color="inherit"
-        aria-controls={id}
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-        endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
-        sx={{
-          display: { md: 'none' },
-          minHeight: 48,
-          px: 1,
-          justifyContent: 'space-between',
-          fontSize: '1.0625rem',
-          fontWeight: 600
-        }}
-      >
-        {t('navigation')}
-      </Button>
-      <Typography
-        component="h2"
-        sx={{
-          display: { xs: 'none', md: 'block' },
-          px: 1.5,
-          pt: 0.75,
-          pb: 1.5,
-          fontSize: '1.5rem',
-          fontWeight: 600
-        }}
-      >
-        {t('navigation')}
-      </Typography>
-      <Box
-        id={id}
-        sx={{ display: { xs: expanded ? 'block' : 'none', md: 'block' }, pb: { xs: 1, md: 0 } }}
-      >
-        <Box sx={{ borderBlock: '1px solid rgba(0,0,0,0.18)', py: 0.5 }}>
-          {scheduleFilters
-            .filter(filter => filter !== 'all')
-            .map(filter => item('schedule', filter))}
-        </Box>
-        <Box sx={{ py: 0.5 }}>
-          {sections.map(section => item(section))}
-          {item('schedule', 'all')}
-        </Box>
-        {event.divisions.length > 1 && (
-          <Box sx={{ borderBlockStart: '1px solid rgba(0,0,0,0.18)', px: 1.5, pt: 1.5 }}>
-            <Typography id={id + '-division'} sx={{ fontWeight: 600 }}>
-              {t('division')}
-            </Typography>
-            <RadioGroup
-              row
-              aria-labelledby={id + '-division'}
-              value={view.division ?? ''}
-              onChange={(_, division) => {
-                navigate();
-                onViewChange({ ...view, division: division || undefined, team: undefined });
-              }}
-              sx={{
-                columnGap: 1.5,
-                '& .MuiFormControlLabel-root': {
-                  m: 0,
-                  minHeight: 44,
-                  maxWidth: '100%',
-                  overflowWrap: 'anywhere'
-                },
-                '& .MuiRadio-root': { p: 0.5, marginInlineStart: -0.5 },
-                '& .MuiFormControlLabel-label': { fontSize: '0.9375rem' }
-              }}
-            >
-              <FormControlLabel
-                value=""
-                label={t('allDivisions')}
-                control={<Radio size="small" color="default" />}
-              />
-              {event.divisions.map(d => (
-                <FormControlLabel
-                  key={d.id}
-                  value={d.id}
-                  label={<bdi>{d.name}</bdi>}
-                  control={<Radio size="small" color="default" />}
-                />
-              ))}
-            </RadioGroup>
-          </Box>
-        )}
-      </Box>
-    </Box>
-  );
-}
-
-function Roster({
-  slug,
-  items,
-  divisionName,
-  showDivision,
-  selectedTeam,
-  renderFlag,
-  linkComponent: Link
-}: {
-  slug: string;
-  items: Registration[];
-  divisionName?: string;
-  showDivision: boolean;
-  selectedTeam?: string;
-  renderFlag?: EventFrameProps['renderFlag'];
-  linkComponent: ElementType;
-}) {
-  const t = useTranslations('roster');
-  const Next = useTheme().direction === 'rtl' ? ChevronLeft : ChevronRight;
-  return (
-    <>
-      <Typography variant="h2" sx={{ mb: 2 }}>
-        {t('teams')}
-        {divisionName && (
-          <Box
-            component="span"
-            sx={{ color: 'text.secondary', fontSize: '0.8em', fontWeight: 400 }}
-          >
-            {' '}
-            · <bdi>{divisionName}</bdi>
-          </Box>
-        )}
-      </Typography>
-      {items.length === 0 ? (
-        <Feedback kind="empty" message={t('empty')} />
-      ) : (
-        <Box
-          component="ul"
-          sx={{ listStyle: 'none', p: 0, m: 0, borderBottom: 1, borderColor: 'divider' }}
-        >
-          {items.map(({ team, division }) => (
-            <Box
-              component="li"
-              id={'team-' + team.slug}
-              key={division.id + team.id}
-              sx={{
-                borderTop: 1,
-                borderColor: 'divider',
-                bgcolor: selectedTeam === team.slug ? 'action.selected' : undefined
-              }}
-            >
-              <Box
-                component={Link}
-                href={teamHref(team.slug, { slug })}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  py: 1.5,
-                  color: 'inherit',
-                  textDecoration: 'none',
-                  '&:hover': { bgcolor: 'action.hover' }
-                }}
-              >
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <TeamIdentity
-                    team={team}
-                    flag={renderFlag?.(team.region)}
-                    secondary={[team.affiliation, team.city].filter(Boolean).join(' · ')}
-                  />
-                </Box>
-                {showDivision && (
-                  <Box
-                    component="bdi"
-                    sx={{ fontSize: '0.9375rem', maxWidth: '30%', overflowWrap: 'anywhere' }}
-                  >
-                    {division.name}
-                  </Box>
-                )}
-                <Next color="primary" fontSize="small" />
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      )}
-    </>
-  );
 }
 
 export function EventFrame({
@@ -334,9 +50,9 @@ export function EventFrame({
   published,
   view,
   roster,
-  loading = false,
-  partial = false,
-  stale = false,
+  loading,
+  partial,
+  stale,
   recent,
   onForget,
   onRetry,
@@ -345,25 +61,19 @@ export function EventFrame({
   onSelect,
   onViewChange,
   renderLocation,
-  linkComponent: Link = 'a',
-  renderFlag,
   children
 }: EventFrameProps) {
   const t = useTranslations('eventPage');
   const ui = useTranslations('pages');
   const locale = useLocale();
   const [map, setMap] = useState(false);
-  const Back = useTheme().direction === 'rtl' ? ChevronRight : ChevronLeft;
-  const date = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: event.timezone
-  }).formatRange(new Date(event.startDate), new Date(event.endDate));
+  const date = dateFormat(locale, event.timezone).formatRange(
+    new Date(event.startDate),
+    new Date(event.endDate)
+  );
   const showDivision = event.divisions.length > 1 && !view.division;
-  // PostgreSQL can serialize a division's COUNT as a string.
-  const count = event.divisions.reduce((sum, d) => sum + Number(d.teamCount), 0);
-  const showLocation = !!event.coordinates && !!renderLocation;
+  const count = event.divisions.reduce((sum, d) => sum + d.teamCount, 0);
+  const showLocation = !!event.coordinates;
   const scopedRoster = view.division
     ? roster.filter(item => item.division.id === view.division)
     : roster;
@@ -383,14 +93,12 @@ export function EventFrame({
     if (loading) return <Feedback kind="loading" message={ui('teams.loading')} />;
     if (rosterUnavailable) return null;
     return (
-      <Roster
-        renderFlag={renderFlag}
+      <EventRoster
         slug={event.slug}
         items={visibleTeams}
         selectedTeam={view.team}
         showDivision={showDivision}
         divisionName={event.divisions.find(d => d.id === view.division)?.name}
-        linkComponent={Link}
       />
     );
   }
@@ -398,10 +106,7 @@ export function EventFrame({
   return (
     <Stack
       sx={{
-        minHeight: {
-          xs: 'calc(100dvh - ' + headerHeight.xs + 'px)',
-          md: 'calc(100dvh - ' + headerHeight.md + 'px)'
-        }
+        minHeight: contentHeight
       }}
     >
       <Box
@@ -426,7 +131,7 @@ export function EventFrame({
         >
           <Box
             component={Link}
-            href={'/events?season=' + encodeURIComponent(event.seasonSlug)}
+            href={`/events?season=${encodeURIComponent(event.seasonSlug)}`}
             sx={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -438,7 +143,11 @@ export function EventFrame({
               fontWeight: 500
             }}
           >
-            <Back sx={{ marginInlineStart: -0.75 }} />
+            <DirectionalIcon
+              ltr={ChevronLeft}
+              rtl={ChevronRight}
+              sx={{ marginInlineStart: -0.75 }}
+            />
             {ui('index.home.all')}
           </Box>
           <CopyLink color="inherit" />
@@ -589,7 +298,6 @@ export function EventFrame({
             published={published}
             view={view}
             onViewChange={onViewChange}
-            linkComponent={Link}
           />
           <Box
             sx={{
@@ -603,7 +311,7 @@ export function EventFrame({
           </Box>
         </Box>
       </Container>
-      <PortalFooter linkComponent={Link} />
+      <PortalFooter />
     </Stack>
   );
 }

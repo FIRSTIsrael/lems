@@ -121,7 +121,7 @@ const inputStyles = {
     overflow: 'hidden',
     fontSize: { xs: '1rem', md: '1.125rem' },
     '& .MuiAutocomplete-input': { paddingInlineStart: 2, paddingInlineEnd: 1 },
-    boxShadow: 'inset 0 0 0 1px ' + colors.muted,
+    boxShadow: `inset 0 0 0 1px ${colors.muted}`,
     '& fieldset': { border: 0 },
     '&:focus-within': {
       outline: '3px solid',

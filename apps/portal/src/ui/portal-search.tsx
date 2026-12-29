@@ -2,12 +2,8 @@ import { useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useTranslations } from 'next-intl';
 import { Autocomplete, Box, Typography } from '@mui/material';
 import { SearchInput } from './search-input';
-import {
-  minimumQueryLength,
-  normalizeQuery,
-  teamHref,
-  type TodayEvent
-} from './portal-search-targets';
+import { eventPath, teamHref, type TodayEvent } from './links';
+import { minimumQueryLength, normalizeQuery } from './search-query';
 import { Highlight } from './highlight';
 import { TeamIdentity } from './team-identity';
 import { controlHeight } from './tokens';
@@ -28,10 +24,10 @@ export interface PortalSearchProps {
   onQueryChange: (query: string) => void;
   results: PortalSearchResult[];
   eventsFirst?: boolean;
-  loading?: boolean;
-  error?: boolean;
+  loading: boolean;
+  error: boolean;
   size?: 'nav' | 'home';
-  onNavigate?: (href: string) => void;
+  onNavigate: (href: string) => void;
 }
 
 interface SearchOption {
@@ -42,8 +38,7 @@ interface SearchOption {
 
 // Each event is a separate keyboard destination, never a link nested inside another option.
 function destinations(result: PortalSearchResult): SearchOption[] {
-  if (result.type === 'event')
-    return [{ result, href: `/event/${encodeURIComponent(result.slug)}` }];
+  if (result.type === 'event') return [{ result, href: eventPath(result.slug) }];
   if (!result.todayEvents?.length) return [{ result, href: teamHref(result.slug) }];
   return result.todayEvents.map(event => ({ result, event, href: teamHref(result.slug, event) }));
 }
@@ -53,10 +48,10 @@ export function PortalSearch({
   onQueryChange,
   results,
   eventsFirst = false,
-  loading = false,
-  error = false,
+  loading,
+  error,
   size = 'nav',
-  onNavigate = href => window.location.assign(href)
+  onNavigate
 }: PortalSearchProps) {
   const t = useTranslations('pages.index.search');
   const labels = useTranslations('teamSearch');

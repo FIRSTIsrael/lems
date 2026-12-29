@@ -4,9 +4,8 @@ import { startTransition, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import type { Team } from '@lems/types/api/portal';
-import { Link } from '../../../i18n/navigation';
 import { TeamDirectory } from '../../../ui/team-directory';
-import { minimumQueryLength, normalizeQuery } from '../../../ui/portal-search-targets';
+import { minimumQueryLength, normalizeQuery } from '../../../ui/search-query';
 import { resolveTeamSearch } from '../../../ui/team-search';
 import { liveEventOptions } from '../hooks/use-realtime-data';
 import { useRecentTeam } from '../hooks/use-recent-team';
@@ -39,7 +38,7 @@ export default function TeamsPage() {
   // Keep the saved country as a filter until the user edits it out of the field.
   const query = draft ?? [savedRegion, savedSearch].filter(value => value !== null).join(' ');
   const region =
-    savedRegion && (query === savedRegion || query.startsWith(savedRegion + ' '))
+    savedRegion && (query === savedRegion || query.startsWith(`${savedRegion} `))
       ? savedRegion
       : '';
   const search = region ? query.slice(region.length + 1) : query;
@@ -67,7 +66,7 @@ export default function TeamsPage() {
   if (criteria.term.length >= minimumQueryLength) request.set('search', criteria.term);
   const ready = draft === null && !(regions.isLoading && !region && /\p{L}/u.test(search));
   const { data, error, mutate } = useSWR<TeamPage>(
-    ready ? '/portal/teams?' + request : null,
+    ready ? `/portal/teams?${request}` : null,
     liveEventOptions
   );
   const directoryReturn = useDirectoryReturn(!!data);
@@ -93,7 +92,6 @@ export default function TeamsPage() {
           if (regions.error) void regions.mutate();
           if (error) void mutate();
         }}
-        linkComponent={Link}
         onQueryChange={setDraft}
         onPageChange={value => {
           updateDirectory(savedSearch, region, value);

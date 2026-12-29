@@ -1,13 +1,14 @@
 'use client';
 
-import type { ElementType } from 'react';
-import type { Award, EventDetails, EventDetailsDivision, Team } from '@lems/types/api/portal';
-import {
-  EventResults,
-  ResultPanel,
-  type ResultRequest,
-  type ResultScore
-} from '../../../../../ui/event-results';
+import type {
+  Award,
+  EventDetails,
+  EventDetailsDivision,
+  ScoreboardEntry,
+  Team
+} from '@lems/types/api/portal';
+import { EventResults } from '../../../../../ui/event-results';
+import { ResultPanel, type ResultRequest } from '../../../../../ui/event-result-panel';
 import { useRealtimeData } from '../../../hooks/use-realtime-data';
 
 interface EventResultsDataProps {
@@ -18,12 +19,11 @@ interface EventResultsDataProps {
   completed: boolean;
   showAwards: boolean;
   divisionName?: string;
-  linkComponent: ElementType;
   selectedTeam?: string;
 }
 
 function ScoreboardData(request: ResultRequest) {
-  const { data, error, mutate } = useRealtimeData<ResultScore[]>(
+  const { data, error, mutate } = useRealtimeData<ScoreboardEntry[]>(
     `/portal/divisions/${request.division.id}/scoreboard`
   );
   return <ResultPanel {...request} scores={data} error={!!error} onRetry={() => void mutate()} />;

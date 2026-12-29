@@ -3,12 +3,13 @@
 import { useLayoutEffect, useState, type MouseEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Flag } from '@lems/shared';
 import type { EventDetails, EventSummary, Team } from '@lems/types/api/portal';
 import { Link, useRouter } from '../../../../i18n/navigation';
+import { eventPath } from '../../../../ui/links';
 import { Feedback } from '../../../../ui/feedback';
 import { PageContainer } from '../../../../ui/page-container';
 import { EventFrame } from '../../../../ui/event-frame';
+import { EventPitMaps } from '../../../../ui/event-pit-maps';
 import {
   eventHref,
   eventView,
@@ -54,9 +55,7 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
   const division = event.divisions.find(d => d.id === divisionId);
   const divisions = division ? [division] : event.divisions;
   const [origin] = useState(() =>
-    visit?.from === '/event/' + encodeURIComponent(event.slug) + (params.size ? '?' + params : '')
-      ? visit
-      : undefined
+    visit?.from === eventPath(event.slug) + (params.size ? `?${params}` : '') ? visit : undefined
   );
   const [query, setQuery] = useState(origin?.query ?? '');
   const [earlier, setEarlier] = useState(origin?.earlier ?? false);
@@ -89,7 +88,7 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
   function handleLink(e: MouseEvent<HTMLDivElement>) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !(e.target instanceof Element)) return;
     const anchor = e.target.closest('a');
-    if (anchor?.pathname.startsWith(window.location.pathname + '/team/'))
+    if (anchor?.pathname.startsWith(`${window.location.pathname}/team/`))
       saveOrigin(anchor.pathname, anchor.closest('li[id],tr[id]'));
   }
   function chooseTeam({ team }: Registration) {
@@ -100,7 +99,6 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
   return (
     <div onClickCapture={handleLink}>
       <EventFrame
-        renderFlag={region => <Flag region={region} size={18} />}
         event={event}
         view={view}
         published={summary.published}
@@ -119,7 +117,6 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
           retry();
           void mutate();
         }}
-        linkComponent={Link}
         renderLocation={close =>
           event.coordinates && (
             <EventLocationCard
@@ -140,7 +137,6 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
             earlier={earlier}
             onEarlierChange={setEarlier}
             divisionName={division?.name}
-            linkComponent={Link}
           />
         )}
         {(view.section === 'results' || view.section === 'awards') && (
@@ -153,9 +149,9 @@ function EventContent({ event, summary, stale, retry }: EventContentProps) {
             divisionName={division?.name}
             showAwards={view.section === 'awards'}
             selectedTeam={view.team}
-            linkComponent={Link}
           />
         )}
+        {view.section === 'pitMap' && <EventPitMaps divisions={divisions} />}
       </EventFrame>
     </div>
   );
@@ -165,8 +161,8 @@ export default function EventPage() {
   const t = useTranslations('pages');
   const { slug } = useParams<{ slug: string }>();
   const path = encodeURIComponent(slug);
-  const details = useRealtimeData<EventDetails>('/portal/events/' + path);
-  const status = useRealtimeData<EventSummary[]>('/portal/events?event=' + path);
+  const details = useRealtimeData<EventDetails>(`/portal/events/${path}`);
+  const status = useRealtimeData<EventSummary[]>(`/portal/events?event=${path}`);
   const retry = () => {
     void details.mutate();
     void status.mutate();

@@ -17,7 +17,7 @@ export const DirectoryContext = createContext<{
 export function useTeamDirectoryHref(teamSlug: string) {
   const visit = use(DirectoryContext)?.visit;
   if (!visit || visit.slug !== teamSlug) return '/teams';
-  return '/teams' + new URL(visit.from).search;
+  return `/teams${new URL(visit.from).search}`;
 }
 
 function captureVisit(event: MouseEvent<HTMLDivElement>) {

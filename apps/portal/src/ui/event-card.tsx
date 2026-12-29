@@ -1,6 +1,7 @@
-import type { ElementType } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Stack, Typography } from '@mui/material';
+import { Link } from '../i18n/navigation';
+import { eventPath } from './links';
 import type { CatalogEvent } from './event-catalog';
 import { colors } from './tokens';
 import { HomeLink } from './home-link';
@@ -56,13 +57,11 @@ function EventWeekday({ event }: { event: CatalogEvent }) {
 export function EventCard({
   event,
   country,
-  compact = false,
-  linkComponent: Link = 'a'
+  compact = false
 }: {
   event: CatalogEvent;
   country?: string;
   compact?: boolean;
-  linkComponent?: ElementType;
 }) {
   const t = useTranslations('pages.index.home');
   const active = event.status === 'active';
@@ -75,8 +74,8 @@ export function EventCard({
         ? 'results'
         : 'recent';
   const padding = compact ? { xs: 2, md: 2.5, lg: 4 } : { xs: 2, sm: 2.5 };
-  const href = '/event/' + encodeURIComponent(event.slug);
-  const primary = results ? href + '?tab=1' : href;
+  const href = eventPath(event.slug);
+  const primary = results ? `${href}?tab=1` : href;
   return (
     <Box
       component="li"
@@ -158,14 +157,14 @@ export function EventCard({
             flexWrap: 'wrap'
           }}
         >
-          <HomeLink linkComponent={Link} href={primary} context={event.name} stretch>
+          <HomeLink href={primary} context={event.name} stretch>
             {t(results ? 'viewResults' : 'open')}
           </HomeLink>
           {active && (
             <Button
               component={Link}
-              href={href + '?tab=1'}
-              aria-label={t('scoreboard') + ' - ' + event.name}
+              href={`${href}?tab=1`}
+              aria-label={`${t('scoreboard')} - ${event.name}`}
               sx={{
                 zIndex: 1,
                 p: 0,

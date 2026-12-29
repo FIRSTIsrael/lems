@@ -8,10 +8,6 @@
     },
     "index": {
       "events": {
-        "teams-registered": "{count} zarejestrowanych drużyn",
-        "view-event": "Zobacz wydarzenie",
-        "view-results": "Zobacz wyniki",
-        "view-details": "Zobacz szczegóły",
         "unofficial-event": "Nieoficjalne wydarzenie"
       },
       "search": {
@@ -67,10 +63,7 @@
         "description": "Drużyna, której szukasz, nie istnieje w naszej bazie danych.",
         "back-to-teams": "Wróć do drużyn"
       },
-      "team-logo-alt": "Logo drużyny {number}",
-      "events": {
-        "robot-game-rank": "Ranking Robot Game"
-      }
+      "events": {}
     },
     "teams": {
       "title": "Drużyny <i>FIRST</i> LEGO League Challenge",
@@ -350,7 +343,9 @@
     "schedule": "Pełny harmonogram",
     "teams": "Drużyny",
     "results": "Wyniki",
-    "awards": "Nagrody"
+    "awards": "Nagrody",
+    "pitMap": "Mapa pitów",
+    "openPitMap": "Otwórz w pełnym rozmiarze"
   },
   "eventSchedule": {
     "title": "Pełny harmonogram",

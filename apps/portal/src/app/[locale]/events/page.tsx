@@ -3,7 +3,6 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import type { EventSummary, Season } from '@lems/types/api/portal';
-import { Link } from '../../../i18n/navigation';
 import { EventDirectory } from '../../../ui/event-directory';
 import { liveEventOptions } from '../hooks/use-realtime-data';
 
@@ -12,12 +11,12 @@ export default function EventsPage() {
   const params = useSearchParams();
   const slug = params.get('season') || params.get('seasonSlug') || 'latest';
   const seasons = useSWR<Season[]>('/portal/seasons');
-  const season = useSWR<Season | null>('/portal/seasons/' + encodeURIComponent(slug), {
+  const season = useSWR<Season | null>(`/portal/seasons/${encodeURIComponent(slug)}`, {
     ...liveEventOptions,
     refreshInterval: 300_000
   });
   const events = useSWR<EventSummary[]>(
-    season.data ? '/portal/events?season=' + encodeURIComponent(season.data.slug) : null,
+    season.data ? `/portal/events?season=${encodeURIComponent(season.data.slug)}` : null,
     liveEventOptions
   );
 
@@ -25,7 +24,7 @@ export default function EventsPage() {
     const url = new URLSearchParams(params);
     url.set('season', next);
     url.delete('seasonSlug');
-    router.push('?' + url);
+    router.push(`?${url}`);
   }
 
   return (
@@ -41,7 +40,6 @@ export default function EventsPage() {
         if (season.error) void season.mutate();
         if (events.error) void events.mutate();
       }}
-      linkComponent={Link}
       onSeasonChange={changeSeason}
     />
   );

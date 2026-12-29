@@ -1,11 +1,12 @@
 'use client';
 
-import { Fragment, type ElementType } from 'react';
+import { Fragment } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { TABLE_SIDES } from '@lems/shared/utils/table-pairs';
+import { Link } from '../i18n/navigation';
 import type { ScheduleEntry, ScheduleSource, Slot } from './event-schedule-model';
-import { teamHref } from './portal-search-targets';
+import { teamHref } from './links';
 import { TeamNumber } from './team-identity';
 import { colors } from './tokens';
 
@@ -16,24 +17,15 @@ interface PracticeScheduleProps {
   date?: Intl.DateTimeFormat;
   now: number;
   event: { slug: string };
-  linkComponent: ElementType;
 }
 
-type PracticeRowProps = Pick<PracticeScheduleProps, 'clock' | 'now' | 'event' | 'linkComponent'> & {
+type PracticeRowProps = Pick<PracticeScheduleProps, 'clock' | 'now' | 'event'> & {
   time: number;
   entry: Extract<ScheduleEntry, { kind: 'practice' }>;
   columns: number;
 };
 
-function PracticeRow({
-  time,
-  entry,
-  columns,
-  clock,
-  now,
-  event,
-  linkComponent: Link
-}: PracticeRowProps) {
+function PracticeRow({ time, entry, columns, clock, now, event }: PracticeRowProps) {
   const t = useTranslations('eventSchedule');
   const until = t('until', { time: clock.format(entry.end) });
   return (
@@ -112,7 +104,7 @@ export function PracticeSchedule({ slots, sources, date, ...rowProps }: Practice
             >
               <Table
                 size="small"
-                aria-label={t('practice') + ' · ' + division.name}
+                aria-label={`${t('practice')} · ${division.name}`}
                 sx={{
                   minWidth,
                   tableLayout: 'fixed',

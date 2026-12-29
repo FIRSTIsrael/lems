@@ -167,7 +167,7 @@ export function PracticeTimer({ time, docked = false, children, ...controls }: P
       <Button
         ref={triggerRef}
         variant="outlined"
-        aria-label={showTime ? t('timer') + ' ' + time : t('timer')}
+        aria-label={showTime ? `${t('timer')} ${time}` : t('timer')}
         aria-expanded={open}
         aria-haspopup="dialog"
         title={t('timer')}

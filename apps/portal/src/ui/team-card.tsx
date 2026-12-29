@@ -1,13 +1,14 @@
-import type { ElementType } from 'react';
 import { useTranslations } from 'next-intl';
-import { Box, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { DirectionalIcon } from '@lems/localization';
 import type { Team } from '@lems/types/api/portal';
+import { Link } from '../i18n/navigation';
 import { Highlight } from './highlight';
-import { teamHref } from './portal-search-targets';
+import { teamHref } from './links';
 import { TeamIdentity } from './team-identity';
 
 interface TeamCardProps {
@@ -16,7 +17,6 @@ interface TeamCardProps {
   sharedEvent: boolean;
   country?: string;
   countryMatch: boolean;
-  linkComponent: ElementType;
 }
 
 const target = {
@@ -43,16 +43,8 @@ const action = {
   '&:hover': { bgcolor: 'action.hover', textDecoration: 'underline', textUnderlineOffset: 3 }
 } as const;
 
-export function TeamCard({
-  team,
-  term,
-  sharedEvent,
-  country,
-  countryMatch,
-  linkComponent: Link
-}: TeamCardProps) {
+export function TeamCard({ team, term, sharedEvent, country, countryMatch }: TeamCardProps) {
   const t = useTranslations('teamSearch');
-  const Arrow = useTheme().direction === 'rtl' ? ArrowBack : ArrowForward;
   const events = team.todayEvents ?? [];
   const single = events.length === 1 ? events[0] : undefined;
   const highlight = (text: string) => <Highlight text={text} term={term} />;
@@ -107,7 +99,13 @@ export function TeamCard({
             </>
           }
         />
-        {!events.length && <Arrow sx={{ fontSize: 18, flexShrink: 0 }} />}
+        {!events.length && (
+          <DirectionalIcon
+            ltr={ArrowForward}
+            rtl={ArrowBack}
+            sx={{ fontSize: 18, flexShrink: 0 }}
+          />
+        )}
       </Box>
       {single && (
         <Box
@@ -136,7 +134,11 @@ export function TeamCard({
               - {country} #{team.number}
             </Box>
           </Box>
-          <Arrow sx={{ fontSize: 18, flexShrink: 0 }} />
+          <DirectionalIcon
+            ltr={ArrowForward}
+            rtl={ArrowBack}
+            sx={{ fontSize: 18, flexShrink: 0 }}
+          />
         </Box>
       )}
       {events.length > 1 && (
@@ -180,7 +182,7 @@ export function TeamCard({
                 <bdi>{event.name}</bdi>
                 {context}
               </span>
-              <Arrow sx={{ fontSize: 18 }} />
+              <DirectionalIcon ltr={ArrowForward} rtl={ArrowBack} sx={{ fontSize: 18 }} />
             </Box>
           ))}
         </Box>

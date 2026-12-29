@@ -1,12 +1,11 @@
 'use client';
 
-import type { ElementType } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Container, Stack } from '@mui/material';
 import { HomeLink } from './home-link';
 import { colors } from './tokens';
 
-export function PortalFooter({ linkComponent: Link = 'a' }: { linkComponent?: ElementType }) {
+export function PortalFooter() {
   const t = useTranslations('pages.index.home');
   const ui = useTranslations('pages');
   const actions = useTranslations('layouts.main.app-bar');
@@ -40,12 +39,8 @@ export function PortalFooter({ linkComponent: Link = 'a' }: { linkComponent?: El
         }}
       >
         <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 3 }}>
-          <HomeLink linkComponent={Link} href="/tools/scorer">
-            {actions('scorer')}
-          </HomeLink>
-          <HomeLink linkComponent={Link} href="/tools/rubrics">
-            {actions('rubrics')}
-          </HomeLink>
+          <HomeLink href="/tools/scorer">{actions('scorer')}</HomeLink>
+          <HomeLink href="/tools/rubrics">{actions('rubrics')}</HomeLink>
         </Stack>
         <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 3 }}>
           <HomeLink href={ui('index.resources.fll-website-link')}>{t('resources')}</HomeLink>

@@ -152,7 +152,7 @@ export function MissionPicker({ barRef }: { barRef: BarRef }) {
       {count > 0 && (
         <Button
           color="error"
-          aria-label={t('errors') + ' (' + count + ')'}
+          aria-label={`${t('errors')} (${count})`}
           title={t('errors')}
           onClick={() => jumpTo(firstError)}
           sx={{ minWidth: controlHeight, flexShrink: 0, gap: 0.5, px: 0.5 }}

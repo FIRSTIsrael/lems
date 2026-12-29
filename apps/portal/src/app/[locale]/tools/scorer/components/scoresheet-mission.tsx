@@ -28,7 +28,7 @@ const ScoresheetMission: React.FC<ScoresheetMissionProps> = ({
     season,
     mission.id
   );
-  const titleId = mission.id + '-title';
+  const titleId = `${mission.id}-title`;
 
   return (
     <Grid

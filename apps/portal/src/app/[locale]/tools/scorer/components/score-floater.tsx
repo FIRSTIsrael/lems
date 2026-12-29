@@ -20,7 +20,7 @@ export const ScoreFloater = () => {
     const bar = barRef.current;
     if (!bar) return;
     // The mission strip, warnings and safe area can change the scoring bar height.
-    const measure = () => bar.style.setProperty('--score-bar-height', bar.offsetHeight + 'px');
+    const measure = () => bar.style.setProperty('--score-bar-height', `${bar.offsetHeight}px`);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(bar);

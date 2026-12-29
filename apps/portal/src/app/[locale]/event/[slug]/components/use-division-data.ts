@@ -14,7 +14,7 @@ export function useDivisionData<T>(
   enabled = true
 ) {
   const { cache } = useSWRConfig();
-  const urls = divisions.map(division => '/portal/divisions/' + division.id + '/' + path);
+  const urls = divisions.map(division => `/portal/divisions/${division.id}/${path}`);
   const key = enabled ? ['division-data', ...urls] : null;
   return useSWR(
     key,

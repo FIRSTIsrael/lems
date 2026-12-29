@@ -122,13 +122,10 @@ function practiceSlots(
   if (slotDurationMinutes <= 0 || !tableCount) return;
   const sides = division.futureEdition ? TABLE_SIDES : [null];
   const tables = Array.from({ length: tableCount }, (_, index) =>
-    sides.map(side => ({ id: index + ':' + (side ?? ''), name: String(index + 1) + (side ?? '') }))
+    sides.map(side => ({ id: `${index}:${side ?? ''}`, name: `${index + 1}${side ?? ''}` }))
   );
   const teams = new Map(
-    assignments.map(a => [
-      Date.parse(a.startTime) + ':' + a.tableIndex + ':' + (a.side ?? ''),
-      a.team
-    ])
+    assignments.map(a => [`${Date.parse(a.startTime)}:${a.tableIndex}:${a.side ?? ''}`, a.team])
   );
   let previousBlock;
   for (const start of generatePracticeTableTimeSlots(startTime, endTime, slotDurationMinutes)) {
@@ -141,7 +138,7 @@ function practiceSlots(
       ? []
       : tables
           .map(sides =>
-            sides.map(({ name, id }) => ({ id, name, team: teams.get(time + ':' + id) ?? null }))
+            sides.map(({ name, id }) => ({ id, name, team: teams.get(`${time}:${id}`) ?? null }))
           )
           .filter(pair => !selectedTeam || pair.some(place => place.team?.slug === selectedTeam));
     if (selectedTeam && !pairs.length) continue;
@@ -244,4 +241,23 @@ export function scheduleSlots(
     if (show('practice') && practice) practiceSlots(division, practice, at, selectedTeam);
   }
   return [...slots.values()].sort((a, b) => a.time - b.time);
+}
+
+export function collapsedSchedule(slots: Slot[], filter: ScheduleFilter, now: number) {
+  if (filter === 'practice') {
+    // Concurrent divisions can share a start time but have different slot lengths.
+    let hiddenCount = 0;
+    const remaining = slots.flatMap(slot => {
+      const entries = slot.entries.filter(entry => entry.kind === 'practice' && entry.end > now);
+      if (entries.length < slot.entries.length) hiddenCount++;
+      return entries.length ? [{ ...slot, entries }] : [];
+    });
+    return remaining.length ? { hiddenCount, remaining } : { hiddenCount: 0, remaining: slots };
+  }
+  // A scheduled start alone doesn't establish match status. Keep the preceding time visible.
+  const firstUpcoming = slots.findIndex(
+    slot => slot.time >= now || slot.entries.some(e => 'end' in e && e.end > now)
+  );
+  const hiddenCount = filter !== 'agenda' && firstUpcoming > 3 ? firstUpcoming - 1 : 0;
+  return { hiddenCount, remaining: slots.slice(hiddenCount) };
 }

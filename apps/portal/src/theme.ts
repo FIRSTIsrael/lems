@@ -1,6 +1,6 @@
 import { createTheme, Shadows } from '@mui/material/styles';
 import { Locales, Locale } from '@lems/localization';
-import { colors, controlHeight, radius, unit, pageWidth } from './ui/tokens';
+import { colors, controlHeight, radius, pageWidth } from './ui/tokens';
 
 declare module '@mui/material/styles' {
   interface Palette {
@@ -8,7 +8,6 @@ declare module '@mui/material/styles' {
       first: string;
       second: string;
       third: string;
-      other: string;
     };
   }
 
@@ -17,7 +16,6 @@ declare module '@mui/material/styles' {
       first?: string;
       second?: string;
       third?: string;
-      other?: string;
     };
   }
 }
@@ -29,7 +27,6 @@ const softShadows = Array.from({ length: 25 }, (_, level) => {
 }) as Shadows;
 
 const mainTheme = createTheme({
-  spacing: unit,
   shape: { borderRadius: radius },
   palette: {
     primary: { main: colors.blue, dark: colors.darkBlue, contrastText: colors.canvas },
@@ -39,7 +36,7 @@ const mainTheme = createTheme({
     error: { main: colors.error },
     divider: colors.divider,
     action: { hover: colors.hover, selected: colors.selected },
-    award: { first: '#fecb4d', second: '#A7AB99', third: '#b08053', other: '#5ebad9' }
+    award: { first: '#fecb4d', second: '#A7AB99', third: '#b08053' }
   },
   typography: {
     fontFamily: 'var(--font-heebo), var(--font-roboto), sans-serif',

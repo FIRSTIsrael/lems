@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type ElementType } from 'react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import type { Season } from '@lems/types/api/portal';
+import { eventPath } from './links';
 import { EventCard, EventDate, EventInfo } from './event-card';
 import { groupByPeriod, type CatalogEvent } from './event-catalog';
 import { Feedback } from './feedback';
@@ -15,7 +16,6 @@ import { SeasonField } from './season-field';
 type SeasonOption = Pick<Season, 'slug' | 'name'>;
 
 export interface EventDirectoryProps {
-  linkComponent?: ElementType;
   season?: SeasonOption | null;
   seasons?: SeasonOption[];
   events?: CatalogEvent[];
@@ -25,17 +25,9 @@ export interface EventDirectoryProps {
   onSeasonChange: (slug: string) => void;
 }
 
-function PastEvent({
-  event,
-  country,
-  linkComponent: Link
-}: {
-  event: CatalogEvent;
-  country?: string;
-  linkComponent: ElementType;
-}) {
+function PastEvent({ event, country }: { event: CatalogEvent; country?: string }) {
   const t = useTranslations('pages.index.home');
-  const href = '/event/' + encodeURIComponent(event.slug);
+  const href = eventPath(event.slug);
   return (
     <Box
       component="li"
@@ -77,12 +69,7 @@ function PastEvent({
         <EventDate event={event} />
       </Typography>
       <Box sx={{ justifySelf: 'end', maxWidth: '100%' }}>
-        <HomeLink
-          linkComponent={Link}
-          href={event.published ? href + '?tab=1' : href}
-          context={event.name}
-          stretch
-        >
+        <HomeLink href={event.published ? `${href}?tab=1` : href} context={event.name} stretch>
           {t(event.published ? 'viewResults' : 'open')}
         </HomeLink>
       </Box>
@@ -90,15 +77,7 @@ function PastEvent({
   );
 }
 
-function EventList({
-  items,
-  past = false,
-  linkComponent
-}: {
-  items: CatalogEvent[];
-  past?: boolean;
-  linkComponent: ElementType;
-}) {
+function EventList({ items, past = false }: { items: CatalogEvent[]; past?: boolean }) {
   const t = useTranslations('pages.events');
   const locale = useLocale();
   const countries = new Intl.DisplayNames(locale, { type: 'region' });
@@ -125,7 +104,6 @@ function EventList({
           <Item
             key={event.slug}
             event={event}
-            linkComponent={linkComponent}
             country={/^[A-Z]{2}$/.test(event.region) ? countries.of(event.region) : event.region}
           />
         ))}
@@ -142,7 +120,6 @@ function EventList({
 }
 
 export function EventDirectory({
-  linkComponent: Link = 'a',
   season,
   seasons = [],
   events,
@@ -165,7 +142,6 @@ export function EventDirectory({
   return (
     <DirectoryFrame
       title={title}
-      linkComponent={Link}
       controls={
         <>
           {chooseSeason && (
@@ -220,7 +196,7 @@ export function EventDirectory({
         ) : (
           <Feedback kind="loading" message={t(season ? 'events.loading' : 'season.loading')} />
         ))}
-      {current.length > 0 && <EventList items={current} linkComponent={Link} />}
+      {current.length > 0 && <EventList items={current} />}
       {past.length > 0 && (
         <Box
           component="section"
@@ -239,7 +215,7 @@ export function EventDirectory({
           >
             {t('events.past')}
           </Typography>
-          <EventList items={past} past linkComponent={Link} />
+          <EventList items={past} past />
         </Box>
       )}
     </DirectoryFrame>

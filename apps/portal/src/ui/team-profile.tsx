@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, type ElementType, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Box, Button, Container, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { DirectionalIcon } from '@lems/localization';
 import { visuallyHidden } from '@mui/utils';
 import type { Season, TeamEventResult, TeamSummary } from '@lems/types/api/portal';
+import { Link } from '../i18n/navigation';
 import { CopyLink } from './copy-link';
 import { Feedback } from './feedback';
 import { PageContainer } from './page-container';
@@ -17,7 +19,7 @@ import { SeasonField } from './season-field';
 import { TeamIdentity } from './team-identity';
 import { teamSeason } from './team-season';
 import { SeasonEvent, TeamResult, type SeasonLinks } from './team-season-event';
-import { headerHeight } from './tokens';
+import { contentHeight } from './tokens';
 
 export interface TeamProfileProps {
   team: TeamSummary;
@@ -30,7 +32,6 @@ export interface TeamProfileProps {
   error?: boolean;
   directoryHref: string;
   flag?: ReactNode;
-  linkComponent?: ElementType;
 }
 
 const list = { listStyle: 'none', p: 0, m: 0 };
@@ -129,22 +130,17 @@ export function TeamProfile({
   onRetry,
   error,
   directoryHref,
-  flag,
-  linkComponent: Link = 'a'
+  flag
 }: TeamProfileProps) {
   const t = useTranslations();
   const locale = useLocale();
-  const Back = useTheme().direction === 'rtl' ? ChevronRight : ChevronLeft;
   const country = /^[a-z]{2}$/i.test(team.region)
     ? new Intl.DisplayNames(locale, { type: 'region' }).of(team.region)
     : team.region;
   return (
     <Stack
       sx={{
-        minHeight: {
-          xs: 'calc(100dvh - ' + headerHeight.xs + 'px)',
-          md: 'calc(100dvh - ' + headerHeight.md + 'px)'
-        }
+        minHeight: contentHeight
       }}
     >
       <Box sx={{ bgcolor: 'primary.main', color: 'common.white' }}>
@@ -174,7 +170,11 @@ export function TeamProfile({
               '&:hover': { textDecoration: 'underline' }
             }}
           >
-            <Back sx={{ marginInlineStart: -0.5 }} />
+            <DirectionalIcon
+              ltr={ChevronLeft}
+              rtl={ChevronRight}
+              sx={{ marginInlineStart: -0.5 }}
+            />
             {t('pages.team.not-found.back-to-teams')}
           </Box>
           <CopyLink color="inherit" />
@@ -242,19 +242,13 @@ export function TeamProfile({
             </Box>
           )}
           {events ? (
-            <Participation
-              key={season?.slug}
-              events={events}
-              now={now}
-              teamSlug={team.slug}
-              linkComponent={Link}
-            />
+            <Participation key={season?.slug} events={events} now={now} teamSlug={team.slug} />
           ) : (
             !error && <Feedback kind="loading" message={t('pages.events.loading')} />
           )}
         </PageContainer>
       </Box>
-      <PortalFooter linkComponent={Link} />
+      <PortalFooter />
     </Stack>
   );
 }

@@ -5,7 +5,7 @@ import { JudgingCategory } from '@lems/types/judging';
 import { getRubricColors } from '@lems/shared/rubrics';
 import { TableRow, TableCell, Typography, TextField } from '@mui/material';
 import { useToolEdition } from '../../../hooks/use-tool-edition';
-import { useRubricFeedback } from '../rubric-context';
+import { feedbackFields, useRubricFeedback } from '../rubric-context';
 
 interface FeedbackRowProps {
   category: JudgingCategory;
@@ -15,7 +15,7 @@ interface FeedbackRowProps {
 export const FeedbackRow: React.FC<FeedbackRowProps> = ({ category, disabled }) => {
   const edition = useToolEdition();
   const { getFeedbackTitle } = useRubricsGeneralTranslations(edition);
-  const { feedback, feedbackFields, setFeedback } = useRubricFeedback();
+  const { feedback, setFeedback } = useRubricFeedback();
 
   return (
     <>

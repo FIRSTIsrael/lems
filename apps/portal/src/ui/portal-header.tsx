@@ -1,11 +1,12 @@
 'use client';
 
-import { useId, useState, type ElementType, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Container, IconButton, Menu, MenuItem, Stack } from '@mui/material';
 import Language from '@mui/icons-material/Language';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import { Locales, type Locale } from '@lems/localization';
+import { Link } from '../i18n/navigation';
 import { colors, controlHeight, headerHeight } from './tokens';
 
 const destinations = [
@@ -84,17 +85,11 @@ function LanguageMenu({ onChange }: { onChange: (locale: Locale) => void }) {
 
 export interface PortalHeaderProps {
   pathname: string;
-  linkComponent?: ElementType;
   onLocaleChange: (locale: Locale) => void;
   search?: ReactNode;
 }
 
-export function PortalHeader({
-  pathname,
-  linkComponent: Link = 'a',
-  onLocaleChange,
-  search
-}: PortalHeaderProps) {
+export function PortalHeader({ pathname, onLocaleChange, search }: PortalHeaderProps) {
   const t = useTranslations('layouts.main.app-bar');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const menuId = useId();
@@ -102,7 +97,7 @@ export function PortalHeader({
   const links = destinations.map(({ key, href }) => ({
     key,
     href,
-    active: section === href || section.startsWith(href + '/')
+    active: section === href || section.startsWith(`${href}/`)
   }));
 
   return (
@@ -130,7 +125,7 @@ export function PortalHeader({
           sx={{
             display: 'grid',
             gridTemplateColumns: 'auto 1fr auto',
-            gridTemplateRows: { xs: headerHeight.xs + 'px', md: headerHeight.md + 'px' },
+            gridTemplateRows: { xs: `${headerHeight.xs}px`, md: `${headerHeight.md}px` },
             alignItems: 'center',
             columnGap: { xs: 1, sm: 2, lg: 3 },
             [desktopNav]: { gridTemplateColumns: 'auto auto 1fr auto' }

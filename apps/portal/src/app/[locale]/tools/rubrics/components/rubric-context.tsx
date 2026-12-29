@@ -47,7 +47,7 @@ export function useRubricField(fieldId: string) {
   };
 }
 
-const feedbackFields = ['greatJob', 'thinkAbout'] as const;
+export const feedbackFields = ['greatJob', 'thinkAbout'] as const;
 const emptyFeedback = { greatJob: '', thinkAbout: '' };
 
 export function useRubricFeedback() {
@@ -61,5 +61,5 @@ export function useRubricFeedback() {
       ...current,
       feedback: { ...(current.feedback ?? emptyFeedback), [field]: value }
     }));
-  return { feedback, feedbackFields, setFeedback };
+  return { feedback, setFeedback };
 }

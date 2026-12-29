@@ -1,5 +1,5 @@
 import { Locales } from '@lems/localization';
-import { normalizeQuery } from './portal-search-targets';
+import { normalizeQuery } from './search-query';
 
 const countryNames = Object.keys(Locales).map(
   locale => new Intl.DisplayNames(locale, { type: 'region' })
@@ -22,9 +22,9 @@ export function resolveTeamSearch(value: string, regions: string[]): TeamSearch 
         if (!alias) continue;
         const country = alias.toLowerCase();
         if (lower === country) return { region, term: '' };
-        if (lower.startsWith(country + ' '))
+        if (lower.startsWith(`${country} `))
           return { region, term: normalizeQuery(query.slice(country.length)) };
-        if (lower.endsWith(' ' + country))
+        if (lower.endsWith(` ${country}`))
           return { region, term: normalizeQuery(query.slice(0, -country.length)) };
       }
     }

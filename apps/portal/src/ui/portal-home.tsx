@@ -1,31 +1,27 @@
 'use client';
-import type { ElementType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Box, Container, IconButton, Stack, Typography } from '@mui/material';
-import Close from '@mui/icons-material/Close';
-import { colors, headerHeight } from './tokens';
+import { Box, Container, Stack, Typography } from '@mui/material';
+import { RecentTeamLink } from './recent-team-link';
+import { colors, contentHeight } from './tokens';
 import { Feedback } from './feedback';
 import { HomeEvents } from './home-events';
 import type { CatalogEvent } from './event-catalog';
 import { HomeLink } from './home-link';
 import { PortalFooter } from './portal-footer';
-import { teamHref } from './portal-search-targets';
-
-export type RecentTeam = { teamSlug: string; number: number; eventSlug: string };
+import type { RecentTeam } from './links';
 
 export interface PortalHomeProps {
-  linkComponent?: ElementType;
   search: ReactNode;
   season?: { slug: string; name: string } | null;
   events?: CatalogEvent[];
   error?: boolean;
   onRetry: () => void;
   recentTeam?: RecentTeam;
-  onForget?: () => void;
+  onForget: () => void;
 }
 
 export function PortalHome({
-  linkComponent: Link = 'a',
   search,
   season,
   events,
@@ -39,16 +35,13 @@ export function PortalHome({
   const actions = useTranslations('layouts.main.app-bar');
   const recentEvent =
     recentTeam && events?.find(e => e.status === 'active' && e.slug === recentTeam.eventSlug);
-  const nav = season ? '/events?season=' + encodeURIComponent(season.slug) : '/events';
+  const nav = season ? `/events?season=${encodeURIComponent(season.slug)}` : '/events';
   return (
     <Box
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: {
-          xs: 'calc(100dvh - ' + headerHeight.xs + 'px)',
-          md: 'calc(100dvh - ' + headerHeight.md + 'px)'
-        }
+        height: contentHeight
       }}
     >
       <Box
@@ -104,25 +97,7 @@ export function PortalHome({
             <Box sx={{ minWidth: 0 }}>
               {search}
               {recentTeam && recentEvent && (
-                <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mt: 0.5 }}>
-                  <HomeLink linkComponent={Link} href={teamHref(recentTeam.teamSlug, recentEvent)}>
-                    <span>
-                      {t.rich('back', {
-                        number: chunks => <bdi dir="ltr">#{chunks}</bdi>,
-                        numberValue: String(recentTeam.number)
-                      })}
-                    </span>
-                  </HomeLink>
-                  {onForget && (
-                    <IconButton
-                      onClick={onForget}
-                      aria-label={t('forget')}
-                      sx={{ width: 44, height: 44, color: 'inherit' }}
-                    >
-                      <Close fontSize="small" />
-                    </IconButton>
-                  )}
-                </Stack>
+                <RecentTeamLink team={recentTeam} event={recentEvent} onForget={onForget} />
               )}
             </Box>
           </Container>
@@ -159,9 +134,7 @@ export function PortalHome({
                 ? t.rich('season', { name: chunks => <bdi>{chunks}</bdi>, season: season.name })
                 : actions('events')}
             </Typography>
-            <HomeLink linkComponent={Link} href={nav}>
-              {t('all')}
-            </HomeLink>
+            <HomeLink href={nav}>{t('all')}</HomeLink>
           </Stack>
           {error && (
             <Feedback
@@ -171,7 +144,7 @@ export function PortalHome({
             />
           )}
           {events ? (
-            <HomeEvents events={events} linkComponent={Link} />
+            <HomeEvents events={events} />
           ) : (
             !error &&
             (season === null ? (
@@ -182,7 +155,7 @@ export function PortalHome({
           )}
         </Container>
       </Box>
-      <PortalFooter linkComponent={Link} />
+      <PortalFooter />
     </Box>
   );
 }

@@ -17,13 +17,12 @@ import { useToolEdition } from '../../hooks/use-tool-edition';
 import type { RubricDrafts } from '../hooks/use-rubric';
 import { useRubricLabel } from '../hooks/use-rubric-label';
 import { RubricRadioIcon } from './desktop/rubric-radio-icon';
-import { useRubricContext } from './rubric-context';
+import { feedbackFields, useRubricContext } from './rubric-context';
 import styles from './rubric-print.module.css';
 
 const categories = ['innovation-project', 'robot-design'] as const;
 type Category = (typeof categories)[number];
 const feedbackOrder = ['core-values', ...categories] as const;
-const feedbackFields = ['greatJob', 'thinkAbout'] as const;
 type Answer = { category: JudgingCategory; field: string; section?: string; text: string };
 type AnswerText = (category: JudgingCategory, field: string) => string | undefined;
 
@@ -122,7 +121,7 @@ export function RubricPrint() {
     const entry = entries.find(item => item.category === category && item.field === field);
     if (!entry) return;
     const index = extra.indexOf(entry);
-    return index < 0 ? entry.text : '[' + (index + 1) + ']';
+    return index < 0 ? entry.text : `[${index + 1}]`;
   };
 
   return (
@@ -180,7 +179,7 @@ function Heading({ category }: { category?: Category }) {
       </div>
       <div className={styles.guidance}>
         <strong>{t('print.instructions')}</strong>
-        {t('print.' + instructions)}
+        {t(`print.${instructions}`)}
       </div>
     </>
   );
@@ -318,7 +317,7 @@ function FeedbackSheet({ answer }: { answer: AnswerText }) {
                   style={{ backgroundColor: getRubricColors(edition, category).section }}
                 >
                   <strong>{getCategory(category)}</strong>
-                  {!future && <> · {t('prompts.' + category)}</>}
+                  {!future && <> · {t(`prompts.${category}`)}</>}
                 </th>
               </tr>
               <tr>

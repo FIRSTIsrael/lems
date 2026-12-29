@@ -3,7 +3,7 @@ import { Container } from '@mui/material';
 
 export interface PageContainerProps {
   children: ReactNode;
-  maxWidth?: 'md' | 'lg' | 'xl';
+  maxWidth?: 'md' | 'lg';
 }
 
 export function PageContainer({ children, maxWidth = 'lg' }: PageContainerProps) {
