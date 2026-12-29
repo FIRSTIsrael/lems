@@ -15,7 +15,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslations } from 'next-intl';
 import { DirectionalIcon } from '@lems/localization';
-import { controlHeight } from '../../../../ui/tokens';
+import { controlHeight } from '../../../../lib/tokens';
 import { useTimerDrag } from '../hooks/use-timer-drag';
 
 interface TimerControlsProps {

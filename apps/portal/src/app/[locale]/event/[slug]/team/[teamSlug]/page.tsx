@@ -6,10 +6,10 @@ import { useParams } from 'next/navigation';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
 import { usePathname } from '../../../../../../i18n/navigation';
 import { useEventVisit } from '../../components/event-visit';
-import { PageContainer } from '../../../../../../ui/page-container';
-import { TeamDay } from '../../../../../../ui/team-day';
-import type { TeamActivities } from '../../../../../../ui/team-day-plan';
-import { Feedback } from '../../../../../../ui/feedback';
+import { PageContainer } from '../../../../components/page-container';
+import { TeamDay } from './components/team-day';
+import type { TeamActivities } from '../../../../../../lib/team-day-plan';
+import { Feedback } from '../../../../components/feedback';
 import { useRememberTeam } from '../../../../hooks/use-recent-team';
 import { useRealtimeData } from '../../../../hooks/use-realtime-data';
 

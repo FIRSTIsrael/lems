@@ -7,8 +7,8 @@ import type {
   ScoreboardEntry,
   Team
 } from '@lems/types/api/portal';
-import { EventResults } from '../../../../../ui/event-results';
-import { ResultPanel, type ResultRequest } from '../../../../../ui/event-result-panel';
+import { EventResults } from './event-results';
+import { ResultPanel, type ResultRequest } from './event-result-panel';
 import { useRealtimeData } from '../../../hooks/use-realtime-data';
 
 interface EventResultsDataProps {

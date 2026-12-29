@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { useRouter } from '../../../i18n/navigation';
-import { PortalSearch, type PortalSearchProps } from '../../../ui/portal-search';
-import { minimumQueryLength, normalizeQuery } from '../../../ui/search-query';
+import { PortalSearch, type PortalSearchProps } from './portal-search';
+import { minimumQueryLength, normalizeQuery } from '../../../lib/search-query';
 
 type NavSearchProps = Pick<PortalSearchProps, 'size' | 'eventsFirst'>;
 

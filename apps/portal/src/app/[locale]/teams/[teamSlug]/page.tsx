@@ -5,10 +5,10 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useNow, useTranslations } from 'next-intl';
 import { Flag } from '@lems/shared/components/flag';
 import type { Season, TeamEventResult, TeamSummary } from '@lems/types/api/portal';
-import { Feedback } from '../../../../ui/feedback';
-import { PageContainer } from '../../../../ui/page-container';
-import { TeamProfile } from '../../../../ui/team-profile';
-import { selectTeamSeason } from '../../../../ui/team-season';
+import { Feedback } from '../../components/feedback';
+import { PageContainer } from '../../components/page-container';
+import { TeamProfile } from './components/team-profile';
+import { selectTeamSeason } from './team-season';
 import { liveEventOptions } from '../../hooks/use-realtime-data';
 import { useTeamDirectoryHref } from '../components/use-directory-return';
 

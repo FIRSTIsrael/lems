@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { PageContainer } from '../../../../ui/page-container';
-import { PageHeading } from '../../../../ui/page-heading';
+import { PageContainer } from '../../components/page-container';
+import { PageHeading } from '../../components/page-heading';
 import { MissionProvider } from './components/mission-context';
 import { ScoresheetPrint } from './components/scoresheet-print';
 import { ScoreFloater } from './components/score-floater';

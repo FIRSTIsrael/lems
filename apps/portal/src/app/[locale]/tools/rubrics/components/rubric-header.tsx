@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Stack } from '@mui/material';
-import { PageHeading } from '../../../../../ui/page-heading';
+import { PageHeading } from '../../../components/page-heading';
 import { EditionToggle } from '../../components/edition-toggle';
 import { ResetPractice } from '../../components/reset-practice';
 import { useRubricContext } from './rubric-context';

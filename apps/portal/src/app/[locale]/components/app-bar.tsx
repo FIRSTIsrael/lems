@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePathname } from '../../../i18n/navigation';
 import { localeCookie } from '../../../i18n/routing';
-import { PortalHeader } from '../../../ui/portal-header';
+import { PortalHeader } from './portal-header';
 import { NavSearch } from './nav-search';
 
 export function PortalAppBar({ children }: { children: ReactNode }) {

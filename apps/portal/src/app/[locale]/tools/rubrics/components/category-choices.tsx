@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useJudgingCategoryTranslations } from '@lems/localization';
 import { JUDGING_CATEGORIES } from '@lems/types/judging';
-import { ChoiceGroup } from '../../../../../ui/filter-controls';
+import { ChoiceGroup } from '../../../components/filter-controls';
 import { useToolEdition } from '../../hooks/use-tool-edition';
 import { useRubricContext } from './rubric-context';
 

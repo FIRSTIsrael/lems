@@ -2,13 +2,13 @@
 
 import { useNow } from 'next-intl';
 import type { EventDetails, EventDetailsDivision } from '@lems/types/api/portal';
-import { EventSchedule } from '../../../../../ui/event-schedule';
+import { EventSchedule } from './event-schedule';
 import {
   showsActivity,
   type ScheduleFilter,
   type ScheduleKind,
   type ScheduleSource
-} from '../../../../../ui/event-schedule-model';
+} from '../event-schedule-model';
 import { useDivisionData } from './use-division-data';
 
 interface Props {

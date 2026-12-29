@@ -1,6 +1,6 @@
 import { createTheme, Shadows } from '@mui/material/styles';
 import { Locales, Locale } from '@lems/localization';
-import { colors, controlHeight, radius, pageWidth } from './ui/tokens';
+import { colors, controlHeight, radius, pageWidth } from './lib/tokens';
 
 declare module '@mui/material/styles' {
   interface Palette {

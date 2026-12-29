@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { Edition } from '@lems/shared/edition';
-import { ChoiceGroup } from '../../../../ui/filter-controls';
+import { ChoiceGroup } from '../../components/filter-controls';
 import { useToolEdition } from '../hooks/use-tool-edition';
 
 export const EditionToggle: React.FC = () => {

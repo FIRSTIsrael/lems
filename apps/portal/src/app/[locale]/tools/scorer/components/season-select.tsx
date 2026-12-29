@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import useSWR from 'swr';
 import { Season } from '@lems/types/api/portal';
 import { DEFAULT_SCORESHEET_SEASON, SCORESHEET_SEASONS } from '@lems/shared/scoresheet';
-import { SeasonField } from '../../../../../ui/season-field';
+import { SeasonField } from '../../../components/season-field';
 import { useToolSeason } from '../hooks/use-tool-scoresheet';
 
 export const SeasonSelect: React.FC = () => {

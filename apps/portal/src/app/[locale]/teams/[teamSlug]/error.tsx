@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { GroupsOutlined } from '@mui/icons-material';
-import { ErrorPage, isNotFound, type RouteErrorProps } from '../../../../ui/error-page';
+import { ErrorPage, isNotFound, type RouteErrorProps } from '../../components/error-page';
 
 export default function TeamError({ error, retry }: RouteErrorProps) {
   const t = useTranslations('pages');

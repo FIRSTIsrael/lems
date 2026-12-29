@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import { useTranslations } from 'next-intl';
-import { controlHeight } from '../../../../ui/tokens';
+import { controlHeight } from '../../../../lib/tokens';
 
 interface ResetPracticeProps {
   tool: 'score' | 'rubrics';

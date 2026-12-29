@@ -5,18 +5,18 @@ import { useTranslations } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
 import type { EventDetails, EventSummary, Team } from '@lems/types/api/portal';
 import { Link, useRouter } from '../../../../i18n/navigation';
-import { eventPath } from '../../../../ui/links';
-import { Feedback } from '../../../../ui/feedback';
-import { PageContainer } from '../../../../ui/page-container';
-import { EventFrame } from '../../../../ui/event-frame';
-import { EventPitMaps } from '../../../../ui/event-pit-maps';
+import { eventPath } from '../../../../lib/links';
+import { Feedback } from '../../components/feedback';
+import { PageContainer } from '../../components/page-container';
+import { EventFrame } from './components/event-frame';
+import { EventPitMaps } from './components/event-pit-maps';
 import {
   eventHref,
   eventView,
   resolveTeamFilter,
   type EventView,
   type Registration
-} from '../../../../ui/event-view';
+} from './event-view';
 import { useRecentTeam } from '../../hooks/use-recent-team';
 import { useRealtimeData } from '../../hooks/use-realtime-data';
 import { EventLocationCard } from './components/event-location-card';

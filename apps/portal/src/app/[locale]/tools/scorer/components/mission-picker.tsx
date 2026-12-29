@@ -6,7 +6,7 @@ import { CheckCircle, ErrorOutlined } from '@mui/icons-material';
 import { useTranslations } from 'next-intl';
 import { useScoresheetMissionTranslations } from '@lems/localization';
 import type { MissionSchema } from '@lems/shared/scoresheet';
-import { controlHeight } from '../../../../../ui/tokens';
+import { controlHeight } from '../../../../../lib/tokens';
 import { useToolScoresheet } from '../hooks/use-tool-scoresheet';
 import { useMissionContext } from './mission-context';
 
