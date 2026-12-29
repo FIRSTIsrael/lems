@@ -9,14 +9,15 @@ import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/a
 import { Link } from '../../../../../../../i18n/navigation';
 import { clockFormat, dateFormat } from '../../../../../../../lib/date-format';
 import { colors } from '../../../../../../../lib/tokens';
-import { TeamDayScore } from './team-day-score';
-import { TeamDayPrint } from './team-day-print';
 import { CopyLink } from '../../../../../components/copy-link';
 import { Feedback } from '../../../../../components/feedback';
 import { eventPath, teamHref } from '../../../../../../../lib/links';
 import { TeamIdentity } from '../../../../../components/team-identity';
-import { NextActivity, TeamTimeline } from './team-day-schedule';
 import { planTeamDay, type TeamActivities } from '../../../../../../../lib/team-day-plan';
+import { TeamTimeline } from './schedule/team-timeline';
+import { NextActivity } from './schedule/next-activity';
+import { TeamDayPrint } from './team-day-print';
+import { TeamDayScore } from './team-day-score';
 
 export interface TeamDayProps {
   details: TeamAtEventData;

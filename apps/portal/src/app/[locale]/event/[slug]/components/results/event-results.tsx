@@ -5,13 +5,9 @@ import { useTranslations } from 'next-intl';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
-import {
-  EmptyResults,
-  type Division,
-  type ResultRequest,
-  type ResultTeam
-} from './event-result-panel';
 import { controlHeight } from '../../../../../../lib/tokens';
+import { EmptyResults } from './empty-results';
+import type { Division, ResultRequest, ResultTeam } from './result-request';
 
 export interface EventResultsProps {
   eventSlug: string;

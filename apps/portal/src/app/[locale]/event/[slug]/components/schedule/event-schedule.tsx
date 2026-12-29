@@ -14,10 +14,10 @@ import {
   type ScheduleFilter,
   type ScheduleSource
 } from '../../event-schedule-model';
-import { Activity } from './event-schedule-activity';
 import { Feedback } from '../../../../components/feedback';
-import { PracticeSchedule } from './practice-schedule';
 import { controlHeight } from '../../../../../../lib/tokens';
+import { Activity } from './event-schedule-activity';
+import { PracticeSchedule } from './practice-schedule';
 
 interface ScheduleProps {
   event: Pick<EventDetails, 'slug' | 'timezone' | 'startDate' | 'endDate'>;

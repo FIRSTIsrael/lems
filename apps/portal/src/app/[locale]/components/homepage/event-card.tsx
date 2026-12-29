@@ -5,48 +5,8 @@ import { eventPath } from '../../../../lib/links';
 import type { CatalogEvent } from '../../../../lib/event-catalog';
 import { colors } from '../../../../lib/tokens';
 import { HomeLink } from '../home-link';
-
-export function EventInfo({
-  event,
-  country,
-  showEdition = true
-}: {
-  event: CatalogEvent;
-  country?: string;
-  showEdition?: boolean;
-}) {
-  const t = useTranslations('pages.index.home');
-  const labels = useTranslations('pages.index.events');
-  const edition = useTranslations('shared.edition');
-  return (
-    <>
-      {(event.location || country) && (
-        <>
-          {event.location && <bdi>{event.location}</bdi>}
-          {event.location && country && ', '}
-          {country && <bdi>{country}</bdi>}
-          {' · '}
-        </>
-      )}
-      {t('teams', { count: event.teamsRegistered })}
-      {!event.official && <> · {labels('unofficial-event')}</>}
-      {showEdition && event.futureEdition && <> · {edition('future')}</>}
-    </>
-  );
-}
-
-export function EventDate({ event, compact = false }: { event: CatalogEvent; compact?: boolean }) {
-  const locale = useLocale();
-  const start = new Date(event.startDate);
-  const end = new Date(event.endDate);
-  const format = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: compact ? undefined : 'numeric',
-    timeZone: event.timezone
-  });
-  return <bdi>{format.formatRange(start, end)}</bdi>;
-}
+import { EventDate } from './event-date';
+import { EventInfo } from './event-info';
 
 function EventWeekday({ event }: { event: CatalogEvent }) {
   const locale = useLocale();

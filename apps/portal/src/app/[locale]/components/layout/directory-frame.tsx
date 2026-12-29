@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Container, Stack, Typography } from '@mui/material';
-import { PortalFooter } from './portal-footer';
 import { contentHeight } from '../../../../lib/tokens';
+import { PortalFooter } from './portal-footer';
 
 interface DirectoryFrameProps {
   title: string;

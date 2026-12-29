@@ -1,7 +1,7 @@
 import type { EventDetailsDivision, EventSummary, Team } from '@lems/types/api/portal';
-import type { ScheduleFilter } from './event-schedule-model';
 import { eventPath } from '../../../../lib/links';
 import { normalizeQuery } from '../../../../lib/search-query';
+import type { ScheduleFilter } from './event-schedule-model';
 
 export interface Registration {
   team: Team;

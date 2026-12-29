@@ -3,8 +3,8 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import type { EventSummary, Season } from '@lems/types/api/portal';
-import { EventDirectory } from './components/event-directory';
 import { liveEventOptions } from '../hooks/use-realtime-data';
+import { EventDirectory } from './components/event-directory';
 
 export default function EventsPage() {
   const router = useRouter();

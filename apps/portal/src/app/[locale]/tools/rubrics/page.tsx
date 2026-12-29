@@ -7,7 +7,7 @@ import { MobileRubricForm } from './components/mobile/rubric-form';
 import { RubricProvider } from './components/rubric-context';
 import { JudgingTimer } from './components/judging-timer';
 import { RubricHeader } from './components/rubric-header';
-import { RubricPrint } from './components/rubric-print';
+import { RubricPrint } from './components/print/rubric-print';
 
 export default function RubricsPage() {
   return (

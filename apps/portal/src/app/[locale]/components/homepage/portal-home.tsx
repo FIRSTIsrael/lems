@@ -2,14 +2,14 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Container, Stack, Typography } from '@mui/material';
-import { RecentTeamLink } from './recent-team-link';
 import { colors, contentHeight } from '../../../../lib/tokens';
 import { Feedback } from '../feedback';
-import { HomeEvents } from './home-events';
 import type { CatalogEvent } from '../../../../lib/event-catalog';
 import { HomeLink } from '../home-link';
 import { PortalFooter } from '../layout/portal-footer';
 import type { RecentTeam } from '../../../../lib/links';
+import { HomeEvents } from './home-events';
+import { RecentTeamLink } from './recent-team-link';
 
 export interface PortalHomeProps {
   search: ReactNode;

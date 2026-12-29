@@ -1,0 +1,31 @@
+import { useTranslations } from 'next-intl';
+import type { CatalogEvent } from '../../../../lib/event-catalog';
+
+export function EventInfo({
+  event,
+  country,
+  showEdition = true
+}: {
+  event: CatalogEvent;
+  country?: string;
+  showEdition?: boolean;
+}) {
+  const t = useTranslations('pages.index.home');
+  const labels = useTranslations('pages.index.events');
+  const edition = useTranslations('shared.edition');
+  return (
+    <>
+      {(event.location || country) && (
+        <>
+          {event.location && <bdi>{event.location}</bdi>}
+          {event.location && country && ', '}
+          {country && <bdi>{country}</bdi>}
+          {' · '}
+        </>
+      )}
+      {t('teams', { count: event.teamsRegistered })}
+      {!event.official && <> · {labels('unofficial-event')}</>}
+      {showEdition && event.futureEdition && <> · {edition('future')}</>}
+    </>
+  );
+}

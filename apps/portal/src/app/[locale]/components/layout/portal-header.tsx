@@ -1,13 +1,14 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Box, Button, Container, IconButton, Menu, MenuItem, Stack } from '@mui/material';
-import Language from '@mui/icons-material/Language';
 import MenuRounded from '@mui/icons-material/MenuRounded';
-import { Locales, type Locale } from '@lems/localization';
+import type { Locale } from '@lems/localization';
 import { Link } from '../../../../i18n/navigation';
 import { colors, controlHeight, headerHeight } from '../../../../lib/tokens';
+import { LanguageMenu } from './language-menu';
+import { menuItem } from './menu-styles';
 
 const destinations = [
   { key: 'events', href: '/events' },
@@ -17,71 +18,6 @@ const destinations = [
 ] as const;
 
 const desktopNav = '@media (min-width:1100px)';
-const menuItem = {
-  color: 'text.primary',
-  '&.Mui-selected': { fontWeight: 700, bgcolor: colors.surface },
-  '&:hover, &.Mui-selected:hover': { bgcolor: 'action.focus' },
-  '&.Mui-focusVisible, &.Mui-selected.Mui-focusVisible': {
-    bgcolor: colors.surface,
-    outline: '2px solid currentColor',
-    outlineOffset: -2
-  }
-};
-
-function LanguageMenu({ onChange }: { onChange: (locale: Locale) => void }) {
-  const locale = useLocale() as Locale;
-  const t = useTranslations('layouts.main.app-bar');
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const id = useId();
-  return (
-    <>
-      <Button
-        color="inherit"
-        startIcon={<Language />}
-        aria-label={`${t('language')} - ${Locales[locale].displayName}`}
-        aria-haspopup="menu"
-        aria-expanded={!!anchor}
-        aria-controls={anchor ? id : undefined}
-        onClick={e => setAnchor(e.currentTarget)}
-        sx={{
-          minWidth: controlHeight,
-          fontWeight: 400,
-          fontSize: '1rem',
-          '& .MuiButton-startIcon': { m: 0 },
-          gap: 0.75
-        }}
-      >
-        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-          {Locales[locale].displayName}
-        </Box>
-      </Button>
-      <Menu
-        anchorEl={anchor}
-        open={!!anchor}
-        onClose={() => setAnchor(null)}
-        slotProps={{ list: { id, 'aria-label': t('language') } }}
-      >
-        {(Object.keys(Locales) as Locale[]).map(key => (
-          <MenuItem
-            key={key}
-            selected={key === locale}
-            role="menuitemradio"
-            aria-checked={key === locale}
-            sx={{ ...menuItem, minWidth: 144 }}
-            onClick={() => {
-              setAnchor(null);
-              if (locale !== key) onChange(key);
-            }}
-          >
-            <span lang={key} dir={Locales[key].direction}>
-              {Locales[key].displayName}
-            </span>
-          </MenuItem>
-        ))}
-      </Menu>
-    </>
-  );
-}
 
 export interface PortalHeaderProps {
   pathname: string;

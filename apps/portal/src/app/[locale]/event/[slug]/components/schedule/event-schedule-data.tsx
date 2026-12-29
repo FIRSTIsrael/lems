@@ -2,7 +2,6 @@
 
 import { useNow } from 'next-intl';
 import type { EventDetails, EventDetailsDivision } from '@lems/types/api/portal';
-import { EventSchedule } from './event-schedule';
 import {
   showsActivity,
   type ScheduleFilter,
@@ -10,6 +9,7 @@ import {
   type ScheduleSource
 } from '../../event-schedule-model';
 import { useDivisionData } from '../use-division-data';
+import { EventSchedule } from './event-schedule';
 
 interface Props {
   event: EventDetails;

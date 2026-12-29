@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useTranslations } from 'next-intl';
 import { Autocomplete, Box, Typography } from '@mui/material';
-import { SearchInput } from './search-input';
 import { eventPath, teamHref, type TodayEvent } from '../../../../lib/links';
 import { minimumQueryLength, normalizeQuery } from '../../../../lib/search-query';
-import { Highlight } from './highlight';
 import { TeamIdentity } from '../team-identity';
 import { controlHeight } from '../../../../lib/tokens';
+import { Highlight } from './highlight';
+import { SearchInput } from './search-input';
 
 interface PortalSearchResult {
   type: 'team' | 'event';

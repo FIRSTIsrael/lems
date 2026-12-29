@@ -1,17 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Box, Button, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import type { Season } from '@lems/types/api/portal';
-import { eventPath } from '../../../../lib/links';
-import { EventCard, EventDate, EventInfo } from '../../components/homepage/event-card';
 import { groupByPeriod, type CatalogEvent } from '../../../../lib/event-catalog';
 import { Feedback } from '../../components/feedback';
-import { HomeLink } from '../../components/home-link';
 import { DirectoryFrame } from '../../components/layout/directory-frame';
 import { SeasonField } from '../../components/season-field';
+import { EventList } from './event-list';
 
 type SeasonOption = Pick<Season, 'slug' | 'name'>;
 
@@ -23,100 +20,6 @@ export interface EventDirectoryProps {
   error?: boolean;
   onRetry: () => void;
   onSeasonChange: (slug: string) => void;
-}
-
-function PastEvent({ event, country }: { event: CatalogEvent; country?: string }) {
-  const t = useTranslations('pages.index.home');
-  const href = eventPath(event.slug);
-  return (
-    <Box
-      component="li"
-      sx={{
-        display: 'grid',
-        position: 'relative',
-        isolation: 'isolate',
-        alignItems: 'center',
-        gridTemplateColumns: 'minmax(0,1fr) auto',
-        columnGap: 2,
-        rowGap: 0.75,
-        borderBlockStart: '1px solid',
-        borderColor: 'divider',
-        py: { xs: 1.5, sm: 2.5 },
-        overflowWrap: 'anywhere',
-        '@media (min-width:720px)': {
-          gridTemplateColumns: 'minmax(0,1fr) minmax(0,25%) minmax(0,20%)',
-          columnGap: 3
-        }
-      }}
-    >
-      <Box
-        sx={{ gridColumn: { xs: '1 / -1' }, '@media (min-width:720px)': { gridColumn: 'auto' } }}
-      >
-        <Typography
-          component="p"
-          sx={{ fontWeight: 500, fontSize: { xs: '1.125rem', md: '1.25rem' } }}
-        >
-          <bdi>{event.name}</bdi>
-        </Typography>
-        <Typography
-          color="text.secondary"
-          sx={{ mt: 0.25, fontSize: { xs: '0.9375rem', md: '1rem' } }}
-        >
-          <EventInfo event={event} country={country} />
-        </Typography>
-      </Box>
-      <Typography component="span" sx={{ fontSize: { xs: '0.9375rem', md: '1rem' } }}>
-        <EventDate event={event} />
-      </Typography>
-      <Box sx={{ justifySelf: 'end', maxWidth: '100%' }}>
-        <HomeLink href={event.published ? `${href}?tab=1` : href} context={event.name} stretch>
-          {t(event.published ? 'viewResults' : 'open')}
-        </HomeLink>
-      </Box>
-    </Box>
-  );
-}
-
-function EventList({ items, past = false }: { items: CatalogEvent[]; past?: boolean }) {
-  const t = useTranslations('pages.events');
-  const locale = useLocale();
-  const countries = new Intl.DisplayNames(locale, { type: 'region' });
-  const [limit, setLimit] = useState(6);
-  const Item = past ? PastEvent : EventCard;
-  return (
-    <>
-      <Box
-        component="ul"
-        sx={{
-          m: 0,
-          p: 0,
-          listStyle: 'none',
-          ...(past
-            ? { borderBottom: 1, borderColor: 'divider' }
-            : {
-                display: 'grid',
-                gap: { xs: 2, md: 3 },
-                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 328px), 1fr))'
-              })
-        }}
-      >
-        {items.slice(0, limit).map(event => (
-          <Item
-            key={event.slug}
-            event={event}
-            country={/^[A-Z]{2}$/.test(event.region) ? countries.of(event.region) : event.region}
-          />
-        ))}
-      </Box>
-      {items.length > limit && (
-        <Box sx={{ textAlign: 'center', mt: 3 }}>
-          <Button variant="outlined" color="inherit" onClick={() => setLimit(limit + 6)}>
-            {t(past ? 'morePast' : 'more')}
-          </Button>
-        </Box>
-      )}
-    </>
-  );
 }
 
 export function EventDirectory({

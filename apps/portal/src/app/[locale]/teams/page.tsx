@@ -4,11 +4,11 @@ import { startTransition, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 import type { Team } from '@lems/types/api/portal';
-import { TeamDirectory } from './components/team-directory';
 import { minimumQueryLength, normalizeQuery } from '../../../lib/search-query';
-import { resolveTeamSearch } from './team-search';
 import { liveEventOptions } from '../hooks/use-realtime-data';
 import { useRecentTeam } from '../hooks/use-recent-team';
+import { resolveTeamSearch } from './team-search';
+import { TeamDirectory } from './components/team-directory';
 import { useDirectoryReturn } from './components/use-directory-return';
 
 interface TeamPage {

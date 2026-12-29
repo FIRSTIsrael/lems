@@ -7,10 +7,10 @@ import { Flag } from '@lems/shared/components/flag';
 import type { Season, TeamEventResult, TeamSummary } from '@lems/types/api/portal';
 import { Feedback } from '../../components/feedback';
 import { PageContainer } from '../../components/layout/page-container';
-import { TeamProfile } from './components/team-profile';
-import { selectTeamSeason } from './team-season';
 import { liveEventOptions } from '../../hooks/use-realtime-data';
 import { useTeamDirectoryHref } from '../components/use-directory-return';
+import { TeamProfile } from './components/team-profile';
+import { selectTeamSeason } from './team-season';
 
 const profileOptions = { ...liveEventOptions, refreshInterval: 300_000 };
 
