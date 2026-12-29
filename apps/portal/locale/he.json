@@ -39,6 +39,7 @@
         "stale": "לא הצלחנו לרענן את רשימת האירועים. מוצג העדכון האחרון.",
         "back": "חזרה לקבוצה <number>{numberValue}</number>",
         "forget": "הסרת הקיצור לקבוצה",
+        "privacy": "מדיניות פרטיות",
         "resources": "אתר התוכנית",
         "source": "קוד המקור ב-GitHub",
         "teams": "{count, plural, one {קבוצה אחת} other {# קבוצות}}"

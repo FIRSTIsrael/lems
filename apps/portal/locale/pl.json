@@ -39,6 +39,7 @@
         "stale": "Nie udało się odświeżyć listy zawodów. Widzisz ostatnią dostępną wersję.",
         "back": "Wróć do drużyny <number>{numberValue}</number>",
         "forget": "Usuń skrót do drużyny",
+        "privacy": "Polityka prywatności",
         "resources": "Strona programu",
         "source": "Kod źródłowy na GitHubie",
         "teams": "{count, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}"

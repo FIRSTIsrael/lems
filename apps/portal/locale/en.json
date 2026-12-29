@@ -39,6 +39,7 @@
         "stale": "We couldn’t refresh the events. You’re seeing the last update.",
         "back": "Back to team <number>{numberValue}</number>",
         "forget": "Remove team shortcut",
+        "privacy": "Privacy policy",
         "resources": "Program website",
         "source": "Source on GitHub",
         "teams": "{count, plural, one {# team} other {# teams}}"
