@@ -18,13 +18,8 @@ import {
   Typography
 } from '@mui/material';
 import { Flag } from '@lems/shared';
-import {
-  formatDuration,
-  RoomState,
-  RoundRow,
-  RoundStatus,
-  useJudgingStatus
-} from '../judging-status-context';
+import { formatDuration, RoomState, useJudgingStatus } from '../judging-status-context';
+import type { Room } from '../graphql/types';
 import type { JudgingSession } from '../graphql';
 import { Countdown } from '../../../../../../../../lib/time/countdown';
 import { ReadinessSteps } from './readiness-steps';
@@ -37,6 +32,7 @@ export const ROOM_STATE_COLORS: Record<
   overtime: 'error',
   waiting: 'info',
   late: 'error',
+  'not-arrived': 'warning',
   done: 'success',
   empty: 'default'
 };
@@ -48,45 +44,39 @@ const paletteColor = (state: RoomState) => {
 
 const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
-/** Fixed widths shared by every round table so their columns line up; the team column takes the rest */
+/** Fixed widths shared by both tables so their columns line up; the team column takes the rest */
 const COLUMNS = [
   { key: 'room', width: '12%' },
+  { key: 'session', width: 80 },
   { key: 'team', width: 'auto' },
   { key: 'status', width: 130 },
   { key: 'time', width: 210 },
-  { key: 'readiness', width: 240 }
+  { key: 'readiness', width: 200 }
 ] as const;
 
-interface RoundTableProps {
-  title: string;
-  round: RoundStatus;
-  action?: React.ReactNode;
+export interface RoomsTableRow {
+  room: Room;
+  session: JudgingSession | null;
+  state: RoomState;
 }
 
-export const RoundTable: React.FC<RoundTableProps> = ({ title, round, action }) => {
+interface RoomsTableProps {
+  title: string;
+  rows: RoomsTableRow[];
+  /** Shown in place of the session when a room has nothing to display */
+  emptyLabel: (row: RoomsTableRow) => string;
+}
+
+export const RoomsTable: React.FC<RoomsTableProps> = ({ title, rows, emptyLabel }) => {
   const t = useTranslations('pages.judging-status');
 
   return (
     <Paper sx={{ overflow: 'hidden' }}>
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{ alignItems: 'center', justifyContent: 'space-between', px: 2.5, py: 2 }}
-      >
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          {title}
-        </Typography>
-        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-          {round.scheduledTime && (
-            <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>
-              {dayjs(round.scheduledTime).format('HH:mm')}
-            </Typography>
-          )}
-          {action}
-        </Stack>
-      </Stack>
+      <Typography variant="h6" sx={{ fontWeight: 700, px: 2.5, py: 2 }}>
+        {title}
+      </Typography>
       <TableContainer>
-        <Table sx={{ tableLayout: 'fixed', minWidth: 900 }}>
+        <Table size="small" sx={{ tableLayout: 'fixed', minWidth: 900 }}>
           <colgroup>
             {COLUMNS.map(({ key, width }) => (
               <col key={key} style={{ width }} />
@@ -102,8 +92,8 @@ export const RoundTable: React.FC<RoundTableProps> = ({ title, round, action }) 
             </TableRow>
           </TableHead>
           <TableBody>
-            {round.rows.map(row => (
-              <RoundTableRow key={row.room.id} row={row} />
+            {rows.map(row => (
+              <RoomsTableRowView key={row.room.id} row={row} emptyLabel={emptyLabel(row)} />
             ))}
           </TableBody>
         </Table>
@@ -112,7 +102,10 @@ export const RoundTable: React.FC<RoundTableProps> = ({ title, round, action }) 
   );
 };
 
-const RoundTableRow: React.FC<{ row: RoundRow }> = ({ row }) => {
+const RoomsTableRowView: React.FC<{ row: RoomsTableRow; emptyLabel: string }> = ({
+  row,
+  emptyLabel
+}) => {
   const t = useTranslations('pages.judging-status');
   const { room, session, state } = row;
 
@@ -129,6 +122,9 @@ const RoundTableRow: React.FC<{ row: RoundRow }> = ({ row }) => {
       <TableCell sx={{ fontWeight: 700, ...ellipsis }}>{room.name}</TableCell>
       {session?.team ? (
         <>
+          <TableCell sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+            #{session.number}
+          </TableCell>
           <TableCell>
             <TeamCell team={session.team} />
           </TableCell>
@@ -137,19 +133,21 @@ const RoundTableRow: React.FC<{ row: RoundRow }> = ({ row }) => {
               size="small"
               label={t(`room-state.${state}`)}
               color={ROOM_STATE_COLORS[state]}
-              sx={{ fontWeight: 700 }}
+              sx={{ fontWeight: 700, width: '100%', maxWidth: 110 }}
             />
           </TableCell>
           <TableCell>
             <TimeCell session={session} state={state} />
           </TableCell>
           <TableCell>
-            {session.status === 'not-started' && <ReadinessSteps session={session} />}
+            {session.status === 'not-started' && session.team.arrived && (
+              <ReadinessSteps session={session} />
+            )}
           </TableCell>
         </>
       ) : (
-        <TableCell colSpan={4} sx={{ color: 'text.disabled' }}>
-          —
+        <TableCell colSpan={COLUMNS.length - 1} sx={{ color: 'text.secondary', fontWeight: 600 }}>
+          {emptyLabel}
         </TableCell>
       )}
     </TableRow>
@@ -251,6 +249,15 @@ const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ ses
   }
 
   const isLate = dayjs(session.scheduledTime).isBefore(now);
+  // Don't count down past the scheduled time for a team that isn't here - it's not late, just absent
+  if (state === 'not-arrived' && isLate) {
+    return (
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {t('scheduled-at', { time: dayjs(session.scheduledTime).format('HH:mm') })}
+      </Typography>
+    );
+  }
+
   return (
     <Stack spacing={0.25}>
       <TimerValue color={color}>

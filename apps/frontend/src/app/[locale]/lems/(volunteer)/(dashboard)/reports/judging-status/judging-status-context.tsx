@@ -1,31 +1,21 @@
 'use client';
 
 import dayjs, { Dayjs } from 'dayjs';
-import { createContext, useCallback, useContext, useMemo, useState, ReactNode } from 'react';
+import { createContext, useContext, useMemo, ReactNode } from 'react';
 import { useTime } from '../../../../../../../lib/time/hooks';
 import type { QueryData, JudgingSession, Room } from './graphql/types';
 
-export type RoomState = 'in-session' | 'overtime' | 'waiting' | 'late' | 'done' | 'empty';
+export type RoomState =
+  'in-session' | 'overtime' | 'waiting' | 'late' | 'not-arrived' | 'done' | 'empty';
 
 export interface RoomStatus {
   room: Room;
   state: RoomState;
   current: JudgingSession | null;
   upNext: JudgingSession | null;
+  upNextState: RoomState;
   completedCount: number;
   totalCount: number;
-}
-
-export interface RoundRow {
-  room: Room;
-  session: JudgingSession | null;
-  state: RoomState;
-}
-
-export interface RoundStatus {
-  number: number;
-  scheduledTime: string | null;
-  rows: RoundRow[];
 }
 
 export interface JudgingStatusSummary {
@@ -39,12 +29,6 @@ export interface JudgingStatusSummary {
 
 export interface JudgingStatusContextType {
   rooms: RoomStatus[];
-  currentRound: RoundStatus | null;
-  nextRound: RoundStatus | null;
-  canSkipRound: boolean;
-  skipRound: () => void;
-  canGoBack: boolean;
-  goBackRound: () => void;
   summary: JudgingStatusSummary;
   sessionLength: number;
   now: Dayjs;
@@ -56,42 +40,16 @@ function getSessionState(session: JudgingSession, sessionLength: number, now: Da
     const elapsed = session.startTime ? now.diff(dayjs(session.startTime), 'second') : 0;
     return elapsed > sessionLength ? 'overtime' : 'in-session';
   }
+  // A team that never arrived can't be judged, so its session is never considered late
+  if (!session.team?.arrived) return 'not-arrived';
   return now.isAfter(dayjs(session.scheduledTime)) ? 'late' : 'waiting';
-}
-
-function getRound(
-  number: number | undefined,
-  rooms: Room[],
-  sessions: JudgingSession[],
-  sessionLength: number,
-  now: Dayjs
-): RoundStatus | null {
-  if (number === undefined) return null;
-
-  const rows = rooms.map(room => {
-    const session =
-      sessions.find(s => s.room.id === room.id && s.number === number && s.team) ?? null;
-    return {
-      room,
-      session,
-      state: session ? getSessionState(session, sessionLength, now) : ('empty' as const)
-    };
-  });
-
-  const scheduledTime =
-    rows
-      .flatMap(row => (row.session ? [row.session.scheduledTime] : []))
-      .sort((a, b) => dayjs(a).diff(dayjs(b)))[0] ?? null;
-
-  return { number, scheduledTime, rows };
 }
 
 function getRoomStatus(
   room: Room,
   roomSessions: JudgingSession[],
   sessionLength: number,
-  now: Dayjs,
-  skippedThrough: number
+  now: Dayjs
 ): RoomStatus {
   const sessions = roomSessions
     .filter(session => session.team)
@@ -100,11 +58,9 @@ function getRoomStatus(
   const completedCount = sessions.filter(s => s.status === 'completed').length;
   const active = sessions.find(s => s.status === 'in-progress') ?? null;
 
-  // Sessions scheduled before the last started/completed one, or in a manually skipped round, are ignored
+  // Sessions scheduled before the last started/completed one were skipped, so ignore them
   const lastHandledIndex = sessions.findLastIndex(s => s.status !== 'not-started');
-  const pending = sessions
-    .slice(lastHandledIndex + 1)
-    .filter(s => s.status === 'not-started' && s.number > skippedThrough);
+  const pending = sessions.slice(lastHandledIndex + 1).filter(s => s.status === 'not-started');
 
   const current = active ?? pending[0] ?? null;
   const upNext = (active ? pending[0] : pending[1]) ?? null;
@@ -116,46 +72,31 @@ function getRoomStatus(
         ? getSessionState(current, sessionLength, now)
         : 'done';
 
-  return { room, state, current, upNext, completedCount, totalCount: sessions.length };
+  return {
+    room,
+    state,
+    current,
+    upNext,
+    upNextState: upNext ? getSessionState(upNext, sessionLength, now) : 'empty',
+    completedCount,
+    totalCount: sessions.length
+  };
 }
 
-function parseJudgingStatus(
-  queryData: QueryData,
-  now: Dayjs,
-  skippedThrough: number
-): Omit<JudgingStatusContextType, 'skipRound' | 'goBackRound'> & {
-  backSkippedThrough: number | null;
-} {
+function parseJudgingStatus(queryData: QueryData, now: Dayjs): JudgingStatusContextType {
   const sessions = queryData?.division?.judging.sessions ?? [];
   const sessionLength = queryData?.division?.judging.sessionLength ?? 0;
 
-  const sortedRooms = [...(queryData?.division?.rooms ?? [])].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { numeric: true })
-  );
-  const rooms = sortedRooms.map(room =>
-    getRoomStatus(
-      room,
-      sessions.filter(s => s.room.id === room.id),
-      sessionLength,
-      now,
-      skippedThrough
-    )
-  );
-
-  // The current round is the earliest round any room is still working on
-  const roundNumbers = [...new Set(sessions.filter(s => s.team).map(s => s.number))].sort(
-    (a, b) => a - b
-  );
-  const activeNumbers = rooms.flatMap(r => (r.current ? [r.current.number] : []));
-  const currentIndex = activeNumbers.length ? roundNumbers.indexOf(Math.min(...activeNumbers)) : -1;
-  const currentRound =
-    currentIndex < 0
-      ? null
-      : getRound(roundNumbers[currentIndex], sortedRooms, sessions, sessionLength, now);
-  const nextRound =
-    currentIndex < 0
-      ? null
-      : getRound(roundNumbers[currentIndex + 1], sortedRooms, sessions, sessionLength, now);
+  const rooms = [...(queryData?.division?.rooms ?? [])]
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    .map(room =>
+      getRoomStatus(
+        room,
+        sessions.filter(s => s.room.id === room.id),
+        sessionLength,
+        now
+      )
+    );
 
   const deltas = sessions
     .filter(s => s.status !== 'not-started' && typeof s.startDelta === 'number')
@@ -174,34 +115,8 @@ function parseJudgingStatus(
       : null
   };
 
-  // A round can be skipped once nothing in it is running, leaving only teams that haven't started
-  const canSkipRound =
-    !!currentRound &&
-    !!nextRound &&
-    !currentRound.rows.some(row => row.session?.status === 'in-progress');
-
-  // Going back is possible when the round right before the current one was skipped manually
-  const previousIndex = (currentIndex < 0 ? roundNumbers.length : currentIndex) - 1;
-  const previousNumber = roundNumbers[previousIndex];
-  const backSkippedThrough =
-    previousNumber !== undefined && skippedThrough >= previousNumber
-      ? (roundNumbers[previousIndex - 1] ?? 0)
-      : null;
-
-  return {
-    rooms,
-    currentRound,
-    nextRound,
-    canSkipRound,
-    canGoBack: backSkippedThrough !== null,
-    backSkippedThrough,
-    summary,
-    sessionLength,
-    now
-  };
+  return { rooms, summary, sessionLength, now };
 }
-
-const skipStorageKey = (divisionId: string) => `judging-status:skipped-through:${divisionId}`;
 
 const JudgingStatusContext = createContext<JudgingStatusContextType | null>(null);
 
@@ -212,38 +127,7 @@ interface JudgingStatusProviderProps {
 
 export function JudgingStatusProvider({ children, data }: JudgingStatusProviderProps) {
   const now = useTime({ interval: 1000 });
-  const divisionId = data?.division?.id ?? '';
-  const [skippedThrough, setSkippedThrough] = useState(() =>
-    typeof window === 'undefined'
-      ? 0
-      : Number(window.localStorage.getItem(skipStorageKey(divisionId))) || 0
-  );
-
-  const parsed = useMemo(
-    () => parseJudgingStatus(data, now, skippedThrough),
-    [data, now, skippedThrough]
-  );
-
-  const updateSkippedThrough = useCallback(
-    (round: number) => {
-      window.localStorage.setItem(skipStorageKey(divisionId), String(round));
-      setSkippedThrough(round);
-    },
-    [divisionId]
-  );
-
-  const value = useMemo(() => {
-    const { backSkippedThrough, ...rest } = parsed;
-    return {
-      ...rest,
-      skipRound: () => {
-        if (rest.currentRound) updateSkippedThrough(rest.currentRound.number);
-      },
-      goBackRound: () => {
-        if (backSkippedThrough !== null) updateSkippedThrough(backSkippedThrough);
-      }
-    };
-  }, [parsed, updateSkippedThrough]);
+  const value = useMemo(() => parseJudgingStatus(data, now), [data, now]);
 
   return <JudgingStatusContext.Provider value={value}>{children}</JudgingStatusContext.Provider>;
 }
