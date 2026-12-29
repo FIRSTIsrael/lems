@@ -868,7 +868,6 @@
     },
     "judging-status": {
       "page-title": "מצב השיפוט",
-      "room": "חדר {name}",
       "summary": {
         "time": "שעה",
         "in-session": "חדרים בשיפוט",
@@ -899,13 +898,21 @@
       "scheduled-at": "מתוכנן לשעה {time}",
       "delta-late": "איחור של {duration}",
       "delta-early": "מוקדם ב-{duration}",
-      "up-next": "הבא בתור",
-      "no-more": "אין מפגשים נוספים בחדר",
+      "current-round": "סבב נוכחי · מפגש {number}",
+      "next-round": "הסבב הבא · מפגש {number}",
+      "no-next-round": "אין מפגשים נוספים",
+      "skip-round": "דילוג לסבב הבא",
+      "previous-round": "חזרה לסבב הקודם",
+      "columns": {
+        "room": "חדר",
+        "team": "קבוצה",
+        "status": "סטטוס",
+        "time": "זמן",
+        "readiness": "מוכנות"
+      },
       "all-done": "כל המפגשים הושלמו",
-      "sessions-progress": "{completed}/{total} מפגשים",
       "empty-state": {
-        "message": "אין חדרי שיפוט בבית זה",
-        "no-sessions": "אין מפגשים מתוכננים"
+        "message": "אין חדרי שיפוט בבית זה"
       }
     },
     "scorekeeper": {

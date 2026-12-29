@@ -869,7 +869,6 @@
     },
     "judging-status": {
       "page-title": "Status sędziowania",
-      "room": "Sala {name}",
       "summary": {
         "time": "Czas",
         "in-session": "Sale w trakcie sesji",
@@ -900,13 +899,21 @@
       "scheduled-at": "Zaplanowano na {time}",
       "delta-late": "{duration} spóźnienia",
       "delta-early": "{duration} przed czasem",
-      "up-next": "Następna",
-      "no-more": "Brak kolejnych sesji w tej sali",
+      "current-round": "Bieżąca runda · Sesja {number}",
+      "next-round": "Następna runda · Sesja {number}",
+      "no-next-round": "Brak kolejnych sesji",
+      "skip-round": "Przejdź do następnej rundy",
+      "previous-round": "Poprzednia runda",
+      "columns": {
+        "room": "Sala",
+        "team": "Drużyna",
+        "status": "Status",
+        "time": "Czas",
+        "readiness": "Gotowość"
+      },
       "all-done": "Wszystkie sesje ukończone",
-      "sessions-progress": "{completed}/{total} sesji",
       "empty-state": {
-        "message": "Brak sal sędziowskich w tej dywizji",
-        "no-sessions": "Brak zaplanowanych sesji"
+        "message": "Brak sal sędziowskich w tej dywizji"
       }
     },
     "scorekeeper": {

@@ -870,7 +870,6 @@
     },
     "judging-status": {
       "page-title": "Judging Status",
-      "room": "Room {name}",
       "summary": {
         "time": "Time",
         "in-session": "Rooms in session",
@@ -901,13 +900,21 @@
       "scheduled-at": "Scheduled for {time}",
       "delta-late": "{duration} late",
       "delta-early": "{duration} early",
-      "up-next": "Up next",
-      "no-more": "No more sessions in this room",
+      "current-round": "Current round · Session {number}",
+      "next-round": "Next round · Session {number}",
+      "no-next-round": "No more sessions",
+      "skip-round": "Skip to next round",
+      "previous-round": "Previous round",
+      "columns": {
+        "room": "Room",
+        "team": "Team",
+        "status": "Status",
+        "time": "Time",
+        "readiness": "Readiness"
+      },
       "all-done": "All sessions completed",
-      "sessions-progress": "{completed}/{total} sessions",
       "empty-state": {
-        "message": "No judging rooms in this division",
-        "no-sessions": "No sessions scheduled"
+        "message": "No judging rooms in this division"
       }
     },
     "scorekeeper": {
