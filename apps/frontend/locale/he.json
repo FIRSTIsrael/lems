@@ -897,18 +897,15 @@
       },
       "started-at": "התחיל בשעה {time}",
       "scheduled-at": "מתוכנן לשעה {time}",
-      "delta-late": "איחור של {duration}",
-      "delta-early": "מוקדם ב-{duration}",
-      "current-sessions": "המפגש הנוכחי בכל חדר",
-      "next-sessions": "הבא בתור",
+      "current-sessions": "מפגש נוכחי",
+      "next-sessions": "מפגש הבא",
       "no-more": "אין מפגשים נוספים בחדר",
       "columns": {
         "room": "חדר",
         "session": "מפגש",
         "team": "קבוצה",
         "status": "סטטוס",
-        "time": "זמן",
-        "readiness": "מוכנות"
+        "time": "זמן"
       },
       "all-done": "כל המפגשים הושלמו",
       "empty-state": {

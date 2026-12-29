@@ -899,8 +899,6 @@
       },
       "started-at": "Started at {time}",
       "scheduled-at": "Scheduled for {time}",
-      "delta-late": "{duration} late",
-      "delta-early": "{duration} early",
       "current-sessions": "Current session per room",
       "next-sessions": "Up next",
       "no-more": "No more sessions in this room",
@@ -909,8 +907,7 @@
         "session": "Session",
         "team": "Team",
         "status": "Status",
-        "time": "Time",
-        "readiness": "Readiness"
+        "time": "Time"
       },
       "all-done": "All sessions completed",
       "empty-state": {

@@ -50,8 +50,7 @@ const COLUMNS = [
   { key: 'session', width: 80 },
   { key: 'team', width: 'auto' },
   { key: 'status', width: 130 },
-  { key: 'time', width: 210 },
-  { key: 'readiness', width: 200 }
+  { key: 'time', width: 260 }
 ] as const;
 
 export interface RoomsTableRow {
@@ -138,11 +137,6 @@ const RoomsTableRowView: React.FC<{ row: RoomsTableRow; emptyLabel: string }> = 
           </TableCell>
           <TableCell>
             <TimeCell session={session} state={state} />
-          </TableCell>
-          <TableCell>
-            {session.status === 'not-started' && session.team.arrived && (
-              <ReadinessSteps session={session} />
-            )}
           </TableCell>
         </>
       ) : (
@@ -236,9 +230,10 @@ const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ ses
                 }}
               >
                 (
-                {t(session.startDelta > 0 ? 'delta-late' : 'delta-early', {
-                  duration: formatDuration(session.startDelta)
-                })}
+                <bdi dir="ltr">
+                  {session.startDelta > 0 && '-'}
+                  {formatDuration(session.startDelta)}
+                </bdi>
                 )
               </Box>
             )}
@@ -271,6 +266,11 @@ const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ ses
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {t('scheduled-at', { time: dayjs(session.scheduledTime).format('HH:mm') })}
       </Typography>
+      {session.team?.arrived && (
+        <Box sx={{ pt: 0.75 }}>
+          <ReadinessSteps session={session} />
+        </Box>
+      )}
     </Stack>
   );
 };

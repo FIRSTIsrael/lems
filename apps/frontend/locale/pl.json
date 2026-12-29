@@ -898,8 +898,6 @@
       },
       "started-at": "Rozpoczęto o {time}",
       "scheduled-at": "Zaplanowano na {time}",
-      "delta-late": "{duration} spóźnienia",
-      "delta-early": "{duration} przed czasem",
       "current-sessions": "Bieżąca sesja w każdej sali",
       "next-sessions": "Następne",
       "no-more": "Brak kolejnych sesji w tej sali",
@@ -908,8 +906,7 @@
         "session": "Sesja",
         "team": "Drużyna",
         "status": "Status",
-        "time": "Czas",
-        "readiness": "Gotowość"
+        "time": "Czas"
       },
       "all-done": "Wszystkie sesje ukończone",
       "empty-state": {
