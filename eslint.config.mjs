@@ -95,6 +95,10 @@ const config = defineConfig([
     }
   },
   {
+    files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.spec.js', '**/*.spec.jsx'],
+    rules: {}
+  },
+  {
     basePath: workspaceRoot,
     ...globalIgnores([
       '**/node_modules',

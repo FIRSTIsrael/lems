@@ -23,6 +23,13 @@
         }
       }
     ],
+    "e2e": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^production"
+      ]
+    },
     "lint": [
       {
         "filter": {
@@ -63,6 +70,10 @@
     ],
     "production": [
       "default",
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/src/test-setup.[jt]s",
+      "!{projectRoot}/test-setup.[jt]s",
       "!{projectRoot}/.eslint.config.mjs",
       "!{projectRoot}/eslint.config.mjs"
     ],
