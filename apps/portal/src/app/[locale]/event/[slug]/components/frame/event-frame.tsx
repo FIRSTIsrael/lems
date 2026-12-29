@@ -11,18 +11,18 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import Close from '@mui/icons-material/Close';
 import { DirectionalIcon } from '@lems/localization';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
-import { Link } from '../../../../../i18n/navigation';
-import { dateFormat } from '../../../../../lib/date-format';
+import { Link } from '../../../../../../i18n/navigation';
+import { dateFormat } from '../../../../../../lib/date-format';
 import { EventFinder } from './event-finder';
-import { type EventView, type Registration } from '../event-view';
+import { type EventView, type Registration } from '../../event-view';
 import { EventNavigation } from './event-navigation';
 import { EventRoster } from './event-roster';
-import { Feedback } from '../../../components/feedback';
-import { PortalFooter } from '../../../components/portal-footer';
-import { CopyLink } from '../../../components/copy-link';
-import { TeamIdentity } from '../../../components/team-identity';
-import { teamHref } from '../../../../../lib/links';
-import { contentHeight } from '../../../../../lib/tokens';
+import { Feedback } from '../../../../components/feedback';
+import { PortalFooter } from '../../../../components/layout/portal-footer';
+import { CopyLink } from '../../../../components/copy-link';
+import { TeamIdentity } from '../../../../components/team-identity';
+import { teamHref } from '../../../../../../lib/links';
+import { contentHeight } from '../../../../../../lib/tokens';
 
 export interface EventFrameProps {
   event: EventDetails;

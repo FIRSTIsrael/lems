@@ -11,7 +11,7 @@ import {
   type ResultRequest,
   type ResultTeam
 } from './event-result-panel';
-import { controlHeight } from '../../../../../lib/tokens';
+import { controlHeight } from '../../../../../../lib/tokens';
 
 export interface EventResultsProps {
   eventSlug: string;

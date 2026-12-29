@@ -7,8 +7,8 @@ import type { EventDetails, EventSummary, Team } from '@lems/types/api/portal';
 import { Link, useRouter } from '../../../../i18n/navigation';
 import { eventPath } from '../../../../lib/links';
 import { Feedback } from '../../components/feedback';
-import { PageContainer } from '../../components/page-container';
-import { EventFrame } from './components/event-frame';
+import { PageContainer } from '../../components/layout/page-container';
+import { EventFrame } from './components/frame/event-frame';
 import { EventPitMaps } from './components/event-pit-maps';
 import {
   eventHref,
@@ -20,8 +20,8 @@ import {
 import { useRecentTeam } from '../../hooks/use-recent-team';
 import { useRealtimeData } from '../../hooks/use-realtime-data';
 import { EventLocationCard } from './components/event-location-card';
-import { EventScheduleData } from './components/event-schedule-data';
-import { EventResultsData } from './components/event-results-data';
+import { EventScheduleData } from './components/schedule/event-schedule-data';
+import { EventResultsData } from './components/results/event-results-data';
 import { useEventVisit } from './components/event-visit';
 import { useDivisionData } from './components/use-division-data';
 

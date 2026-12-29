@@ -8,8 +8,8 @@ import {
   type ScheduleFilter,
   type ScheduleKind,
   type ScheduleSource
-} from '../event-schedule-model';
-import { useDivisionData } from './use-division-data';
+} from '../../event-schedule-model';
+import { useDivisionData } from '../use-division-data';
 
 interface Props {
   event: EventDetails;

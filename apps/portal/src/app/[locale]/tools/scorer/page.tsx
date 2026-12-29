@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
-import { PageContainer } from '../../components/page-container';
-import { PageHeading } from '../../components/page-heading';
+import { PageContainer } from '../../components/layout/page-container';
+import { PageHeading } from '../../components/layout/page-heading';
 import { MissionProvider } from './components/mission-context';
-import { ScoresheetPrint } from './components/scoresheet-print';
+import { ScoresheetPrint } from './components/print/scoresheet-print';
 import { ScoreFloater } from './components/score-floater';
 import { ScoresheetForm } from './components/scoresheet-form';
 import { ScorerOptions } from './components/scorer-options';

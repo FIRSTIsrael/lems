@@ -20,12 +20,12 @@ import {
   type RankingStrategy
 } from '@lems/shared/utils/robot-game-ranking';
 import type { Award, EventDetailsDivision, ScoreboardEntry, Team } from '@lems/types/api/portal';
-import { Link } from '../../../../../i18n/navigation';
-import { AwardPlace } from '../../../components/award-place';
-import { Feedback } from '../../../components/feedback';
-import { teamHref } from '../../../../../lib/links';
-import { TeamIdentity } from '../../../components/team-identity';
-import { controlHeight } from '../../../../../lib/tokens';
+import { Link } from '../../../../../../i18n/navigation';
+import { AwardPlace } from '../../../../components/award-place';
+import { Feedback } from '../../../../components/feedback';
+import { teamHref } from '../../../../../../lib/links';
+import { TeamIdentity } from '../../../../components/team-identity';
+import { controlHeight } from '../../../../../../lib/tokens';
 
 export type Division = Pick<EventDetailsDivision, 'id' | 'name' | 'futureEdition'>;
 export type ResultTeam = Pick<Team, 'id' | 'name' | 'number' | 'slug'> & {

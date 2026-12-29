@@ -1,7 +1,7 @@
 'use client';
 
 import { ResponsiveComponent } from '@lems/shared';
-import { PageContainer } from '../../components/page-container';
+import { PageContainer } from '../../components/layout/page-container';
 import { RubricTable } from './components/desktop/rubric-table';
 import { MobileRubricForm } from './components/mobile/rubric-form';
 import { RubricProvider } from './components/rubric-context';

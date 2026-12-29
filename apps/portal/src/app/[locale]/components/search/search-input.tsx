@@ -10,7 +10,7 @@ import { visuallyHidden } from '@mui/utils';
 import ClearIcon from '@mui/icons-material/Clear';
 import SearchIcon from '@mui/icons-material/Search';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
-import { colors, controlHeight } from '../../../lib/tokens';
+import { colors, controlHeight } from '../../../../lib/tokens';
 
 interface SearchInputProps {
   params: AutocompleteRenderInputParams;

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { EventOutlined } from '@mui/icons-material';
-import { ErrorPage, isNotFound, type RouteErrorProps } from '../../components/error-page';
+import { ErrorPage, isNotFound, type RouteErrorProps } from '../../components/layout/error-page';
 
 export default function EventError({ error, retry }: RouteErrorProps) {
   const t = useTranslations('pages.event');

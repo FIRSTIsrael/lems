@@ -12,9 +12,9 @@ import type { Season, TeamEventResult, TeamSummary } from '@lems/types/api/porta
 import { Link } from '../../../../../i18n/navigation';
 import { CopyLink } from '../../../components/copy-link';
 import { Feedback } from '../../../components/feedback';
-import { PageContainer } from '../../../components/page-container';
-import { PageHeading } from '../../../components/page-heading';
-import { PortalFooter } from '../../../components/portal-footer';
+import { PageContainer } from '../../../components/layout/page-container';
+import { PageHeading } from '../../../components/layout/page-heading';
+import { PortalFooter } from '../../../components/layout/portal-footer';
 import { SeasonField } from '../../../components/season-field';
 import { TeamIdentity } from '../../../components/team-identity';
 import { teamSeason } from '../team-season';

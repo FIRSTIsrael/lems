@@ -7,7 +7,7 @@ import { DEFAULT_SCORESHEET_SEASON } from '@lems/shared/scoresheet';
 import { EditionToggle } from '../../components/edition-toggle';
 import { useToolScoresheet, useToolSeason } from '../hooks/use-tool-scoresheet';
 import { useMissionContext } from './mission-context';
-import { printLayouts } from './print-layouts';
+import { printLayouts } from './print/print-layouts';
 import { SeasonSelect } from './season-select';
 
 export const ScorerOptions: React.FC = () => {

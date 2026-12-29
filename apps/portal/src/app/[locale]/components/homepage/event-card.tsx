@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { Link } from '../../../i18n/navigation';
-import { eventPath } from '../../../lib/links';
-import type { CatalogEvent } from '../../../lib/event-catalog';
-import { colors } from '../../../lib/tokens';
-import { HomeLink } from './home-link';
+import { Link } from '../../../../i18n/navigation';
+import { eventPath } from '../../../../lib/links';
+import type { CatalogEvent } from '../../../../lib/event-catalog';
+import { colors } from '../../../../lib/tokens';
+import { HomeLink } from '../home-link';
 
 export function EventInfo({
   event,

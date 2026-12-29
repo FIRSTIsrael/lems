@@ -6,11 +6,11 @@ import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { DirectionalIcon } from '@lems/localization';
 import { Flag } from '@lems/shared/components/flag';
-import { Link } from '../../../../../i18n/navigation';
-import { type Registration } from '../event-view';
-import { Feedback } from '../../../components/feedback';
-import { TeamIdentity } from '../../../components/team-identity';
-import { teamHref } from '../../../../../lib/links';
+import { Link } from '../../../../../../i18n/navigation';
+import { type Registration } from '../../event-view';
+import { Feedback } from '../../../../components/feedback';
+import { TeamIdentity } from '../../../../components/team-identity';
+import { teamHref } from '../../../../../../lib/links';
 
 export function EventRoster({
   slug,

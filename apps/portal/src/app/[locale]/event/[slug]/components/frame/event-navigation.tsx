@@ -9,10 +9,10 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { DirectionalIcon } from '@lems/localization';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
-import { Link } from '../../../../../i18n/navigation';
-import { scheduleFilters } from '../event-schedule-model';
-import { eventHref, hasPitMap, type EventSection, type EventView } from '../event-view';
-import { colors } from '../../../../../lib/tokens';
+import { Link } from '../../../../../../i18n/navigation';
+import { scheduleFilters } from '../../event-schedule-model';
+import { eventHref, hasPitMap, type EventSection, type EventView } from '../../event-view';
+import { colors } from '../../../../../../lib/tokens';
 
 interface EventNavigationProps {
   event: EventDetails;

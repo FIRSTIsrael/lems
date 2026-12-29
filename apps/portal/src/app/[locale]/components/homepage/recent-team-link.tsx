@@ -1,9 +1,9 @@
 import { useTranslations } from 'next-intl';
 import { IconButton, Stack } from '@mui/material';
 import Close from '@mui/icons-material/Close';
-import { HomeLink } from './home-link';
-import { teamHref, type RecentTeam, type TodayEvent } from '../../../lib/links';
-import { controlHeight } from '../../../lib/tokens';
+import { HomeLink } from '../home-link';
+import { teamHref, type RecentTeam, type TodayEvent } from '../../../../lib/links';
+import { controlHeight } from '../../../../lib/tokens';
 
 interface RecentTeamLinkProps {
   team: RecentTeam;

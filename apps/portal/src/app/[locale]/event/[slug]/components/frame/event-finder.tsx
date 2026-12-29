@@ -3,9 +3,9 @@
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Autocomplete } from '@mui/material';
-import { SearchInput } from '../../../components/search-input';
-import { TeamIdentity } from '../../../components/team-identity';
-import { findRegistrations, type Registration } from '../event-view';
+import { SearchInput } from '../../../../components/search/search-input';
+import { TeamIdentity } from '../../../../components/team-identity';
+import { findRegistrations, type Registration } from '../../event-view';
 
 interface Props {
   roster: Registration[];

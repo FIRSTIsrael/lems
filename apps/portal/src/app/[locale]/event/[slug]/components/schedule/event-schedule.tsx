@@ -6,18 +6,18 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import type { EventDetails } from '@lems/types/api/portal';
-import { clockFormat } from '../../../../../lib/date-format';
+import { clockFormat } from '../../../../../../lib/date-format';
 import {
   collapsedSchedule,
   scheduleSlots,
   showsActivity,
   type ScheduleFilter,
   type ScheduleSource
-} from '../event-schedule-model';
+} from '../../event-schedule-model';
 import { Activity } from './event-schedule-activity';
-import { Feedback } from '../../../components/feedback';
+import { Feedback } from '../../../../components/feedback';
 import { PracticeSchedule } from './practice-schedule';
-import { controlHeight } from '../../../../../lib/tokens';
+import { controlHeight } from '../../../../../../lib/tokens';
 
 interface ScheduleProps {
   event: Pick<EventDetails, 'slug' | 'timezone' | 'startDate' | 'endDate'>;

@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Button, Typography } from '@mui/material';
-import { Link } from '../../../i18n/navigation';
-import { Feedback } from './feedback';
+import { Link } from '../../../../i18n/navigation';
+import { Feedback } from '../feedback';
 import { PageContainer } from './page-container';
 import { PageHeading } from './page-heading';
 

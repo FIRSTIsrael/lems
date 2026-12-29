@@ -8,11 +8,11 @@ import {
 } from '@lems/localization';
 import { ensureArray } from '@lems/shared/utils/arrays';
 import type { MissionSchema, ScoresheetClauseValue } from '@lems/shared/scoresheet';
-import NoEquipmentImage from '../../../../../../public/assets/scoresheet/no-equipment.svg';
-import { Paper, PracticePrint } from '../../components/practice-print';
-import { useToolScoresheet } from '../hooks/use-tool-scoresheet';
+import NoEquipmentImage from '../../../../../../../public/assets/scoresheet/no-equipment.svg';
+import { Paper, PracticePrint } from '../../../components/practice-print';
+import { useToolScoresheet } from '../../hooks/use-tool-scoresheet';
 import { FutureScoresheet } from './future-scoresheet';
-import { useMissionContext } from './mission-context';
+import { useMissionContext } from '../mission-context';
 import { printLayouts, type FoundersLayout } from './print-layouts';
 import styles from './scoresheet-print.module.css';
 

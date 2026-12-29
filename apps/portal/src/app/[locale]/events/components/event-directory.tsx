@@ -6,11 +6,11 @@ import { Box, Button, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import type { Season } from '@lems/types/api/portal';
 import { eventPath } from '../../../../lib/links';
-import { EventCard, EventDate, EventInfo } from '../../components/event-card';
+import { EventCard, EventDate, EventInfo } from '../../components/homepage/event-card';
 import { groupByPeriod, type CatalogEvent } from '../../../../lib/event-catalog';
 import { Feedback } from '../../components/feedback';
 import { HomeLink } from '../../components/home-link';
-import { DirectoryFrame } from '../../components/directory-frame';
+import { DirectoryFrame } from '../../components/layout/directory-frame';
 import { SeasonField } from '../../components/season-field';
 
 type SeasonOption = Pick<Season, 'slug' | 'name'>;

@@ -6,8 +6,8 @@ import { Box, Button, Container, IconButton, Menu, MenuItem, Stack } from '@mui/
 import Language from '@mui/icons-material/Language';
 import MenuRounded from '@mui/icons-material/MenuRounded';
 import { Locales, type Locale } from '@lems/localization';
-import { Link } from '../../../i18n/navigation';
-import { colors, controlHeight, headerHeight } from '../../../lib/tokens';
+import { Link } from '../../../../i18n/navigation';
+import { colors, controlHeight, headerHeight } from '../../../../lib/tokens';
 
 const destinations = [
   { key: 'events', href: '/events' },

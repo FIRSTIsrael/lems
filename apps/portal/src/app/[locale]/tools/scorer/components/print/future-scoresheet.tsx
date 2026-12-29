@@ -12,8 +12,8 @@ import {
   type MissionSchema,
   type ScoresheetClauseValue
 } from '@lems/shared/scoresheet';
-import { Paper } from '../../components/practice-print';
-import { useMissionContext } from './mission-context';
+import { Paper } from '../../../components/practice-print';
+import { useMissionContext } from '../mission-context';
 import type { FutureLayout, FutureMissionLayout } from './print-layouts';
 import styles from './future-scoresheet.module.css';
 

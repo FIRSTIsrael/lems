@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { Box, Container, Stack } from '@mui/material';
-import { HomeLink } from './home-link';
-import { colors } from '../../../lib/tokens';
+import { HomeLink } from '../home-link';
+import { colors } from '../../../../lib/tokens';
 
 export function PortalFooter() {
   const t = useTranslations('pages.index.home');

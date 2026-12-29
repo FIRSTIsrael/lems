@@ -7,7 +7,7 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import { DirectionalIcon } from '@lems/localization';
 import type { Team } from '@lems/types/api/portal';
 import { Link } from '../../../../i18n/navigation';
-import { Highlight } from '../../components/highlight';
+import { Highlight } from '../../components/search/highlight';
 import { teamHref } from '../../../../lib/links';
 import { TeamIdentity } from '../../components/team-identity';
 

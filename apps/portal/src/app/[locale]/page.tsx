@@ -2,8 +2,8 @@
 
 import useSWR from 'swr';
 import type { EventSummary, Season } from '@lems/types/api/portal';
-import { PortalHome } from './components/portal-home';
-import { NavSearch } from './components/nav-search';
+import { PortalHome } from './components/homepage/portal-home';
+import { NavSearch } from './components/search/nav-search';
 import { liveEventOptions } from './hooks/use-realtime-data';
 import { useRecentTeam } from './hooks/use-recent-team';
 

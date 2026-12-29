@@ -4,11 +4,11 @@ import { Fragment } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { TABLE_SIDES } from '@lems/shared/utils/table-pairs';
-import { Link } from '../../../../../i18n/navigation';
-import type { ScheduleEntry, ScheduleSource, Slot } from '../event-schedule-model';
-import { teamHref } from '../../../../../lib/links';
-import { TeamNumber } from '../../../components/team-identity';
-import { colors } from '../../../../../lib/tokens';
+import { Link } from '../../../../../../i18n/navigation';
+import type { ScheduleEntry, ScheduleSource, Slot } from '../../event-schedule-model';
+import { teamHref } from '../../../../../../lib/links';
+import { TeamNumber } from '../../../../components/team-identity';
+import { colors } from '../../../../../../lib/tokens';
 
 interface PracticeScheduleProps {
   slots: Slot[];

@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { Box, Typography } from '@mui/material';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import type { EventDetails } from '@lems/types/api/portal';
-import { Link } from '../../../../../i18n/navigation';
-import { type Place, type ScheduleEntry, type ScheduleFilter } from '../event-schedule-model';
-import { TeamIdentity } from '../../../components/team-identity';
-import { teamHref } from '../../../../../lib/links';
-import { controlHeight } from '../../../../../lib/tokens';
+import { Link } from '../../../../../../i18n/navigation';
+import { type Place, type ScheduleEntry, type ScheduleFilter } from '../../event-schedule-model';
+import { TeamIdentity } from '../../../../components/team-identity';
+import { teamHref } from '../../../../../../lib/links';
+import { controlHeight } from '../../../../../../lib/tokens';
 
 interface Links {
   event: Pick<EventDetails, 'slug'>;

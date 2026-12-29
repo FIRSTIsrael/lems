@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Box, Typography } from '@mui/material';
 import { EventCard } from './event-card';
-import { type CatalogEvent, groupByPeriod } from '../../../lib/event-catalog';
+import { type CatalogEvent, groupByPeriod } from '../../../../lib/event-catalog';
 
 function featuredEvents(events: CatalogEvent[]) {
   const { today, upcoming, past } = groupByPeriod(events);
