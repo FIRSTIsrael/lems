@@ -1,4 +1,5 @@
 import express, { Response } from 'express';
+import type { TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
 import { getEdition } from '@lems/shared/edition';
 import db from '../../../../lib/database';
 import { PortalTeamAtEventRequest } from '../../../../types/express';
@@ -30,7 +31,7 @@ router.get(
       res.status(404).json({ error: 'Division not found' });
       return;
     }
-    const event = await db.events.byId(division.event_id).get();
+    const event = await db.events.byId(division.event_id).getWithSeasonSlug();
     if (!event) {
       res.status(404).json({ error: 'Event not found' });
       return;
@@ -41,10 +42,16 @@ router.get(
       event: {
         id: event.id,
         name: event.name,
-        slug: event.slug
+        slug: event.slug,
+        seasonSlug: event.season_slug,
+        timezone: event.timezone,
+        startDate: event.start_date,
+        endDate: event.end_date,
+        completed: req.eventSettings.completed,
+        published: req.eventSettings.published
       },
       division: makePortalDivisionResponse(division)
-    });
+    } satisfies TeamAtEventData);
   })
 );
 
@@ -92,9 +99,11 @@ router.get(
 
     res.json({
       session: session ? makePortalTeamJudgingSessionResponse(req.teamId, session, rooms) : null,
-      matches: matches.map(match =>
-        makePortalTeamRobotGameMatchResponse(req.teamId, match, tables, divisionTeams, edition)
-      ),
+      matches: matches
+        .filter(match => match.stage !== 'TEST')
+        .map(match =>
+          makePortalTeamRobotGameMatchResponse(req.teamId, match, tables, divisionTeams, edition)
+        ),
       agenda: agenda.map(a => makeAgendaResponse(a)),
       practiceAssignments: formattedPracticeAssignments
     });
@@ -104,19 +113,12 @@ router.get(
 router.get(
   '/:teamSlug/awards',
   asHandler<PortalTeamAtEventRequest>(async (req, res: Response) => {
-    const division = await db.divisions.byId(req.divisionId).get();
-    if (!division) {
-      res.status(404).json({ error: 'Division not found' });
-      return;
-    }
-    const eventSettings = await db.events.byId(division.event_id).getSettings();
-
-    if (!eventSettings?.published) {
+    if (!req.eventSettings.published) {
       res.status(200).json([]);
       return;
     }
 
-    const teamAwards = await db.awards.byDivisionId(division.id).getByTeam(req.teamId);
+    const teamAwards = await db.awards.byDivisionId(req.divisionId).getByTeam(req.teamId);
     res.status(200).json(teamAwards.map(makePortalAwardsResponse));
   })
 );
@@ -124,22 +126,18 @@ router.get(
 router.get(
   '/:teamSlug/robot-performance',
   asHandler<PortalTeamAtEventRequest>(async (req, res: Response) => {
-    const rankingData = await getTeamRankingData(req.divisionId, req.teamId);
-
-    if (!rankingData) {
-      res.status(200).json({
-        scores: [],
-        highestScore: null,
-        robotGameRank: null
-      });
-      return;
-    }
-
+    const { completed, published } = req.eventSettings;
+    const { stage, rankingData } = await getTeamRankingData(
+      req.divisionId,
+      req.teamId,
+      completed || published ? 'RANKING' : undefined
+    );
     res.status(200).json({
-      scores: rankingData.scores,
-      highestScore: rankingData.maxScore,
-      robotGameRank: rankingData.rank
-    });
+      stage,
+      scores: rankingData?.scores ?? [],
+      highestScore: rankingData?.maxScore ?? null,
+      robotGameRank: rankingData?.rank ?? null
+    } satisfies TeamRobotPerformance);
   })
 );
 

@@ -23,6 +23,7 @@ export const PortalEventSummaryResponseSchema = z.object({
   teamsRegistered: z.number(),
   status: z.enum(['upcoming', 'active', 'past']),
   completed: z.boolean(),
+  published: z.boolean(),
   official: z.boolean(),
   futureEdition: z.boolean()
 });
@@ -36,7 +37,8 @@ export const PortalEventDetailsDivisionSchema = z.object({
   name: z.string(),
   color: z.string(),
   teamCount: z.number(),
-  futureEdition: z.boolean()
+  futureEdition: z.boolean(),
+  pitMapUrl: z.string().nullable()
 });
 
 export type EventDetailsDivision = z.infer<typeof PortalEventDetailsDivisionSchema>;

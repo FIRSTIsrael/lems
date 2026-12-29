@@ -12,7 +12,7 @@ export const makePortalEventResponse = (event: DbEvent | DbEventSummary): Event 
 
   if ('date' in event) {
     startDate = new Date(event.date);
-    endDate = new Date(event.date);
+    endDate = new Date(event.end_date);
   } else {
     startDate = event.start_date;
     endDate = event.end_date;
@@ -33,20 +33,21 @@ export const makePortalEventResponse = (event: DbEvent | DbEventSummary): Event 
 };
 
 export const makePortalEventSummaryResponse = (event: DbEventSummary): EventSummary => {
-  const today = dayjs().startOf('day');
-  const eventDate = dayjs(event.date).startOf('day');
-  const eventStatus = eventDate.isAfter(today)
-    ? 'upcoming'
-    : eventDate.isBefore(today)
+  const dayAtVenue = (date?: string) => dayjs(date).tz(event.timezone).format('YYYY-MM-DD');
+  const today = dayAtVenue();
+  const eventStatus =
+    event.completed || dayAtVenue(event.end_date) < today
       ? 'past'
-      : 'active';
+      : dayAtVenue(event.date) > today
+        ? 'upcoming'
+        : 'active';
 
   return {
     id: event.id,
     slug: event.slug,
     name: event.name,
     startDate: new Date(event.date),
-    endDate: new Date(event.date),
+    endDate: new Date(event.end_date),
     location: event.location,
     region: event.region,
     timezone: event.timezone,
@@ -54,6 +55,7 @@ export const makePortalEventSummaryResponse = (event: DbEventSummary): EventSumm
     teamsRegistered: event.team_count,
     status: eventStatus,
     completed: event.completed,
+    published: event.published,
     official: event.official,
     futureEdition: event.divisions.some(division => division.futureEdition)
   };
@@ -74,8 +76,10 @@ export const makePortalEventDetailsResponse = (event: DbEventDetails): EventDeta
     id: division.id,
     name: division.name,
     color: division.color,
-    teamCount: division.team_count,
-    futureEdition: Boolean(division.future_edition)
+    // PostgreSQL serializes COUNT as a string
+    teamCount: Number(division.team_count),
+    futureEdition: Boolean(division.future_edition),
+    pitMapUrl: division.pit_map_url
   })),
   seasonName: event.season_name,
   seasonSlug: event.season_slug,

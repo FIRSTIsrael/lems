@@ -4,7 +4,7 @@ import { PortalEventRequest } from '../../../types/express';
 import database from '../../../lib/database';
 
 /**
- * Middleware to attach the event ID to the request.
+ * Middleware to attach the event ID and settings to the request.
  * If the event is not found, a 404 error is returned.
  */
 export const attachEvent = () => {
@@ -25,17 +25,13 @@ export const attachEvent = () => {
         return;
       }
 
-      if (!settings) {
-        res.status(404).json({ error: 'EVENT_NOT_FOUND' });
-        return;
-      }
-
-      if (!settings.visible) {
+      if (!settings?.visible) {
         res.status(404).json({ error: 'EVENT_NOT_FOUND' });
         return;
       }
 
       (req as PortalEventRequest).eventId = settings.event_id;
+      (req as PortalEventRequest).eventSettings = settings;
 
       next();
     } catch (error) {

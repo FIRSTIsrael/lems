@@ -1,234 +1,143 @@
-'use client';
+import { useLocale, useTranslations } from 'next-intl';
+import { Box, Button, Stack, Typography } from '@mui/material';
+import { Link } from '../../../../i18n/navigation';
+import { eventPath } from '../../../../lib/links';
+import type { CatalogEvent } from '../../../../lib/event-catalog';
+import { colors } from '../../../../lib/tokens';
+import { HomeLink } from '../home-link';
+import { EventDate } from './event-date';
+import { EventInfo } from './event-info';
 
-import React from 'react';
-import { useTranslations } from 'next-intl';
-import {
-  Card,
-  CardContent,
-  CardActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  Chip,
-  alpha,
-  useTheme
-} from '@mui/material';
-import {
-  LocationOn as LocationIcon,
-  People as PeopleIcon,
-  ArrowForward,
-  ArrowBack,
-  CalendarToday as CalendarIcon,
-  Celebration as CelebrationIcon
-} from '@mui/icons-material';
-import { DirectionalIcon } from '@lems/localization';
-import { EventSummary } from '@lems/types/api/portal';
-import { EditionBadge, Flag } from '@lems/shared';
-import { LiveIcon } from './live-icon';
-
-interface EventCardProps {
-  event: EventSummary;
-  variant?: 'active' | 'upcoming' | 'past';
+function EventWeekday({ event }: { event: CatalogEvent }) {
+  const locale = useLocale();
+  const format = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: event.timezone });
+  return <bdi>{format.formatRange(new Date(event.startDate), new Date(event.endDate))}</bdi>;
 }
 
-export const EventCard: React.FC<EventCardProps> = ({ event, variant = 'upcoming' }) => {
-  const theme = useTheme();
-  const t = useTranslations('pages.index.events');
-
-  const getCardStyles = () => {
-    switch (variant) {
-      case 'active':
-        return {
-          border: `2px solid ${theme.palette.error.main}`,
-          bgcolor: alpha(theme.palette.error.main, 0.05),
-          '&:hover': {
-            transform: 'translateY(-4px)',
-            boxShadow: theme.shadows[6],
-            borderColor: theme.palette.error.dark
-          }
-        };
-      case 'past':
-        return {
-          bgcolor: 'background.paper',
-          '&:hover': {
-            transform: 'translateY(-4px)',
-            boxShadow: theme.shadows[6],
-            bgcolor: alpha(theme.palette.secondary.main, 0.02)
-          }
-        };
-      default: // upcoming
-        return {
-          bgcolor: 'background.paper',
-          '&:hover': {
-            transform: 'translateY(-4px)',
-            boxShadow: theme.shadows[6],
-            bgcolor: alpha(theme.palette.secondary.main, 0.02)
-          }
-        };
-    }
-  };
-
-  const getActionButton = () => {
-    switch (variant) {
-      case 'active':
-        return (
-          <Button
-            component="span"
-            variant="contained"
-            color="error"
-            endIcon={<DirectionalIcon ltr={ArrowForward} rtl={ArrowBack} />}
-            sx={{ ml: 'auto' }}
-          >
-            {t('view-event')}
-          </Button>
-        );
-      case 'past':
-        return (
-          <Button
-            component="span"
-            variant="outlined"
-            sx={{ ml: 'auto' }}
-            endIcon={<DirectionalIcon ltr={ArrowForward} rtl={ArrowBack} />}
-          >
-            {t('view-results')}
-          </Button>
-        );
-      default: // upcoming
-        return (
-          <Button
-            component="span"
-            variant="outlined"
-            sx={{ ml: 'auto' }}
-            endIcon={<DirectionalIcon ltr={ArrowForward} rtl={ArrowBack} />}
-          >
-            {t('view-details')}
-          </Button>
-        );
-    }
-  };
-
+export function EventCard({
+  event,
+  country,
+  compact = false
+}: {
+  event: CatalogEvent;
+  country?: string;
+  compact?: boolean;
+}) {
+  const t = useTranslations('pages.index.home');
+  const active = event.status === 'active';
+  const results = event.status === 'past' && event.published;
+  const status = active
+    ? 'today'
+    : event.status === 'upcoming'
+      ? 'upcoming'
+      : results
+        ? 'results'
+        : 'recent';
+  const padding = compact ? { xs: 2, md: 2.5, lg: 4 } : { xs: 2, sm: 2.5 };
+  const href = eventPath(event.slug);
+  const primary = results ? `${href}?tab=1` : href;
   return (
-    <Card
-      component="a"
-      href={`/event/${event.slug}`}
-      variant="outlined"
+    <Box
+      component="li"
       sx={{
-        transition: 'all 0.2s ease-in-out',
-        textDecoration: 'none',
-        ...getCardStyles()
+        minWidth: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        overflowWrap: 'anywhere',
+        position: 'relative',
+        isolation: 'isolate',
+        ...(!compact && {
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: 1,
+          '&:hover': { borderColor: 'text.secondary' }
+        })
       }}
     >
-      <CardContent sx={{ position: 'relative' }}>
-        {variant === 'active' && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 16,
-              right: 16,
-              zIndex: 1
-            }}
-          >
-            <LiveIcon />
-          </Box>
-        )}
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={{ xs: 2, sm: 0 }}
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          columnGap: 1,
+          flexWrap: 'wrap',
+          bgcolor: active
+            ? 'primary.main'
+            : !compact && event.status === 'upcoming'
+              ? colors.homeIntro
+              : colors.surface,
+          color: active ? 'common.white' : 'text.primary',
+          px: padding,
+          py: compact ? { xs: 0.5, md: 1.25 } : { xs: 1, md: 1.25 },
+          fontSize: { xs: '0.9375rem', md: '1rem' }
+        }}
+      >
+        <Box component="span" sx={{ fontWeight: compact ? 400 : 600 }}>
+          {!compact && event.status === 'upcoming' ? <EventWeekday event={event} /> : t(status)}
+        </Box>
+        <EventDate event={event} compact={compact} />
+      </Stack>
+      <Stack
+        sx={{
+          flex: 1,
+          px: padding,
+          pt: compact ? { xs: 0.75, md: 2.5 } : { xs: 1.5, md: 2 },
+          pb: compact ? { xs: 0.25, md: 1.5 } : { xs: 0.5, md: 1.25 }
+        }}
+      >
+        <Typography
+          component={compact ? 'h3' : 'h2'}
           sx={{
-            justifyContent: 'space-between',
-            alignItems: { xs: 'stretch', sm: 'flex-start' }
+            fontSize: { xs: compact ? '1.25rem' : '1.375rem', md: '1.5rem' },
+            fontWeight: compact ? 400 : 500,
+            lineHeight: 1.3
           }}
         >
-          <Box sx={{ flex: 1, pr: variant === 'active' ? { xs: 6, sm: 0 } : 0 }}>
-            <Stack
-              direction="row"
-              spacing={1}
+          <bdi>{event.name}</bdi>
+        </Typography>
+        <Box
+          component="p"
+          sx={{
+            mt: compact ? { xs: 0.25, md: 1 } : 0.75,
+            mb: compact ? { xs: 0, md: 2.75 } : { xs: 0.5, md: 1.5 },
+            ...(compact && { '@media (max-height:820px)': { mb: { md: 1.25 } } }),
+            color: 'text.secondary',
+            textWrap: 'pretty',
+            fontSize: { xs: '0.9375rem', md: '1rem' }
+          }}
+        >
+          <EventInfo event={event} country={country} showEdition={!compact} />
+        </Box>
+        <Stack
+          direction="row"
+          sx={{
+            mt: 'auto',
+            alignItems: 'center',
+            columnGap: { xs: 1.5, md: 2.5 },
+            flexWrap: 'wrap'
+          }}
+        >
+          <HomeLink href={primary} context={event.name} stretch>
+            {t(results ? 'viewResults' : 'open')}
+          </HomeLink>
+          {active && (
+            <Button
+              component={Link}
+              href={`${href}?tab=1`}
+              aria-label={`${t('scoreboard')} - ${event.name}`}
               sx={{
-                alignItems: 'center',
-                mb: 1
+                zIndex: 1,
+                p: 0,
+                fontSize: '1rem',
+                fontWeight: 500,
+                '&:hover': { textDecoration: 'underline', bgcolor: 'transparent' }
               }}
             >
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 'bold'
-                }}
-              >
-                {event.name}
-              </Typography>
-              <EditionBadge isFuture={event.futureEdition} />
-              {!event.official && (
-                <Chip
-                  icon={<CelebrationIcon />}
-                  label={t('unofficial-event')}
-                  size="small"
-                  variant="outlined"
-                  sx={{ fontWeight: 'medium' }}
-                />
-              )}
-            </Stack>
-            <Stack spacing={1}>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems: 'center'
-                }}
-              >
-                <CalendarIcon fontSize="small" color="action" />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary'
-                  }}
-                >
-                  {event.startDate.toLocaleDateString()}
-                </Typography>
-              </Stack>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems: 'center'
-                }}
-              >
-                <LocationIcon fontSize="small" color="action" />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.5
-                  }}
-                >
-                  {event.location}
-                  <Flag region={event.region} size={18} />
-                </Typography>
-              </Stack>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{
-                  alignItems: 'center'
-                }}
-              >
-                <PeopleIcon fontSize="small" color="action" />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary'
-                  }}
-                >
-                  {t('teams-registered', { count: event.teamsRegistered })}
-                </Typography>
-              </Stack>
-            </Stack>
-          </Box>
+              {t('scoreboard')}
+            </Button>
+          )}
         </Stack>
-      </CardContent>
-      <CardActions>{getActionButton()}</CardActions>
-    </Card>
+      </Stack>
+    </Box>
   );
-};
+}

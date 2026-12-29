@@ -141,6 +141,9 @@
     },
     "monaco-editor": {
       "dompurify": "$dompurify"
+    },
+    "@emotion/cache": {
+      "stylis": "^4.4.0"
     }
   }
 }

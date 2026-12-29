@@ -1,67 +1,46 @@
 'use client';
 
-import { useState } from 'react';
-import useSWR from 'swr';
-import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import { Collapse, Container } from '@mui/material';
-import { EventDetails } from '@lems/types/api/portal';
-import { DivisionSelector } from './components/division-selector';
-import { EventHeader } from './components/event-header';
-import { EventLocationCard } from './components/event-location-card';
-import { DivisionTabBar } from './components/division-tab-bar';
+import { useTranslations } from 'next-intl';
+import { useParams } from 'next/navigation';
+import type { EventDetails, EventSummary } from '@lems/types/api/portal';
+import { Link } from '../../../../i18n/navigation';
+import { Feedback } from '../../components/feedback';
+import { PageContainer } from '../../components/layout/page-container';
+import { useRealtimeData } from '../../hooks/use-realtime-data';
+import { EventContent } from './components/event-content';
 
-const EventPage = () => {
-  const params = useParams();
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const slug = params.slug as string;
-
-  const { data: eventData, error } = useSWR<EventDetails | null>(`/portal/events/${slug}`, {
-    suspense: true,
-    fallbackData: null
-  });
-  const [isLocationOpen, setIsLocationOpen] = useState(true);
-
-  if (error) throw new Error(`Failed to load event data. Status: ${error.status || 500}`);
-
-  if (!eventData || !eventData.divisions || eventData.divisions.length === 0) {
-    return null; // Should be handled by suspense
-  }
-
-  const selectedDivisionId = searchParams.get('division') || eventData.divisions[0]?.id;
-  const selectedDivision = eventData.divisions.find(division => division.id === selectedDivisionId);
-
-  if (!selectedDivision) {
-    // Should never happen but here as a failsafe
-    router.replace(`/event/${slug}?division=${eventData.divisions[0]?.id}`);
-    return null;
-  }
-
-  return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <EventHeader
-        eventData={eventData}
-        onShowLocation={
-          eventData.coordinates && !isLocationOpen ? () => setIsLocationOpen(true) : undefined
-        }
-      />
-
-      {eventData.coordinates && (
-        <Collapse in={isLocationOpen} unmountOnExit>
-          <EventLocationCard
-            coordinates={eventData.coordinates}
-            location={eventData.location}
-            region={eventData.region}
-            onClose={() => setIsLocationOpen(false)}
+export default function EventPage() {
+  const t = useTranslations('pages');
+  const { slug } = useParams<{ slug: string }>();
+  const path = encodeURIComponent(slug);
+  const details = useRealtimeData<EventDetails>(`/portal/events/${path}`);
+  const status = useRealtimeData<EventSummary[]>(`/portal/events?event=${path}`);
+  const retry = () => {
+    void details.mutate();
+    void status.mutate();
+  };
+  const error = details.error || status.error;
+  const missing = details.error?.status === 404 || status.error?.status === 404;
+  const event = details.data;
+  const summary = status.data?.[0];
+  if (missing || !event?.divisions.length || !summary) {
+    const loading = !error && (details.isLoading || status.isLoading);
+    return (
+      <PageContainer>
+        {loading ? (
+          <Feedback kind="loading" message={t('events.loading')} />
+        ) : (
+          <Feedback
+            kind={missing ? 'empty' : 'error'}
+            message={t(missing ? 'event.not-found.description' : 'events.error')}
+            action={missing ? undefined : { label: t('season.retry'), onClick: retry }}
           />
-        </Collapse>
-      )}
-
-      <DivisionSelector divisions={eventData.divisions} />
-
-      <DivisionTabBar divisionId={selectedDivision.id} />
-    </Container>
+        )}
+        {missing && <Link href="/events">{t('event.not-found.back-to-events')}</Link>}
+      </PageContainer>
+    );
+  }
+  return (
+    <EventContent key={event.slug} event={event} summary={summary} stale={!!error} retry={retry} />
   );
-};
-
-export default EventPage;
+}

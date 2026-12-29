@@ -1,98 +1,49 @@
 'use client';
 
-import React from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  TextField,
-  Typography,
-  Stack,
-  lighten
-} from '@mui/material';
-import { JudgingCategory } from '@lems/types/judging';
+import { TextField } from '@mui/material';
 import { useRubricsGeneralTranslations } from '@lems/localization';
-import { getRubricColor } from '@lems/shared/rubrics/rubric-utils';
 import { useTranslations } from 'next-intl';
 import { useToolEdition } from '../../../hooks/use-tool-edition';
-import { useRubricContext } from '../rubric-context';
+import { feedbackFields, useRubricFeedback } from '../rubric-context';
+import styles from './rubric-form.module.css';
 
-interface MobileFeedbackProps {
-  category: JudgingCategory;
-  disabled?: boolean;
-}
-
-export const MobileFeedback: React.FC<MobileFeedbackProps> = ({ category, disabled = false }) => {
+export const MobileFeedback = ({ disabled }: { disabled?: boolean }) => {
   const t = useTranslations('pages.tools.rubrics');
-  const edition = useToolEdition();
-  const { getFeedbackTitle } = useRubricsGeneralTranslations(edition);
-  const { rubric, updateRubric } = useRubricContext();
-  const feedbackFields = ['greatJob', 'thinkAbout'] as const;
-
-  const color = getRubricColor(category, edition);
-  const background = lighten(color, 0.9);
-
-  const handleFeedbackChange = async (field: 'greatJob' | 'thinkAbout', value: string) => {
-    const feedback = {
-      greatJob: rubric.values.feedback?.greatJob || '',
-      thinkAbout: rubric.values.feedback?.thinkAbout || ''
-    };
-
-    const updatedValues = {
-      ...rubric.values,
-      feedback: {
-        ...feedback,
-        [field]: value
-      }
-    };
-    await updateRubric(updatedValues);
-  };
+  const { getFeedbackTitle } = useRubricsGeneralTranslations(useToolEdition());
+  const { feedback, setFeedback } = useRubricFeedback();
 
   return (
-    <Card
-      sx={{
-        mb: 3,
-        borderTop: `3px solid ${color}`,
-        boxShadow: 1,
-        backgroundColor: `${background}10`,
-        transition: 'all 0.2s ease'
-      }}
-    >
-      <CardHeader
-        title={
-          <Typography
-            variant="h6"
-            sx={{
-              fontWeight: 700,
-              color
-            }}
-          >
-            {t('mobile-feedback')}
-          </Typography>
-        }
-        sx={{
-          backgroundColor: `${background}25`,
-          borderBottom: `1px solid ${background}40`
-        }}
-      />
-      <CardContent>
-        <Stack spacing={2}>
+    <table className={styles.sheet} aria-label={t('mobile-feedback')}>
+      <thead>
+        <tr>
           {feedbackFields.map(field => (
-            <TextField
-              key={field}
-              label={getFeedbackTitle(field)}
-              multiline
-              rows={4}
-              fullWidth
-              disabled={disabled}
-              value={rubric.values.feedback?.[field] ?? ''}
-              onChange={e => handleFeedbackChange(field, e.target.value)}
-              onBlur={e => handleFeedbackChange(field, e.target.value)}
-              size="small"
-            />
+            <th scope="col" key={field} className={styles.section}>
+              {getFeedbackTitle(field)}
+            </th>
           ))}
-        </Stack>
-      </CardContent>
-    </Card>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {feedbackFields.map(field => (
+            <td key={field} className={styles.feedback}>
+              <TextField
+                multiline
+                fullWidth
+                minRows={5}
+                disabled={disabled}
+                variant="standard"
+                slotProps={{
+                  input: { disableUnderline: true },
+                  htmlInput: { 'aria-label': getFeedbackTitle(field) }
+                }}
+                value={feedback[field] ?? ''}
+                onChange={e => setFeedback(field, e.target.value)}
+              />
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
   );
 };

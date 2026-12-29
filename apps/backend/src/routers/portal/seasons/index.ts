@@ -11,13 +11,9 @@ router.get('/latest', async (req: Request, res: Response) => {
     return;
   }
 
-  const allSeasons = await db.seasons.getAll();
-  const latestSeason = allSeasons[0];
-  if (!latestSeason) {
-    res.status(404).json({ message: 'No seasons found' });
-    return;
-  }
-  res.status(200).json(makePortalSeasonResponse(latestSeason));
+  const [latestSeason] = await db.seasons.getAll();
+  // A new installation has no seasons yet. Explicit slug lookups still return 404.
+  res.json(latestSeason ? makePortalSeasonResponse(latestSeason) : null);
 });
 
 router.get('/:seasonSlug', async (req: Request, res: Response) => {

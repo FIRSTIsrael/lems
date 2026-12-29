@@ -1,4 +1,5 @@
 import express, { Response } from 'express';
+import type { ScoreboardEntry } from '@lems/types/api/portal';
 import db from '../../../lib/database';
 import { PortalDivisionRequest } from '../../../types/express';
 import { attachDivision } from '../middleware/attach-division';
@@ -79,20 +80,23 @@ router.get(
   })
 );
 
-// TODO: Implement this properly
 router.get(
   '/:divisionId/scoreboard',
   asHandler<PortalDivisionRequest>(async (req, res: Response) => {
     const teams = await db.teams.byDivisionId(req.divisionId).getAll();
+    const { completed, published } = req.eventSettings;
+    const { stage, rankings } = await calculateRobotGameRankings(
+      req.divisionId,
+      completed || published ? 'RANKING' : undefined
+    );
 
-    const rankings = await calculateRobotGameRankings(req.divisionId);
-
-    const scoreboard = teams.map(team => {
+    const scoreboard = teams.map<ScoreboardEntry>(team => {
       const rankingData = rankings.get(team.id);
 
       const scores = rankingData?.scores ?? [];
 
       return {
+        stage,
         team: {
           id: team.id,
           name: team.name,
@@ -115,14 +119,7 @@ router.get(
 router.get(
   '/:divisionId/awards',
   asHandler<PortalDivisionRequest>(async (req, res: Response) => {
-    const division = await db.divisions.byId(req.divisionId).get();
-    if (!division) {
-      res.status(404).json({ error: 'Division not found' });
-      return;
-    }
-    const eventSettings = await db.events.byId(division.event_id).getSettings();
-
-    if (!eventSettings?.published) {
+    if (!req.eventSettings.published) {
       res.status(200).json(null);
       return;
     }

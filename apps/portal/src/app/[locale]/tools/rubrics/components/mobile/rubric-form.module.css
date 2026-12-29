@@ -1,0 +1,96 @@
+.sheet {
+  --rule: 1px solid #737373;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-inline-start: var(--rule);
+  border-block-end: var(--rule);
+  font-size: clamp(0.8125rem, 3.5vw, 0.9375rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.sheet th,
+.sheet td {
+  padding: 0;
+  border-inline-end: var(--rule);
+  border-block-start: var(--rule);
+}
+.sheet thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 2px;
+  font-size: clamp(0.75rem, 3.4vw, 1rem);
+  box-shadow: 0 1px #737373;
+}
+.sheet thead th:lang(en) {
+  text-transform: lowercase;
+}
+.sheet thead th:lang(en)::first-letter {
+  text-transform: uppercase;
+}
+.sheet thead strong {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 1rem;
+}
+.sheet tbody th {
+  font-weight: 400;
+  text-align: start;
+  padding: 8px;
+}
+.sheet .section {
+  background-color: var(--rubric-section);
+}
+.sheet tbody .section {
+  font-size: 0.875rem;
+}
+.level {
+  position: relative;
+  vertical-align: top;
+}
+.level label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 4px;
+  gap: 5px;
+  text-align: center;
+}
+.level input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.level svg {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+}
+.level:has(:checked) {
+  background: var(--rubric-selected);
+  color: var(--rubric-accent);
+  font-weight: 600;
+}
+.level:has(:focus-visible) {
+  outline: 3px solid var(--rubric-accent);
+  outline-offset: -3px;
+}
+.sheet .notes {
+  padding: 14px 8px 8px;
+}
+.sheet .feedback {
+  padding: 6px;
+  vertical-align: top;
+}
+.sheet .feedback:focus-within {
+  box-shadow: inset 0 0 0 2px var(--rubric-accent);
+}
+.criterion {
+  width: 36%;
+}
