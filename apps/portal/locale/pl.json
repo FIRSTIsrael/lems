@@ -174,7 +174,8 @@
         "judging-schedule": "Harmonogram sędziowania",
         "agenda": "Agenda",
         "general-schedule": "Ogólny harmonogram",
-        "practice-tables": "Stoły Treningowe"
+        "practice-tables": "Stoły Treningowe",
+        "pit-map": "Mapa pitów"
       },
       "scoreboard": {
         "rank": "Pozycja",
@@ -220,6 +221,10 @@
         "unavailable": "Niedostępne",
         "side": "Strona {side}",
         "not-configured": "Stoły treningowe nie zostały skonfigurowane dla tej dywizji."
+      },
+      "pit-map": {
+        "title": "Mapa pitów",
+        "open-full-size": "Otwórz w pełnym rozmiarze"
       }
     },
     "team-in-event": {

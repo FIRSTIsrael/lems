@@ -174,7 +174,8 @@
         "judging-schedule": "לוח זמנים שיפוט",
         "agenda": "סדר יום",
         "general-schedule": "לוח זמנים כללי",
-        "practice-tables": "שולחנות אימונים"
+        "practice-tables": "שולחנות אימונים",
+        "pit-map": "מפת פיטים"
       },
       "scoreboard": {
         "rank": "דירוג",
@@ -220,6 +221,10 @@
         "unavailable": "לא זמין",
         "side": "צד {side}",
         "not-configured": "שולחנות אימונים לא הוגדרו עבור בית זה."
+      },
+      "pit-map": {
+        "title": "מפת פיטים",
+        "open-full-size": "פתיחה בגודל מלא"
       }
     },
     "team-in-event": {

@@ -9,6 +9,13 @@ import { underscoresToHyphens } from '@lems/shared/utils';
 import { JudgingCategory } from '@lems/database';
 import { useCategoryDeliberation } from '../deliberation-context';
 import type { EnrichedTeam } from '../types';
+import {
+  CompareSelectionBar,
+  CompareTeamButton,
+  getTiedTeams,
+  TiedRank,
+  useTeamCompare
+} from '../../components/team-compare';
 
 const FIELD_COLUMN_WIDTH = 60;
 
@@ -32,6 +39,11 @@ export function DeliberationTable() {
   const hypenatedCategory = underscoresToHyphens(
     deliberation?.category as string
   ) as JudgingCategory;
+
+  const { selectedTeams, toggleTeam, clearSelection, startCompare, compareTeams, dialog } =
+    useTeamCompare(teams || [], hypenatedCategory);
+  const compareIds = useMemo(() => new Set(selectedTeams.map(team => team.id)), [selectedTeams]);
+  const tiedTeams = useMemo(() => getTiedTeams(teams || [], team => team.rank), [teams]);
 
   const columns: GridColDef<EnrichedTeam>[] = useMemo(
     () => [
@@ -84,12 +96,35 @@ export function DeliberationTable() {
         }
       },
       {
+        field: 'compare',
+        headerName: '',
+        width: 50,
+        sortable: false,
+        filterable: false,
+        disableColumnMenu: true,
+        align: 'center',
+        renderCell: params => (
+          <CompareTeamButton
+            team={params.row}
+            selectedTeams={selectedTeams}
+            onToggle={toggleTeam}
+          />
+        )
+      },
+      {
         field: 'rank',
         headerName: t('rank'),
         width: 100,
         filterable: false,
         valueGetter: (value, row) => row.rank || 0,
-        renderCell: params => params.row.rank || '-'
+        renderCell: params => (
+          <TiedRank
+            team={params.row}
+            label={params.row.rank || '-'}
+            tiedTeams={tiedTeams.get(params.row.id)}
+            onCompare={compareTeams}
+          />
+        )
       },
       {
         field: 'room',
@@ -253,57 +288,77 @@ export function DeliberationTable() {
       teams,
       pickedTeamIds,
       deliberation?.status,
-      addToPicklist
+      addToPicklist,
+      tiedTeams,
+      compareTeams,
+      selectedTeams,
+      toggleTeam
     ]
   );
 
   return (
-    <DataGrid
-      rows={teams || []}
-      columns={columns}
-      getRowId={row => row.id}
-      pageSizeOptions={[50]}
-      density="compact"
-      initialState={{
-        pagination: { paginationModel: { page: 0, pageSize: 50 } },
-        sorting: { sortModel: [{ field: 'rank', sort: 'asc' }] }
-      }}
-      disableVirtualization={theme.direction === 'rtl'}
-      getRowClassName={params => {
-        const team = params.row as EnrichedTeam;
-        if (
-          suggestedTeam?.id === team.id &&
-          picklistTeams &&
-          picklistTeams.length < picklistLimit
-        ) {
-          return 'suggested-team';
-        }
-        return '';
-      }}
-      disableRowSelectionOnClick
-      sx={{
-        width: '100%',
-        height: '100%',
-        '& .suggested-team': {
-          backgroundColor: alpha(theme.palette.success.main, 0.15),
-          '&:hover': {
-            backgroundColor: alpha(theme.palette.success.main, 0.25)
+    <>
+      <DataGrid
+        rows={teams || []}
+        columns={columns}
+        getRowId={row => row.id}
+        pageSizeOptions={[50]}
+        density="compact"
+        initialState={{
+          pagination: { paginationModel: { page: 0, pageSize: 50 } },
+          sorting: { sortModel: [{ field: 'rank', sort: 'asc' }] }
+        }}
+        disableVirtualization={theme.direction === 'rtl'}
+        getRowClassName={params => {
+          const team = params.row as EnrichedTeam;
+          if (compareIds.has(team.id)) return 'compare-selected-row';
+          if (
+            suggestedTeam?.id === team.id &&
+            picklistTeams &&
+            picklistTeams.length < picklistLimit
+          ) {
+            return 'suggested-team';
           }
-        },
-        '& .total-score-cell': {
-          backgroundColor: alpha(theme.palette.primary.main, 0.1),
-          fontWeight: 600,
-          '&:hover': {
-            backgroundColor: alpha(theme.palette.primary.main, 0.15)
+          return '';
+        }}
+        disableRowSelectionOnClick
+        sx={{
+          width: '100%',
+          height: '100%',
+          '& .suggested-team': {
+            backgroundColor: alpha(theme.palette.success.main, 0.15),
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.success.main, 0.25)
+            }
+          },
+          '& .compare-selected-row': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.12),
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.primary.main, 0.18)
+            }
+          },
+          '& .total-score-cell': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.1),
+            fontWeight: 600,
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.primary.main, 0.15)
+            }
+          },
+          '& .MuiDataGrid-cell:focus': {
+            outline: 'none'
+          },
+          '& .MuiDataGrid-row:hover': {
+            cursor: 'default'
           }
-        },
-        '& .MuiDataGrid-cell:focus': {
-          outline: 'none'
-        },
-        '& .MuiDataGrid-row:hover': {
-          cursor: 'default'
-        }
-      }}
-    />
+        }}
+      />
+      <CompareSelectionBar
+        selectedTeams={selectedTeams}
+        onRemove={toggleTeam}
+        onClear={clearSelection}
+        onStart={startCompare}
+      />
+      {dialog}
+    </>
   );
 }

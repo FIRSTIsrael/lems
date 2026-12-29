@@ -59,11 +59,14 @@ export function calculateBlockedSlotSpan(
 /**
  * Formats a datetime to display time only (HH:MM format)
  * @param datetime - ISO 8601 datetime string
+ * @param timeZone - IANA timezone to display the time in (defaults to the runtime's local timezone)
  * @returns Time in HH:MM format
  */
-export function formatTimeOnly(datetime: string): string {
-  const date = new Date(datetime);
-  const hours = date.getUTCHours().toString().padStart(2, '0');
-  const minutes = date.getUTCMinutes().toString().padStart(2, '0');
-  return `${hours}:${minutes}`;
+export function formatTimeOnly(datetime: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone
+  }).format(new Date(datetime));
 }

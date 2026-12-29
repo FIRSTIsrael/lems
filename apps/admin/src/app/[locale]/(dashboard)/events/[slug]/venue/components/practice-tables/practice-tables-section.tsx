@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import { Typography, Alert, Paper } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { Division } from '@lems/types/api/admin';
@@ -24,21 +24,28 @@ export const PracticeTablesSection: React.FC<PracticeTablesSectionProps> = ({
   const event = useEvent();
   const settings = division.practiceTablesSettings;
 
+  // Pickers work in the browser's local time, so convert to/from the event's wall-clock time
+  const toEventWallClock = (iso: string) =>
+    dayjs(dayjs(iso).tz(event.timezone).format('YYYY-MM-DDTHH:mm:ss'));
+
   // Initialize config from division settings or defaults
-  const [config, setConfig] = useState<PracticeTablesConfig>({
-    tableCount: settings?.tableCount ?? 4,
-    slotDuration: settings?.slotDurationMinutes ?? 15,
-    startTime: settings
-      ? dayjs(settings.startTime)
-      : dayjs(event.startDate).hour(7).minute(0).second(0),
-    endTime: settings
-      ? dayjs(settings.endTime)
-      : dayjs(event.startDate).hour(19).minute(0).second(0),
-    blockedSlots: (settings?.blockedTimeSlots ?? []).map(slot => ({
-      start: dayjs(slot.start),
-      end: dayjs(slot.end),
-      reason: slot.reason
-    }))
+  const [config, setConfig] = useState<PracticeTablesConfig>(() => {
+    const eventDate = toEventWallClock(dayjs(event.startDate).toISOString());
+    return {
+      tableCount: settings?.tableCount ?? 4,
+      slotDuration: settings?.slotDurationMinutes ?? 15,
+      startTime: settings
+        ? toEventWallClock(settings.startTime)
+        : eventDate.hour(7).minute(0).second(0),
+      endTime: settings
+        ? toEventWallClock(settings.endTime)
+        : eventDate.hour(19).minute(0).second(0),
+      blockedSlots: (settings?.blockedTimeSlots ?? []).map(slot => ({
+        start: toEventWallClock(slot.start),
+        end: toEventWallClock(slot.end),
+        reason: slot.reason
+      }))
+    };
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -46,6 +53,8 @@ export const PracticeTablesSection: React.FC<PracticeTablesSectionProps> = ({
   const handleSave = useCallback(async () => {
     setSaving(true);
     setMessage(null);
+
+    const toEventIso = (value: Dayjs) => value.tz(event.timezone, true).toISOString();
 
     try {
       const response = await fetch(
@@ -57,11 +66,11 @@ export const PracticeTablesSection: React.FC<PracticeTablesSectionProps> = ({
           body: JSON.stringify({
             tableCount: config.tableCount,
             slotDurationMinutes: config.slotDuration,
-            startTime: config.startTime.toISOString(),
-            endTime: config.endTime.toISOString(),
+            startTime: toEventIso(config.startTime),
+            endTime: toEventIso(config.endTime),
             blockedTimeSlots: config.blockedSlots.map(slot => ({
-              start: slot.start.toISOString(),
-              end: slot.end.toISOString(),
+              start: toEventIso(slot.start),
+              end: toEventIso(slot.end),
               reason: slot.reason
             }))
           })
@@ -84,7 +93,7 @@ export const PracticeTablesSection: React.FC<PracticeTablesSectionProps> = ({
     } finally {
       setSaving(false);
     }
-  }, [config, event.id, division.id, onUpdate, t]);
+  }, [config, event.id, event.timezone, division.id, onUpdate, t]);
 
   return (
     <Paper sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>

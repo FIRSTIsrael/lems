@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import useSWR from 'swr';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -25,6 +26,7 @@ import {
   type TableSide
 } from '@lems/shared/utils';
 import { getEdition } from '@lems/shared/edition';
+import { EventDetails } from '@lems/types/api/portal';
 import { useRealtimeData } from '../../../../hooks/use-realtime-data';
 import { useDivision } from '../division-data-context';
 
@@ -71,6 +73,7 @@ export const PracticeTablesTab: React.FC = () => {
   const eventSlug = params.slug as string;
   const division = useDivision();
 
+  const { data: event } = useSWR<EventDetails>(`/portal/events/${eventSlug}`);
   const { data, isLoading } = useRealtimeData<PracticeTablesData | null>(
     `/portal/divisions/${division.id}/practice-tables`
   );
@@ -204,7 +207,7 @@ export const PracticeTablesTab: React.FC = () => {
                       color: blocked ? 'text.disabled' : undefined
                     }}
                   >
-                    {formatTimeOnly(time)}
+                    {formatTimeOnly(time, event?.timezone)}
                   </TableCell>
                   {positions.map(({ tableIndex, side }, positionIndex) => {
                     const key = `${tableIndex}:${side ?? ''}`;

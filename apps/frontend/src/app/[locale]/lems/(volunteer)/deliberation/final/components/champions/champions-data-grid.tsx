@@ -8,6 +8,7 @@ import { useJudgingCategoryTranslations } from '@lems/localization';
 import { useFinalDeliberation } from '../../final-deliberation-context';
 import type { EnrichedTeam } from '../../types';
 import { useEdition } from '../../../../hooks/use-edition';
+import { getTiedTeams, TiedRank, useTeamCompare } from '../../../components/team-compare';
 
 export function ChampionsDataGrid() {
   const theme = useTheme();
@@ -15,6 +16,7 @@ export function ChampionsDataGrid() {
   const edition = useEdition();
   const { getCategory } = useJudgingCategoryTranslations(edition);
   const { teams, eligibleTeams, awards } = useFinalDeliberation();
+  const { compareTeams, dialog } = useTeamCompare(teams);
 
   // Filter and sort teams: eligible for champions, sorted by total rank ascending
   const filteredTeams = useMemo(() => {
@@ -23,6 +25,11 @@ export function ChampionsDataGrid() {
       .filter(team => championsTeamIds.has(team.id))
       .sort((a, b) => a.ranks.total - b.ranks.total);
   }, [teams, eligibleTeams]);
+
+  const tiedTeams = useMemo(
+    () => getTiedTeams(filteredTeams, team => team.ranks.total),
+    [filteredTeams]
+  );
 
   // Get selected champion team IDs for highlighting
   const selectedChampionIds = useMemo(
@@ -98,48 +105,58 @@ export function ChampionsDataGrid() {
         headerAlign: 'center',
         cellClassName: 'total-rank-cell',
         valueGetter: (value, row) => row.ranks.total || 0,
-        renderCell: params => params.row.ranks.total
+        renderCell: params => (
+          <TiedRank
+            team={params.row}
+            label={params.row.ranks.total}
+            tiedTeams={tiedTeams.get(params.row.id)}
+            onCompare={compareTeams}
+          />
+        )
       }
     ],
-    [t, getCategory]
+    [t, getCategory, tiedTeams, compareTeams]
   );
 
   return (
-    <DataGrid
-      rows={filteredTeams}
-      columns={columns}
-      getRowId={row => row.id}
-      density="compact"
-      disableRowSelectionOnClick
-      hideFooterSelectedRowCount
-      hideFooter
-      getRowClassName={params => {
-        const team = params.row as EnrichedTeam;
-        return selectedChampionIds.has(team.id) ? 'selected-champion' : '';
-      }}
-      sx={{
-        width: '100%',
-        height: '100%',
-        '& .selected-champion': {
-          backgroundColor: alpha(theme.palette.success.main, 0.15),
-          '&:hover': {
-            backgroundColor: alpha(theme.palette.success.main, 0.25)
+    <>
+      <DataGrid
+        rows={filteredTeams}
+        columns={columns}
+        getRowId={row => row.id}
+        density="compact"
+        disableRowSelectionOnClick
+        hideFooterSelectedRowCount
+        hideFooter
+        getRowClassName={params => {
+          const team = params.row as EnrichedTeam;
+          return selectedChampionIds.has(team.id) ? 'selected-champion' : '';
+        }}
+        sx={{
+          width: '100%',
+          height: '100%',
+          '& .selected-champion': {
+            backgroundColor: alpha(theme.palette.success.main, 0.15),
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.success.main, 0.25)
+            }
+          },
+          '& .total-rank-cell': {
+            backgroundColor: alpha(theme.palette.primary.main, 0.1),
+            fontWeight: 600,
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.primary.main, 0.15)
+            }
+          },
+          '& .MuiDataGrid-cell:focus': {
+            outline: 'none'
+          },
+          '& .MuiDataGrid-row:hover': {
+            cursor: 'default'
           }
-        },
-        '& .total-rank-cell': {
-          backgroundColor: alpha(theme.palette.primary.main, 0.1),
-          fontWeight: 600,
-          '&:hover': {
-            backgroundColor: alpha(theme.palette.primary.main, 0.15)
-          }
-        },
-        '& .MuiDataGrid-cell:focus': {
-          outline: 'none'
-        },
-        '& .MuiDataGrid-row:hover': {
-          cursor: 'default'
-        }
-      }}
-    />
+        }}
+      />
+      {dialog}
+    </>
   );
 }
