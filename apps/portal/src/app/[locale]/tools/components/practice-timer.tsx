@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useRef, useState } from 'react';
-import { Box, Fab, IconButton, Paper, Stack, useMediaQuery } from '@mui/material';
+import { Box, Button, IconButton, Paper, Stack, useMediaQuery } from '@mui/material';
 import {
   Close,
   DragIndicator,
@@ -11,7 +11,7 @@ import {
   SkipNext,
   SkipPrevious,
   Stop,
-  Timer
+  TimerOutlined
 } from '@mui/icons-material';
 import { useTranslations } from 'next-intl';
 import { DirectionalIcon } from '@lems/localization';
@@ -141,7 +141,7 @@ function TimerControls({
 
 interface PracticeTimerProps extends TimerControlsProps {
   time: string;
-  dockOnMobile?: boolean;
+  docked?: boolean;
   children?: ReactNode;
 }
 
@@ -149,19 +149,13 @@ const gutter = { xs: '12px', md: '24px' };
 const bottom =
   'calc(var(--score-bar-height, 0px) + max(var(--timer-gap), env(safe-area-inset-bottom)))';
 
-export function PracticeTimer({
-  time,
-  dockOnMobile = false,
-  children,
-  ...controls
-}: PracticeTimerProps) {
+export function PracticeTimer({ time, docked = false, children, ...controls }: PracticeTimerProps) {
   const t = useTranslations('practiceTools');
   const desktop = useMediaQuery(theme => theme.breakpoints.up('md'));
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { panelRef, position, handle } = useTimerDrag(open && desktop);
   const showTime = !open && (controls.running || !controls.initial);
-  const docked = dockOnMobile && !desktop;
 
   const close = () => {
     setOpen(false);
@@ -170,10 +164,9 @@ export function PracticeTimer({
 
   return (
     <>
-      <Fab
+      <Button
         ref={triggerRef}
-        color="primary"
-        variant={showTime ? 'extended' : 'circular'}
+        variant="outlined"
         aria-label={showTime ? t('timer') + ' ' + time : t('timer')}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -185,20 +178,19 @@ export function PracticeTimer({
           insetInlineEnd: docked ? 'auto' : gutter,
           bottom: docked ? 'auto' : bottom,
           display: open && !docked ? 'none' : 'inline-flex',
-          gap: 0.75,
-          height: { xs: 48, md: 56 },
-          minWidth: { xs: 48, md: 56 },
-          width: showTime ? 'auto' : { xs: 48, md: 56 },
+          zIndex: docked ? 'auto' : 'fab',
+          minWidth: controlHeight,
+          px: docked || showTime ? 1.5 : 0,
+          gap: 1,
+          bgcolor: 'background.paper',
           fontVariantNumeric: 'tabular-nums',
-          fontWeight: 600,
-          boxShadow: 4,
-          '&:hover': { bgcolor: 'primary.dark' },
+          '&:hover': { bgcolor: 'action.hover', borderColor: 'primary.main' },
           '@media print': { display: 'none' }
         }}
       >
-        <Timer />
-        {showTime && <bdi dir="ltr">{time}</bdi>}
-      </Fab>
+        <TimerOutlined fontSize={docked || showTime ? 'small' : 'medium'} />
+        {showTime ? <bdi dir="ltr">{time}</bdi> : docked && t('timer')}
+      </Button>
       {open && (
         <Box
           sx={{

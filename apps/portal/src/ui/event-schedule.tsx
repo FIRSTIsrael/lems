@@ -7,7 +7,6 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import type { EventDetails } from '@lems/types/api/portal';
 import {
-  compactPracticeRanges,
   scheduleSlots,
   showsActivity,
   type Place,
@@ -16,6 +15,7 @@ import {
   type ScheduleSource
 } from './event-schedule-model';
 import { Feedback } from './feedback';
+import { PracticeSchedule } from './practice-schedule';
 import { TeamIdentity } from './team-identity';
 import { teamHref } from './portal-search-targets';
 import { controlHeight } from './tokens';
@@ -243,23 +243,6 @@ function Activity({
       </Box>
     );
   }
-  if (entry.kind === 'practice' && entry.blocked !== undefined) {
-    return (
-      <Box sx={{ py: padding }}>
-        {title}
-        <Typography variant="body2" color="text.secondary">
-          {t('unavailable')}
-          {entry.blocked && (
-            <>
-              {' '}
-              · <bdi>{entry.blocked}</bdi>
-            </>
-          )}
-        </Typography>
-      </Box>
-    );
-  }
-
   const available = entry.kind === 'practice' && entry.end > now;
   const places =
     entry.kind === 'judging' ? (
@@ -278,7 +261,7 @@ function Activity({
 
   const positions = entry.kind === 'judging' ? entry.rooms : entry.pairs.flat();
   const assigned = positions.filter(place => place.team).length;
-  if (!positions.length || (entry.kind === 'practice' && !available && !assigned)) {
+  if (!positions.length) {
     return <Box sx={{ py: padding }}>{title}</Box>;
   }
   return (
@@ -305,11 +288,7 @@ function Activity({
           color="primary"
           sx={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
         >
-          {available
-            ? t('free', { count: positions.length - assigned })
-            : assigned
-              ? home('teams', { count: assigned })
-              : t('unassigned')}
+          {assigned ? home('teams', { count: assigned }) : t('unassigned')}
           <ExpandMore fontSize="small" />
         </Typography>
       </Box>
@@ -363,7 +342,7 @@ export function EventSchedule({
   const issues =
     sources?.flatMap(source =>
       (source.failed ?? [])
-        .filter(kind => showsActivity(filter, kind))
+        .filter(kind => showsActivity(filter, kind, selectedTeam))
         .map(kind => ({ division: source.division, kind, stale: source[kind] !== undefined }))
     ) ?? [];
   const clock = new Intl.DateTimeFormat(locale, {
@@ -383,8 +362,8 @@ export function EventSchedule({
     ? { hiddenCount: 0, remaining: slots }
     : collapsedSchedule(slots, filter, now);
   const compact = filter === 'all' && !selectedTeam;
-  const times = expanded ? slots : remaining;
-  const visible = compact ? compactPracticeRanges(times, date) : times;
+  const visible = expanded ? slots : remaining;
+  const showPracticeGrid = filter === 'practice' && !selectedTeam;
   const headingDivision =
     divisionName ??
     (filter === 'practice' && sources?.length === 1 ? sources[0].division.name : undefined);
@@ -442,7 +421,18 @@ export function EventSchedule({
           {!compact && ` (${hiddenCount})`}
         </Button>
       )}
-      {visible.length > 0 && (
+      {showPracticeGrid && (
+        <PracticeSchedule
+          slots={visible}
+          sources={sources ?? []}
+          clock={clock}
+          date={multiDay ? date : undefined}
+          now={now}
+          event={event}
+          linkComponent={linkComponent}
+        />
+      )}
+      {!showPracticeGrid && visible.length > 0 && (
         <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
           {visible.map(({ time, entries }, i) => (
             <Box component="li" id={'slot-' + time} key={time}>
@@ -454,7 +444,10 @@ export function EventSchedule({
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: { xs: '3.75rem minmax(0,1fr)', sm: '5.5rem minmax(0,1fr)' },
+                  gridTemplateColumns: {
+                    xs: '3.75rem minmax(0,1fr)',
+                    sm: '5.5rem minmax(0,1fr)'
+                  },
                   gap: { xs: 1, sm: 2 },
                   alignItems: 'start',
                   borderTop: 1,

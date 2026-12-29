@@ -26,11 +26,15 @@ interface Props {
 
 // Share the same activity cache across filters, including the rounds shown in the agenda.
 function useScheduleActivity<K extends ScheduleKind>(
-  { divisions, filter }: Props,
+  { divisions, filter, selectedTeam }: Props,
   kind: K,
   path: string
 ) {
-  const activity = useDivisionData<ScheduleSource[K]>(divisions, path, showsActivity(filter, kind));
+  const activity = useDivisionData<ScheduleSource[K]>(
+    divisions,
+    path,
+    showsActivity(filter, kind, selectedTeam)
+  );
   return { kind, ...activity };
 }
 

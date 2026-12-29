@@ -62,41 +62,7 @@ export type ScheduleEntry =
   | { kind: 'judging'; division: Division; rooms: Place[] }
   | { kind: 'practice'; division: Division; end: number; pairs: Place[][]; blocked?: string };
 
-type Slot = { time: number; entries: ScheduleEntry[] };
-
-// Combine consecutive unbooked slots only after choosing which times to show.
-// An all-day free table range must not keep old matches on screen during a live event.
-export function compactPracticeRanges(slots: Slot[], day: Intl.DateTimeFormat): Slot[] {
-  const ranges = new Map<
-    string,
-    { day: string; entry: Extract<ScheduleEntry, { kind: 'practice' }> }
-  >();
-  const visible: Slot[] = [];
-  for (const { time, entries } of slots) {
-    const activities: ScheduleEntry[] = [];
-    for (const entry of entries) {
-      if (
-        entry.kind !== 'practice' ||
-        entry.blocked !== undefined ||
-        entry.pairs.some(pair => pair.some(place => place.team))
-      ) {
-        activities.push(entry);
-        continue;
-      }
-      const date = day.format(time);
-      const previous = ranges.get(entry.division.id);
-      if (previous?.entry.end === time && previous.day === date) {
-        previous.entry.end = entry.end;
-      } else {
-        const range = { ...entry };
-        ranges.set(entry.division.id, { day: date, entry: range });
-        activities.push(range);
-      }
-    }
-    if (activities.length) visible.push({ time, entries: activities });
-  }
-  return visible;
-}
+export type Slot = { time: number; entries: ScheduleEntry[] };
 
 // The agenda shows one start per round, even when several rooms or divisions run together.
 function addRounds(source: ScheduleSource, at: (time: number) => Slot, day: Intl.DateTimeFormat) {
@@ -139,12 +105,11 @@ function addRounds(source: ScheduleSource, at: (time: number) => Slot, day: Intl
   }
 }
 
-export function showsActivity(filter: ScheduleFilter, kind: ScheduleKind) {
-  return (
-    filter === 'all' ||
-    filter === kind ||
-    (filter === 'agenda' && (kind === 'judging' || kind === 'field'))
-  );
+export function showsActivity(filter: ScheduleFilter, kind: ScheduleKind, selectedTeam?: string) {
+  // The general timeline includes Robot Game practice matches. Table bookings belong
+  // in the practice tab and in the selected team's schedule.
+  if (filter === 'all') return kind !== 'practice' || !!selectedTeam;
+  return filter === kind || (filter === 'agenda' && (kind === 'judging' || kind === 'field'));
 }
 
 function practiceSlots(
@@ -207,12 +172,12 @@ export function scheduleSlots(
     }
     return slot;
   };
-  const show = (kind: ScheduleKind) =>
-    selectedTeam ? showsActivity(filter, kind) : filter === 'all' || filter === kind;
   const agendaDay =
     filter === 'agenda' && !selectedTeam
       ? new Intl.DateTimeFormat('sv-SE', { timeZone: timezone })
       : null;
+  const show = (kind: ScheduleKind) =>
+    agendaDay ? kind === 'agenda' : showsActivity(filter, kind, selectedTeam);
   for (const source of sources) {
     const { division, agenda, field, judging, practice } = source;
     if (show('agenda'))
