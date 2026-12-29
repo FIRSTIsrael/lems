@@ -37,7 +37,8 @@ export const PortalEventDetailsDivisionSchema = z.object({
   name: z.string(),
   color: z.string(),
   teamCount: z.number(),
-  futureEdition: z.boolean()
+  futureEdition: z.boolean(),
+  pitMapUrl: z.string().nullable()
 });
 
 export type EventDetailsDivision = z.infer<typeof PortalEventDetailsDivisionSchema>;

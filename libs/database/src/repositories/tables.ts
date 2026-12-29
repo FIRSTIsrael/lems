@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Kysely } from 'kysely';
 import { KyselyDatabaseSchema } from '../schema/kysely';
-import {
-  RobotGameTable,
-  UpdateableRobotGameTable
-} from '../schema/tables/robot-game-tables';
+import { RobotGameTable, UpdateableRobotGameTable } from '../schema/tables/robot-game-tables';
 
 class TableSelector {
   constructor(

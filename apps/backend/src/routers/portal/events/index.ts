@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import type { EventDetails, EventSettings, EventSummary } from '@lems/database';
+import { EventDetails, EventSummary } from '@lems/database';
 import db from '../../../lib/database';
 import { attachEvent } from '../middleware/attach-event';
 import { PortalEventRequest } from '../../../types/express';
@@ -25,8 +25,10 @@ router.get('/', async (req: Request, res: Response) => {
       res.status(404).json({ error: 'Event not found' });
       return;
     }
-    const registeredTeams = await db.events.bySlug(eventSlug).getRegisteredTeams();
-    const divisions = await db.divisions.byEventId(event.id).getAll();
+    const [registeredTeams, divisions] = await Promise.all([
+      db.events.bySlug(eventSlug).getRegisteredTeams(),
+      db.divisions.byEventId(event.id).getAll()
+    ]);
 
     const eventSummary: EventSummary = {
       ...event,
@@ -101,14 +103,13 @@ router.get(
       res.status(404).json({ error: 'Season not found' });
       return;
     }
-    const settings: EventSettings = res.locals.eventSettings;
 
     const eventSummary: EventDetails = {
       ...event,
       divisions,
       season_name: season.name,
       season_slug: season.slug,
-      official: settings.official
+      official: req.eventSettings.official
     };
 
     res.json(makePortalEventDetailsResponse(eventSummary));

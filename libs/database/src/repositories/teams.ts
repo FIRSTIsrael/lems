@@ -1,11 +1,10 @@
 import { Kysely, sql } from 'kysely';
 import { KyselyDatabaseSchema } from '../schema/kysely';
 import { ObjectStorage } from '../object-storage';
+import { escapeLike } from '../utils/escape-like';
 import { InsertableTeam, Team, UpdateableTeam } from '../schema/tables/teams';
 
 type TeamSelectorType = { type: 'id'; value: string } | { type: 'slug'; value: string };
-
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
 
 const teamSearchFilter = (searchTerm: string) => {
   const term = escapeLike(searchTerm);

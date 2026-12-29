@@ -76,8 +76,10 @@ export const makePortalEventDetailsResponse = (event: DbEventDetails): EventDeta
     id: division.id,
     name: division.name,
     color: division.color,
-    teamCount: division.team_count,
-    futureEdition: Boolean(division.future_edition)
+    // PostgreSQL serializes COUNT as a string
+    teamCount: Number(division.team_count),
+    futureEdition: Boolean(division.future_edition),
+    pitMapUrl: division.pit_map_url
   })),
   seasonName: event.season_name,
   seasonSlug: event.season_slug,

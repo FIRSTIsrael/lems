@@ -1,5 +1,4 @@
 import express, { Response } from 'express';
-import type { EventSettings } from '@lems/database';
 import type { TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
 import { getEdition } from '@lems/shared/edition';
 import db from '../../../../lib/database';
@@ -38,7 +37,6 @@ router.get(
       return;
     }
 
-    const settings: EventSettings = res.locals.eventSettings;
     res.json({
       team: makePortalTeamResponse(team),
       event: {
@@ -49,8 +47,8 @@ router.get(
         timezone: event.timezone,
         startDate: event.start_date,
         endDate: event.end_date,
-        completed: settings.completed,
-        published: settings.published
+        completed: req.eventSettings.completed,
+        published: req.eventSettings.published
       },
       division: makePortalDivisionResponse(division)
     } satisfies TeamAtEventData);
@@ -115,8 +113,7 @@ router.get(
 router.get(
   '/:teamSlug/awards',
   asHandler<PortalTeamAtEventRequest>(async (req, res: Response) => {
-    const eventSettings: EventSettings = res.locals.eventSettings;
-    if (!eventSettings.published) {
+    if (!req.eventSettings.published) {
       res.status(200).json([]);
       return;
     }
@@ -129,11 +126,11 @@ router.get(
 router.get(
   '/:teamSlug/robot-performance',
   asHandler<PortalTeamAtEventRequest>(async (req, res: Response) => {
-    const settings: EventSettings = res.locals.eventSettings;
+    const { completed, published } = req.eventSettings;
     const { stage, rankingData } = await getTeamRankingData(
       req.divisionId,
       req.teamId,
-      settings.completed || settings.published ? 'RANKING' : undefined
+      completed || published ? 'RANKING' : undefined
     );
     res.status(200).json({
       stage,

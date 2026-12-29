@@ -3,7 +3,7 @@ import { PortalDivisionRequest } from '../../../types/express';
 import database from '../../../lib/database';
 
 /**
- * Middleware to attach the division ID to the request.
+ * Middleware to attach the division ID and event settings to the request.
  * If the division is not found, a 404 error is returned.
  */
 export const attachDivision = () => {
@@ -30,7 +30,7 @@ export const attachDivision = () => {
       }
 
       (req as PortalDivisionRequest).divisionId = division.id;
-      res.locals.eventSettings = eventSettings;
+      (req as PortalDivisionRequest).eventSettings = eventSettings;
 
       next();
     } catch (error) {

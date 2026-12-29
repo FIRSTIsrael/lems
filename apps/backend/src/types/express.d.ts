@@ -1,5 +1,5 @@
 import { Request } from 'express';
-import { Team, Event } from '@lems/database';
+import { Team, Event, EventSettings } from '@lems/database';
 
 export interface AdminRequest extends Request {
   userId: string;
@@ -16,19 +16,21 @@ export interface AdminDivisionRequest extends AdminEventRequest {
 
 export interface PortalEventRequest extends Request {
   eventId: string;
+  eventSettings: EventSettings;
 }
 
 export interface PortalTeamRequest extends Request {
   teamId: string;
 }
 
-export interface PortalTeamAtEventRequest extends Request {
+export interface PortalTeamAtEventRequest extends PortalEventRequest {
   teamId: string;
   divisionId: string;
 }
 
 export interface PortalDivisionRequest extends Request {
   divisionId: string;
+  eventSettings: EventSettings;
 }
 
 export interface SchedulerRequest extends Request {

@@ -10,6 +10,7 @@ import {
 } from '../schema/tables/events';
 import { EventSettings, UpdateableEventSettings } from '../schema/tables/event-settings';
 import { TeamWithDivision, Team, Division, Admin } from '../schema';
+import { escapeLike } from '../utils/escape-like';
 
 export const toCoordinates = (row: {
   latitude: number | null;
@@ -603,6 +604,7 @@ export class EventsRepository {
     status: 'active' | 'upcoming' | 'past' | 'all',
     limit: number
   ) {
+    const term = escapeLike(searchTerm);
     const eventStatus = sql<'past' | 'upcoming' | 'active'>`CASE
       WHEN event_settings.completed OR ${localEnd} < ${localToday} THEN 'past'
       WHEN ${localStart} > ${localToday} THEN 'upcoming'
@@ -622,9 +624,9 @@ export class EventsRepository {
       .where('event_settings.visible', '=', true)
       .where(eb =>
         eb.or([
-          eb('events.name', 'ilike', `%${searchTerm}%`),
-          eb('events.location', 'ilike', `%${searchTerm}%`),
-          eb('events.slug', 'ilike', `%${searchTerm}%`)
+          eb('events.name', 'ilike', `%${term}%`),
+          eb('events.location', 'ilike', `%${term}%`),
+          eb('events.slug', 'ilike', `%${term}%`)
         ])
       );
 
@@ -635,9 +637,9 @@ export class EventsRepository {
         eb =>
           eb
             .case()
-            .when('events.name', 'ilike', searchTerm)
+            .when('events.name', 'ilike', term)
             .then(100)
-            .when('events.name', 'ilike', `${searchTerm}%`)
+            .when('events.name', 'ilike', `${term}%`)
             .then(80)
             .else(50)
             .end(),
