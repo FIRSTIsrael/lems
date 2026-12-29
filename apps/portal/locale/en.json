@@ -293,7 +293,7 @@
   "practiceTools": {
     "print": "Print",
     "answered": "All questions answered",
-    "resetScore": "Reset score",
+    "resetScore": "Reset scoresheet",
     "resetRubrics": "Reset all rubrics",
     "scoreWarning": "This will erase all answers on this scoresheet from this device. You can’t undo this.",
     "rubricWarning": "This will erase ratings, notes and feedback for every category in this edition from this device. You can’t undo this.",
@@ -334,8 +334,7 @@
       "test": "Repeated robot and code tests",
       "robotImprove": "Improvements based on testing",
       "robotExplanation": "Process and lessons learned"
-    },
-    "progress": "{done} of {total} criteria rated"
+    }
   },
   "eventPage": {
     "find": "Filter by team at this event",
@@ -365,7 +364,6 @@
     "agenda": "Event agenda",
     "match": "Match {number} · Round {round}",
     "practiceMatch": "Practice match {number} · Round {round}",
-    "partners": "Playing together",
     "sharedTable": "Shared table",
     "table": "Table",
     "room": "Room",

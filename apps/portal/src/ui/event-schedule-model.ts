@@ -64,6 +64,40 @@ export type ScheduleEntry =
 
 type Slot = { time: number; entries: ScheduleEntry[] };
 
+// Combine consecutive unbooked slots only after choosing which times to show.
+// An all-day free table range must not keep old matches on screen during a live event.
+export function compactPracticeRanges(slots: Slot[], day: Intl.DateTimeFormat): Slot[] {
+  const ranges = new Map<
+    string,
+    { day: string; entry: Extract<ScheduleEntry, { kind: 'practice' }> }
+  >();
+  const visible: Slot[] = [];
+  for (const { time, entries } of slots) {
+    const activities: ScheduleEntry[] = [];
+    for (const entry of entries) {
+      if (
+        entry.kind !== 'practice' ||
+        entry.blocked !== undefined ||
+        entry.pairs.some(pair => pair.some(place => place.team))
+      ) {
+        activities.push(entry);
+        continue;
+      }
+      const date = day.format(time);
+      const previous = ranges.get(entry.division.id);
+      if (previous?.entry.end === time && previous.day === date) {
+        previous.entry.end = entry.end;
+      } else {
+        const range = { ...entry };
+        ranges.set(entry.division.id, { day: date, entry: range });
+        activities.push(range);
+      }
+    }
+    if (activities.length) visible.push({ time, entries: activities });
+  }
+  return visible;
+}
+
 // The agenda shows one start per round, even when several rooms or divisions run together.
 function addRounds(source: ScheduleSource, at: (time: number) => Slot, day: Intl.DateTimeFormat) {
   const { division, judging = [], field = [] } = source;

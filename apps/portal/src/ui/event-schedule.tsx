@@ -5,9 +5,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import PeopleOutlined from '@mui/icons-material/PeopleOutlined';
 import type { EventDetails } from '@lems/types/api/portal';
 import {
+  compactPracticeRanges,
   scheduleSlots,
   showsActivity,
   type Place,
@@ -18,6 +18,7 @@ import {
 import { Feedback } from './feedback';
 import { TeamIdentity } from './team-identity';
 import { teamHref } from './portal-search-targets';
+import { controlHeight } from './tokens';
 
 export type { ScheduleFilter };
 
@@ -116,13 +117,11 @@ function TablePlaces({
   return entry.pairs.map(pair => {
     const places = <Places kind={entry.kind} places={pair} available={available} {...links} />;
     if (!entry.division.futureEdition) return <Fragment key={pair[0].id}>{places}</Fragment>;
-    const paired = pair.length === 2 && pair.every(place => place.team);
-    const label = t(paired ? 'partners' : 'sharedTable');
     return (
       <Box
         key={pair[0].id}
         role="group"
-        aria-label={label + ' ' + pair.map(place => place.name).join(', ')}
+        aria-label={t('sharedTable') + ' ' + pair.map(place => place.name).join(', ')}
         sx={{
           mt: 1,
           px: 1.5,
@@ -132,14 +131,6 @@ function TablePlaces({
           bgcolor: 'action.hover'
         }}
       >
-        <Typography
-          variant="body2"
-          color="primary"
-          sx={{ display: 'flex', gap: 0.75, alignItems: 'center', fontWeight: 600 }}
-        >
-          <PeopleOutlined fontSize="small" />
-          {label}
-        </Typography>
         {places}
       </Box>
     );
@@ -174,53 +165,53 @@ function MatchNumbers({ numbers }: { numbers: number[] }) {
   );
 }
 
-function PracticePlaces({
-  entry,
-  compact,
-  now,
-  ...links
-}: Links & {
-  entry: Extract<ScheduleEntry, { kind: 'practice' }>;
-  compact: boolean;
-  now: number;
-}) {
+interface ActivityHeadingProps {
+  entry: ScheduleEntry;
+  divisionCount: number;
+  clock: Intl.DateTimeFormat;
+  filter: ScheduleFilter;
+}
+
+function ActivityHeading({ entry, divisionCount, clock, filter }: ActivityHeadingProps) {
   const t = useTranslations('eventSchedule');
-  const home = useTranslations('pages.index.home');
-  if (entry.blocked !== undefined) {
-    return (
-      <Typography variant="body2" color="text.secondary">
-        {t('unavailable')}
-        {entry.blocked && (
-          <>
-            {' '}
-            · <bdi>{entry.blocked}</bdi>
-          </>
-        )}
-      </Typography>
-    );
-  }
-  const ended = entry.end <= now;
-  const places = <TablePlaces entry={entry} available={!ended} {...links} />;
-  if (!compact) return places;
-  const sides = entry.pairs.flat();
-  const vacancies = sides.filter(place => !place.team).length;
+  const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
+  const practiceOnly = filter === 'practice';
   return (
-    <Box component="details">
-      <Box
-        component="summary"
-        sx={{
-          cursor: 'pointer',
-          color: 'primary.main',
-          py: 0.75,
-          typography: 'body2',
-          fontWeight: 600
-        }}
-      >
-        {ended
-          ? home('teams', { count: sides.length - vacancies })
-          : t('free', { count: vacancies })}
-      </Box>
-      {places}
+    <Box
+      component="span"
+      sx={{
+        display: 'flex',
+        alignItems: 'baseline',
+        flexWrap: 'wrap',
+        columnGap: 1.5,
+        rowGap: 0.25
+      }}
+    >
+      {!practiceOnly && (
+        <Typography component="span" sx={{ fontWeight: 700 }}>
+          <ActivityTitle entry={entry} />
+        </Typography>
+      )}
+      {entry.kind === 'round' && entry.matches && <MatchNumbers numbers={entry.matches} />}
+      {divisionCount > 1 && divisions.length < divisionCount && (
+        <Typography
+          component="span"
+          variant={practiceOnly ? 'body1' : 'body2'}
+          sx={practiceOnly ? { fontWeight: 700 } : { color: 'text.secondary' }}
+        >
+          {divisions.map((division, index) => (
+            <Fragment key={division.id}>
+              {index > 0 && ' · '}
+              <bdi>{division.name}</bdi>
+            </Fragment>
+          ))}
+        </Typography>
+      )}
+      {'end' in entry && (
+        <Typography component="span" variant="body2" color="text.secondary">
+          {t('until', { time: clock.format(entry.end) })}
+        </Typography>
+      )}
     </Box>
   );
 }
@@ -232,63 +223,97 @@ function Activity({
   filter,
   now,
   ...links
-}: Links & {
-  entry: ScheduleEntry;
-  divisionCount: number;
-  clock: Intl.DateTimeFormat;
-  filter: ScheduleFilter;
-  now: number;
-}) {
+}: Links & ActivityHeadingProps & { now: number }) {
   const t = useTranslations('eventSchedule');
-  const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
-  const practiceOnly = filter === 'practice';
-  return (
-    <Box sx={{ minWidth: 0 }}>
-      <Stack
-        direction="row"
-        sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25 }}
-      >
-        {!practiceOnly && (
-          <Typography component="span" sx={{ fontWeight: 700 }}>
-            <ActivityTitle entry={entry} />
+  const home = useTranslations('pages.index.home');
+  const compact = filter === 'all' && !links.selectedTeam;
+  const title = (
+    <ActivityHeading entry={entry} divisionCount={divisionCount} clock={clock} filter={filter} />
+  );
+  const padding = compact ? 1.25 : 0;
+  if (entry.kind === 'agenda' || entry.kind === 'round') {
+    return (
+      <Box sx={{ py: padding }}>
+        {title}
+        {entry.kind === 'agenda' && entry.item.location && (
+          <Typography variant="body2" color="text.secondary">
+            <bdi>{entry.item.location}</bdi>
           </Typography>
         )}
-        {entry.kind === 'round' && entry.matches && <MatchNumbers numbers={entry.matches} />}
-        {divisionCount > 1 && divisions.length < divisionCount && (
-          <Typography
-            component="span"
-            variant={practiceOnly ? 'body1' : 'body2'}
-            sx={practiceOnly ? { fontWeight: 700 } : { color: 'text.secondary' }}
-          >
-            {divisions.map((division, index) => (
-              <Fragment key={division.id}>
-                {index > 0 && ' · '}
-                <bdi>{division.name}</bdi>
-              </Fragment>
-            ))}
-          </Typography>
-        )}
-        {'end' in entry && (
-          <Typography component="span" variant="body2" color="text.secondary">
-            {t('until', { time: clock.format(entry.end) })}
-          </Typography>
-        )}
-      </Stack>
-      {entry.kind === 'agenda' && entry.item.location && (
+      </Box>
+    );
+  }
+  if (entry.kind === 'practice' && entry.blocked !== undefined) {
+    return (
+      <Box sx={{ py: padding }}>
+        {title}
         <Typography variant="body2" color="text.secondary">
-          <bdi>{entry.item.location}</bdi>
+          {t('unavailable')}
+          {entry.blocked && (
+            <>
+              {' '}
+              · <bdi>{entry.blocked}</bdi>
+            </>
+          )}
         </Typography>
-      )}
-      {entry.kind === 'field' && <TablePlaces entry={entry} {...links} />}
-      {entry.kind === 'judging' && <Places kind="judging" places={entry.rooms} {...links} />}
-      {entry.kind === 'practice' && (
-        <PracticePlaces
-          entry={entry}
-          compact={filter === 'all' && !links.selectedTeam}
-          now={now}
-          {...links}
-        />
-      )}
+      </Box>
+    );
+  }
+
+  const available = entry.kind === 'practice' && entry.end > now;
+  const places =
+    entry.kind === 'judging' ? (
+      <Places kind="judging" places={entry.rooms} {...links} />
+    ) : (
+      <TablePlaces entry={entry} available={available} {...links} />
+    );
+  if (!compact) {
+    return (
+      <Box>
+        {title}
+        {places}
+      </Box>
+    );
+  }
+
+  const positions = entry.kind === 'judging' ? entry.rooms : entry.pairs.flat();
+  const assigned = positions.filter(place => place.team).length;
+  if (!positions.length || (entry.kind === 'practice' && !available && !assigned)) {
+    return <Box sx={{ py: padding }}>{title}</Box>;
+  }
+  return (
+    <Box component="details" sx={{ '&[open] > summary svg': { transform: 'rotate(180deg)' } }}>
+      <Box
+        component="summary"
+        sx={{
+          cursor: 'pointer',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: 1.5,
+          boxSizing: 'border-box',
+          minHeight: controlHeight,
+          py: 0.75,
+          '&::-webkit-details-marker': { display: 'none' },
+          '&:hover': { bgcolor: 'action.hover' }
+        }}
+      >
+        {title}
+        <Typography
+          component="span"
+          variant="body2"
+          color="primary"
+          sx={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+        >
+          {available
+            ? t('free', { count: positions.length - assigned })
+            : assigned
+              ? home('teams', { count: assigned })
+              : t('unassigned')}
+          <ExpandMore fontSize="small" />
+        </Typography>
+      </Box>
+      {places}
     </Box>
   );
 }
@@ -357,7 +382,9 @@ export function EventSchedule({
   const { hiddenCount, remaining } = selectedTeam
     ? { hiddenCount: 0, remaining: slots }
     : collapsedSchedule(slots, filter, now);
-  const visible = expanded ? slots : remaining;
+  const compact = filter === 'all' && !selectedTeam;
+  const times = expanded ? slots : remaining;
+  const visible = compact ? compactPracticeRanges(times, date) : times;
   const headingDivision =
     divisionName ??
     (filter === 'practice' && sources?.length === 1 ? sources[0].division.name : undefined);
@@ -411,7 +438,8 @@ export function EventSchedule({
           endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
           sx={{ mb: 1 }}
         >
-          {t('earlier')} ({hiddenCount})
+          {t('earlier')}
+          {!compact && ` (${hiddenCount})`}
         </Button>
       )}
       {visible.length > 0 && (
@@ -431,7 +459,7 @@ export function EventSchedule({
                   alignItems: 'start',
                   borderTop: 1,
                   borderColor: 'divider',
-                  py: 1.5
+                  py: compact ? 0 : 1.5
                 }}
               >
                 <Typography
@@ -442,9 +470,9 @@ export function EventSchedule({
                     position: 'sticky',
                     top: 'calc(var(--event-menu-height, 0px) + 8px)',
                     justifySelf: 'start',
-                    lineHeight: 1.25,
                     fontWeight: 700,
-                    fontSize: { xs: '1.125rem', sm: '1.375rem' },
+                    fontSize: compact ? '1.0625rem' : { xs: '1.125rem', sm: '1.375rem' },
+                    lineHeight: compact ? `${controlHeight}px` : 1.25,
                     fontVariantNumeric: 'tabular-nums'
                   }}
                 >
@@ -454,8 +482,8 @@ export function EventSchedule({
                   sx={{
                     minWidth: 0,
                     '& > * + *':
-                      filter === 'agenda'
-                        ? { mt: 0.75 }
+                      compact || filter === 'agenda'
+                        ? { mt: compact ? 0 : 0.75 }
                         : {
                             mt: 1,
                             pt: 1.25,

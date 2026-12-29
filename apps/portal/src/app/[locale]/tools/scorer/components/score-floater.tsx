@@ -53,8 +53,8 @@ export const ScoreFloater = () => {
           px: { xs: 1, sm: 3 }
         }}
       >
-        <MissionPicker />
-        <Stack direction="row" sx={{ alignItems: 'center' }}>
+        <MissionPicker barRef={barRef} />
+        <Stack direction="row" sx={{ alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
           <Typography
             role="status"
             sx={{

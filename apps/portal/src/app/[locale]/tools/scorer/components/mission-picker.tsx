@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Button, Stack } from '@mui/material';
 import { CheckCircle, ErrorOutlined } from '@mui/icons-material';
 import { useTranslations } from 'next-intl';
@@ -12,50 +12,60 @@ import { useMissionContext } from './mission-context';
 
 function jumpTo(id: string) {
   const section = document.getElementById(id);
-  section?.focus({ preventScroll: true });
   section?.scrollIntoView({ block: 'start' });
+  section?.focus({ preventScroll: true });
 }
 
-function useActiveMission(missions: MissionSchema[]) {
+type BarRef = RefObject<HTMLDivElement | null>;
+
+function useActiveMission(missions: MissionSchema[], barRef: BarRef) {
   const [active, setActive] = useState(missions[0]?.id);
 
   useEffect(() => {
+    const bar = barRef.current;
     const sections = missions.map(({ id }) => document.getElementById(id)).filter(s => s !== null);
-    if (!sections.length) return;
-    // Match scrollIntoView's alignment even when a short mission fits above the next one.
-    const margin = parseFloat(getComputedStyle(sections[0]).scrollMarginBlockStart) || 0;
-    const pastTop = (section: HTMLElement) =>
-      Math.round(section.getBoundingClientRect().bottom) > margin;
+    if (!bar || !sections.length) return;
+
+    // Keep an explicit jump or focused answer selected until the user scrolls.
+    let focusY: number | undefined;
     const update = () => {
-      const focused = sections.find(section => section.contains(document.activeElement));
-      if (
-        focused &&
-        pastTop(focused) &&
-        focused.getBoundingClientRect().top < window.innerHeight / 2
-      ) {
-        setActive(focused.id);
-        return;
+      if (focusY === window.scrollY) {
+        const focused = sections.find(section => section.contains(document.activeElement));
+        if (focused) return setActive(focused.id);
       }
+      focusY = undefined;
+      if (window.scrollY <= 0) return setActive(sections[0].id);
+
+      const midpoint = bar.getBoundingClientRect().top / 2;
       const atEnd =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
-      const current = atEnd ? sections.at(-1) : sections.find(pastTop);
-      setActive(current?.id ?? sections[0].id);
+      const current =
+        !atEnd && sections.find(section => section.getBoundingClientRect().bottom > midpoint);
+      setActive(current ? current.id : sections[sections.length - 1].id);
     };
     let frame = requestAnimationFrame(update);
     const scheduleUpdate = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
     };
+    const onFocus = () => {
+      focusY = window.scrollY;
+      scheduleUpdate();
+    };
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(bar);
+    sections.forEach(section => observer.observe(section));
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate);
-    document.addEventListener('focusin', scheduleUpdate);
+    document.addEventListener('focusin', onFocus);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
-      document.removeEventListener('focusin', scheduleUpdate);
+      document.removeEventListener('focusin', onFocus);
     };
-  }, [missions]);
+  }, [missions, barRef]);
 
   return active;
 }
@@ -102,11 +112,11 @@ function MissionOption({ season, id, active, complete, invalid }: MissionOptionP
   );
 }
 
-export function MissionPicker() {
+export function MissionPicker({ barRef }: { barRef: BarRef }) {
   const { missions, season } = useToolScoresheet();
   const { missions: answers, missionErrors, validatorErrors } = useMissionContext();
   const t = useTranslations('practiceTools');
-  const active = useActiveMission(missions);
+  const active = useActiveMission(missions, barRef);
   const stripRef = useRef<HTMLDivElement>(null);
   const count = missionErrors.length + validatorErrors.length;
   const flagged = new Set(missionErrors.map(error => error.mission));

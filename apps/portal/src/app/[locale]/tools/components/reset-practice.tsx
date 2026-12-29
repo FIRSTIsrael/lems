@@ -9,10 +9,8 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  IconButton,
   Typography
 } from '@mui/material';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
 import { useTranslations } from 'next-intl';
 import { controlHeight } from '../../../../ui/tokens';
@@ -51,30 +49,18 @@ export function ResetPractice({ tool, onReset, disabled }: ResetPracticeProps) {
 
   return (
     <>
-      {tool === 'score' ? (
-        <IconButton
-          aria-label={label}
-          title={label}
-          onClick={show}
-          disabled={disabled}
-          sx={{ width: controlHeight, height: controlHeight }}
-        >
-          <DeleteOutlineRoundedIcon />
-        </IconButton>
-      ) : (
-        <Button
-          onClick={show}
-          disabled={disabled}
-          aria-label={label}
-          title={label}
-          sx={{ minWidth: controlHeight, gap: 1 }}
-        >
-          <RestartAltRoundedIcon fontSize="small" />
-          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-            {label}
-          </Box>
-        </Button>
-      )}
+      <Button
+        onClick={show}
+        disabled={disabled}
+        aria-label={label}
+        title={label}
+        sx={{ minWidth: controlHeight, gap: 1, px: 1.5 }}
+      >
+        <RestartAltRoundedIcon fontSize="small" />
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+          {label}
+        </Box>
+      </Button>
       <Dialog
         open={open}
         onClose={() => !pending && setOpen(false)}

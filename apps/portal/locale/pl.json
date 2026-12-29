@@ -293,7 +293,7 @@
   "practiceTools": {
     "print": "Drukuj",
     "answered": "Udzielono wszystkich odpowiedzi",
-    "resetScore": "Wyzeruj wynik",
+    "resetScore": "Wyczyść arkusz punktacji",
     "resetRubrics": "Wyczyść wszystkie arkusze",
     "scoreWarning": "Wszystkie odpowiedzi z bieżącego arkusza punktacji zostaną usunięte z tego urządzenia. Tej czynności nie można cofnąć.",
     "rubricWarning": "Oceny, notatki i opinie ze wszystkich kategorii tej edycji zostaną usunięte z tego urządzenia. Tej czynności nie można cofnąć.",
@@ -334,8 +334,7 @@
       "test": "Wielokrotne testy robota i kodu",
       "robotImprove": "Ulepszenia na podstawie testów",
       "robotExplanation": "Przebieg prac i wnioski"
-    },
-    "progress": "Oceniono {done} z {total} kryteriów"
+    }
   },
   "eventPage": {
     "find": "Filtruj drużyny na wydarzeniu",
@@ -365,7 +364,6 @@
     "agenda": "Program wydarzenia",
     "match": "Mecz {number} · Runda {round}",
     "practiceMatch": "Mecz próbny {number} · Runda {round}",
-    "partners": "Grają razem",
     "sharedTable": "Wspólny stół",
     "table": "Stół",
     "room": "Sala",
