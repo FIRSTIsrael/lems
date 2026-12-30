@@ -74,22 +74,16 @@ export const AdminReplaceTeamRequestSchema = z.object({
 
 export type ReplaceTeamRequest = z.infer<typeof AdminReplaceTeamRequestSchema>;
 
-export const ReplaceTeamBlockerCodeSchema = z.enum([
-  'same-team',
-  'team-not-found',
-  'not-registered',
-  'already-in-event',
-  'no-schedule',
-  'event-completed',
-  'not-assigned',
-  'started-competing',
-  'existing-records'
-]);
-
-export type ReplaceTeamBlockerCode = z.infer<typeof ReplaceTeamBlockerCodeSchema>;
-
 export const AdminReplaceTeamBlockerSchema = z.object({
-  code: ReplaceTeamBlockerCodeSchema,
+  code: z.enum([
+    'not-registered',
+    'already-in-event',
+    'no-schedule',
+    'event-completed',
+    'not-assigned',
+    'started-competing',
+    'existing-records'
+  ]),
   teamId: z.string().nullable()
 });
 

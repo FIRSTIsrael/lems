@@ -1114,13 +1114,9 @@
             "division": "בית",
             "event": "אירוע"
           },
-          "no-options": "אין תוצאות",
-          "no-scheduled-divisions": "אין בתים נוספים עם לוח זמנים",
           "leaves-event": "קבוצה #{number} תוסר מאירוע זה.",
           "no-schedule-in-event": "לאירוע זה עדיין אין לוח זמנים.",
           "blockers": {
-            "same-team": "להחלפה בין קבוצות באותו בית יש להשתמש בהחלפת משבצות הזמן.",
-            "team-not-found": "קבוצה #{number} אינה קיימת עוד.",
             "not-registered": "קבוצה #{number} אינה רשומה עוד בבית זה.",
             "already-in-event": "קבוצה #{number} כבר רשומה לאירוע זה.",
             "no-schedule": "לשני הבתים חייב להיות לוח זמנים.",

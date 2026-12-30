@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import useSWR from 'swr';
 import { useTranslations } from 'next-intl';
 import {
@@ -24,17 +24,22 @@ export interface ReplacementTarget {
   swapDivisionId: string | null;
 }
 
+const optionIdentity = {
+  getOptionKey: (option: { id: string }) => option.id,
+  isOptionEqualToValue: (option: { id: string }, value: { id: string }) => option.id === value.id
+};
+
 interface ReplacementPickerProps {
   division: Division;
   value: ReplacementTarget | null;
-  disabled?: boolean;
+  disabled: boolean;
   onChange: (value: ReplacementTarget | null) => void;
 }
 
 export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
   division,
   value,
-  disabled = false,
+  disabled,
   onChange
 }) => {
   const t = useTranslations('pages.events.schedule.replace-team');
@@ -55,13 +60,9 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
   );
 
   const siblingDivisions = currentDivisions.filter(d => d.id !== division.id && d.hasSchedule);
-  const otherEvents = useMemo(
-    () =>
-      myEvents
-        .filter(event => event.id !== currentEvent.id)
-        .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()),
-    [myEvents, currentEvent.id]
-  );
+  const otherEvents = myEvents
+    .filter(event => event.id !== currentEvent.id)
+    .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
   const divisionOptions =
     source === 'division' ? siblingDivisions : otherEventDivisions.filter(d => d.hasSchedule);
 
@@ -119,35 +120,31 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
           loading={eventsLoading}
           disabled={disabled}
           getOptionLabel={option => option.name}
-          getOptionKey={option => option.id}
-          isOptionEqualToValue={(option, selected) => option.id === selected.id}
+          {...optionIdentity}
           onChange={(_, event) => {
             setOtherEvent(event);
             setOtherDivision(null);
             onChange(null);
           }}
-          noOptionsText={t('no-options')}
           renderInput={params => <TextField {...params} label={t('fields.event')} />}
         />
       )}
 
-      {isSingleDivisionEvent && !swapDivision && (
+      {source === 'event' && otherEventDivisions.length > 0 && divisionOptions.length === 0 && (
         <Alert severity="info">{t('no-schedule-in-event')}</Alert>
       )}
 
-      {(source === 'division' || (source === 'event' && otherEventDivisions.length > 1)) && (
+      {divisionOptions.length > 0 && !isSingleDivisionEvent && (
         <Autocomplete
           options={divisionOptions}
           value={otherDivision}
           disabled={disabled}
           getOptionLabel={option => option.name}
-          getOptionKey={option => option.id}
-          isOptionEqualToValue={(option, selected) => option.id === selected.id}
+          {...optionIdentity}
           onChange={(_, newDivision) => {
             setOtherDivision(newDivision);
             onChange(null);
           }}
-          noOptionsText={t('no-scheduled-divisions')}
           renderInput={params => <TextField {...params} label={t('fields.division')} />}
         />
       )}
@@ -158,17 +155,8 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
         loading={teamsLoading}
         disabled={disabled || !teamsKey}
         getOptionLabel={option => `#${option.number} ${option.name}`}
-        getOptionKey={option => option.id}
-        isOptionEqualToValue={(option, selected) => option.id === selected.id}
-        onChange={(_, team) =>
-          onChange(
-            team && {
-              team,
-              swapDivisionId: swapDivision?.id ?? null
-            }
-          )
-        }
-        noOptionsText={t('no-options')}
+        {...optionIdentity}
+        onChange={(_, team) => onChange(team && { team, swapDivisionId: swapDivision?.id ?? null })}
         renderOption={({ key, ...props }, option) => (
           <li key={key} {...props}>
             <Stack>

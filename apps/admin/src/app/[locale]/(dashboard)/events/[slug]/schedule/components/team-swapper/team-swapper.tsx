@@ -130,7 +130,7 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
       const path = Array.isArray(key) ? key[0] : key;
       return (
         typeof path === 'string' &&
-        /^\/admin\/events\/.+\/(teams|teams\/available|judging-sessions)$/.test(path)
+        /^\/admin\/events\/.+\/(teams|available|judging-sessions)$/.test(path)
       );
     });
   };
@@ -250,7 +250,6 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
       />
       {replaceDialogOpen && teamSchedule && (
         <ReplaceTeamDialog
-          open
           division={division}
           team={teamSchedule.team}
           onClose={() => setReplaceDialogOpen(false)}

@@ -4,16 +4,6 @@ import { KyselyDatabaseSchema } from '../schema/kysely';
 import { Rubric } from '../schema/documents/rubric';
 import { Scoresheet } from '../schema/documents/scoresheet';
 
-export type StartedReason =
-  | 'arrived'
-  | 'disqualified'
-  | 'judging'
-  | 'match'
-  | 'rubric'
-  | 'scoresheet'
-  | 'deliberation'
-  | 'award';
-
 export interface TeamTransfer {
   divisionId: string;
   outgoingTeamId: string;
@@ -22,15 +12,14 @@ export interface TeamTransfer {
   swapDivisionId: string | null;
 }
 
-export type TeamTransferConflictCode =
-  'not-registered' | 'already-in-event' | 'started-competing' | 'existing-records';
+export interface TeamTransferConflict {
+  code: 'not-registered' | 'already-in-event' | 'started-competing' | 'existing-records';
+  teamId: string;
+}
 
 export class TeamTransferConflictError extends Error {
-  constructor(
-    public code: TeamTransferConflictCode,
-    public teamId: string
-  ) {
-    super(`Cannot transfer team ${teamId}: ${code}`);
+  constructor(public conflicts: TeamTransferConflict[]) {
+    super(`Cannot transfer: ${conflicts.map(c => `${c.code} (team ${c.teamId})`).join(', ')}`);
     this.name = 'TeamTransferConflictError';
   }
 }
@@ -40,7 +29,19 @@ interface Handover {
   divisionId: string;
   from: string;
   to: string;
+  /** The division `to` gives up in return when swapping, null when it joins as a new team. */
+  leaves: string | null;
 }
+
+const toHandovers = (transfer: TeamTransfer): Handover[] => {
+  const { divisionId, outgoingTeamId, incomingTeamId, swapDivisionId } = transfer;
+  const handover = { divisionId, from: outgoingTeamId, to: incomingTeamId, leaves: swapDivisionId };
+  if (!swapDivisionId) return [handover];
+  return [
+    handover,
+    { divisionId: swapDivisionId, from: incomingTeamId, to: outgoingTeamId, leaves: divisionId }
+  ];
+};
 
 interface MovedForms {
   collection: FormCollection;
@@ -57,20 +58,9 @@ export class TeamTransfersRepository {
     private mongo: MongoDb
   ) {}
 
-  /**
-   * Signs that a team already started competing in a division.
-   * Returns null if the team is not registered there.
-   */
-  async getStartedReasons(teamId: string, divisionId: string): Promise<StartedReason[] | null> {
-    return this.readStartedReasons(this.db, teamId, divisionId);
-  }
-
-  /** Whether any rubric or scoresheet exists for the team in the division, blank or not. */
-  async hasRecords(teamId: string, divisionId: string): Promise<boolean> {
-    const found = await Promise.all(
-      FORM_COLLECTIONS.map(name => this.forms(name).findOne({ teamId, divisionId }))
-    );
-    return found.some(form => form !== null);
+  /** Every reason the transfer is not allowed. An empty list means both teams are eligible. */
+  async findConflicts(transfer: TeamTransfer): Promise<TeamTransferConflict[]> {
+    return this.readConflicts(this.db, toHandovers(transfer));
   }
 
   /**
@@ -83,19 +73,15 @@ export class TeamTransfersRepository {
    * @throws {TeamTransferConflictError} If either team is not eligible. Nothing is changed.
    */
   async transfer(transfer: TeamTransfer): Promise<void> {
-    const { divisionId, outgoingTeamId, incomingTeamId, swapDivisionId } = transfer;
-    const handovers: Handover[] = [{ divisionId, from: outgoingTeamId, to: incomingTeamId }];
-    if (swapDivisionId) {
-      handovers.push({ divisionId: swapDivisionId, from: incomingTeamId, to: outgoingTeamId });
-    }
-
+    const handovers = toHandovers(transfer);
     const movedForms: MovedForms[] = [];
     try {
       await this.db.transaction().execute(async trx => {
         await this.lockTeams(trx, handovers);
-        for (const handover of handovers) await this.assertEligible(trx, handover, handovers);
+        const conflicts = await this.readConflicts(trx, handovers);
+        if (conflicts.length > 0) throw new TeamTransferConflictError(conflicts);
 
-        await this.moveRegistrationsAndSlots(trx, handovers, swapDivisionId !== null);
+        await this.moveRegistrationsAndSlots(trx, handovers);
 
         for (const handover of handovers) {
           for (const collection of FORM_COLLECTIONS) {
@@ -113,19 +99,60 @@ export class TeamTransfersRepository {
     return this.mongo.collection<Rubric | Scoresheet>(name);
   }
 
-  private async readStartedReasons(
+  private async readConflicts(
+    db: Kysely<KyselyDatabaseSchema>,
+    handovers: Handover[]
+  ): Promise<TeamTransferConflict[]> {
+    const conflicts: TeamTransferConflict[] = [];
+
+    for (const { divisionId, from, to, leaves } of handovers) {
+      const registration = await db
+        .selectFrom('team_divisions')
+        .select(['arrived', 'disqualified'])
+        .where('team_id', '=', from)
+        .where('division_id', '=', divisionId)
+        .executeTakeFirst();
+      if (!registration) {
+        conflicts.push({ code: 'not-registered', teamId: from });
+      } else if (
+        registration.arrived ||
+        registration.disqualified ||
+        (await this.hasActivity(db, from, divisionId))
+      ) {
+        conflicts.push({ code: 'started-competing', teamId: from });
+      }
+
+      // The joining team may only be in this event through the division it is leaving
+      const registrations = await db
+        .selectFrom('team_divisions')
+        .innerJoin('divisions', 'divisions.id', 'team_divisions.division_id')
+        .select('divisions.id')
+        .where('team_divisions.team_id', '=', to)
+        .where('divisions.event_id', '=', eb =>
+          eb.selectFrom('divisions as d').select('d.event_id').where('d.id', '=', divisionId)
+        )
+        .execute();
+      if (registrations.some(division => division.id !== leaves)) {
+        conflicts.push({ code: 'already-in-event', teamId: to });
+      }
+
+      const leftovers = await Promise.all(
+        FORM_COLLECTIONS.map(name => this.forms(name).findOne({ teamId: to, divisionId }))
+      );
+      if (leftovers.some(form => form !== null)) {
+        conflicts.push({ code: 'existing-records', teamId: to });
+      }
+    }
+
+    return conflicts;
+  }
+
+  /** Whether the team was called, scored, or considered for an award in the division. */
+  private async hasActivity(
     db: Kysely<KyselyDatabaseSchema>,
     teamId: string,
     divisionId: string
-  ): Promise<StartedReason[] | null> {
-    const registration = await db
-      .selectFrom('team_divisions')
-      .select(['arrived', 'disqualified'])
-      .where('team_id', '=', teamId)
-      .where('division_id', '=', divisionId)
-      .executeTakeFirst();
-    if (!registration) return null;
-
+  ): Promise<boolean> {
     const division = await db
       .selectFrom('divisions')
       .select('state')
@@ -179,27 +206,18 @@ export class TeamTransfersRepository {
       })
     ]);
 
-    const started: Record<StartedReason, boolean> = {
-      arrived: registration.arrived,
-      disqualified: registration.disqualified,
-      judging: sessions.some(
-        s => s.status !== 'not-started' || !!s.called || !!s.queued || !!s.start_time
-      ),
-      match: matches.some(
+    return (
+      sessions.some(s => s.status !== 'not-started' || s.called || s.queued || s.start_time) ||
+      matches.some(
         m =>
-          m.id === loadedMatchId ||
-          m.status !== 'not-started' ||
-          !!m.queued ||
-          !!m.present ||
-          !!m.ready
-      ),
-      rubric: rubric !== null,
-      scoresheet: scoresheet !== null,
-      deliberation: !!picklist || JSON.stringify(finalDeliberation ?? {}).includes(teamId),
-      award: !!award
-    };
-
-    return (Object.keys(started) as StartedReason[]).filter(reason => started[reason]);
+          m.id === loadedMatchId || m.status !== 'not-started' || m.queued || m.present || m.ready
+      ) ||
+      rubric !== null ||
+      scoresheet !== null ||
+      picklist !== undefined ||
+      JSON.stringify(finalDeliberation ?? {}).includes(teamId) ||
+      award !== undefined
+    );
   }
 
   /**
@@ -252,54 +270,21 @@ export class TeamTransfersRepository {
       .execute();
   }
 
-  private async assertEligible(
-    trx: Kysely<KyselyDatabaseSchema>,
-    { divisionId, from, to }: Handover,
-    handovers: Handover[]
-  ) {
-    const startedReasons = await this.readStartedReasons(trx, from, divisionId);
-    if (!startedReasons) throw new TeamTransferConflictError('not-registered', from);
-    if (startedReasons.length > 0) {
-      throw new TeamTransferConflictError('started-competing', from);
-    }
-
-    // The joining team may only be in this event through the division it is leaving
-    const otherRegistration = await trx
-      .selectFrom('team_divisions')
-      .innerJoin('divisions', 'divisions.id', 'team_divisions.division_id')
-      .select('divisions.id')
-      .where('team_divisions.team_id', '=', to)
-      .where('divisions.event_id', '=', eb =>
-        eb.selectFrom('divisions as d').select('d.event_id').where('d.id', '=', divisionId)
-      )
-      .execute();
-    const leaving = handovers.find(handover => handover.from === to)?.divisionId;
-    if (otherRegistration.some(division => division.id !== leaving)) {
-      throw new TeamTransferConflictError('already-in-event', to);
-    }
-
-    if (await this.hasRecords(to, divisionId)) {
-      throw new TeamTransferConflictError('existing-records', to);
-    }
-  }
-
   /** Database triggers require a team to be registered in a division before it can hold slots. */
   private async moveRegistrationsAndSlots(
     trx: Kysely<KyselyDatabaseSchema>,
-    handovers: Handover[],
-    isSwap: boolean
+    handovers: Handover[]
   ) {
-    for (const { divisionId, to } of handovers) {
-      const leaving = handovers.find(handover => handover.from === to);
-      const current =
-        isSwap && leaving
-          ? await trx
-              .selectFrom('team_divisions')
-              .select('profile_document_url')
-              .where('team_id', '=', to)
-              .where('division_id', '=', leaving.divisionId)
-              .executeTakeFirst()
-          : undefined;
+    for (const { divisionId, to, leaves } of handovers) {
+      // The profile document follows a swapped team, and a new team starts without one
+      const current = leaves
+        ? await trx
+            .selectFrom('team_divisions')
+            .select('profile_document_url')
+            .where('team_id', '=', to)
+            .where('division_id', '=', leaves)
+            .executeTakeFirst()
+        : undefined;
       await trx
         .insertInto('team_divisions')
         .values({
@@ -358,7 +343,7 @@ export class TeamTransfersRepository {
     );
     // A form was filled in after the eligibility check
     if (result.matchedCount !== ids.length) {
-      throw new TeamTransferConflictError('started-competing', from);
+      throw new TeamTransferConflictError([{ code: 'started-competing', teamId: from }]);
     }
   }
 

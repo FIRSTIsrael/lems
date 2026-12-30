@@ -17,7 +17,6 @@ import {
 import { SwapHoriz } from '@mui/icons-material';
 import { apiFetch } from '@lems/shared';
 import {
-  AdminReplaceTeamBlockerSchema,
   AdminReplaceTeamPreviewSchema,
   Division,
   ReplaceTeamPreview,
@@ -25,23 +24,15 @@ import {
   TeamSchedule
 } from '@lems/types/api/admin';
 import { ReplacementPicker, ReplacementTarget } from './replacement-picker';
-import { ReplacementPreview } from './replacement-preview';
 
-const postJson = (body: ReplaceTeamRequest) => ({
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body)
-});
-
-const parseBlockers = (error: unknown) => {
-  const parsed = AdminReplaceTeamBlockerSchema.array().safeParse(
-    (error as { blockers?: unknown } | null)?.blockers
-  );
-  return parsed.success && parsed.data.length > 0 ? parsed.data : null;
-};
+const postRequest = (path: string, request: ReplaceTeamRequest) =>
+  apiFetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request)
+  });
 
 interface ReplaceTeamDialogProps {
-  open: boolean;
   division: Division;
   team: TeamSchedule['team'];
   onClose: () => void;
@@ -49,7 +40,6 @@ interface ReplaceTeamDialogProps {
 }
 
 export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
-  open,
   division,
   team,
   onClose,
@@ -76,9 +66,9 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
   } = useSWR<ReplaceTeamPreview>(
     request && [`${url}/preview`, request],
     async ([path, body]: [string, ReplaceTeamRequest]) => {
-      const result = await apiFetch(path, postJson(body), AdminReplaceTeamPreviewSchema);
+      const result = await postRequest(path, body);
       if (!result.ok) throw new Error('Failed to preview team replacement');
-      return result.data;
+      return AdminReplaceTeamPreviewSchema.parse(result.data);
     },
     // Eligibility changes as the event runs, so never reuse a recent answer
     { dedupingInterval: 0 }
@@ -90,20 +80,20 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
   };
 
   const handleConfirm = async () => {
-    if (!request || !preview) return;
+    if (!request) return;
 
     setIsReplacing(true);
     setReplaceFailed(false);
     try {
-      const result = await apiFetch(url, postJson(request));
+      const result = await postRequest(url, request);
       if (result.ok) {
         await onReplaced();
         return;
       }
 
-      const blockers = parseBlockers(result.error);
-      if (blockers) {
-        await mutatePreview({ ...preview, blockers }, { revalidate: false });
+      const conflict = AdminReplaceTeamPreviewSchema.safeParse(result.error);
+      if (conflict.success) {
+        await mutatePreview(conflict.data, { revalidate: false });
       } else {
         setReplaceFailed(true);
       }
@@ -115,10 +105,10 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
     }
   };
 
-  const canConfirm = !!preview && preview.blockers.length === 0 && !isValidating && !isReplacing;
+  const canConfirm = preview?.blockers.length === 0 && !isValidating && !isReplacing;
 
   return (
-    <Dialog open={open} onClose={() => !isReplacing && onClose()} maxWidth="sm" fullWidth>
+    <Dialog open onClose={() => !isReplacing && onClose()} maxWidth="sm" fullWidth>
       <DialogTitle>{t('title', { number: team.number, name: team.name })}</DialogTitle>
       <DialogContent>
         <Stack spacing={3}>
@@ -133,17 +123,17 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
               <CircularProgress size={24} />
             </Box>
           )}
-          {target && preview && (
-            <ReplacementPreview
-              preview={preview}
-              outgoing={team}
-              incoming={target.team}
-              isSwap={target.swapDivisionId !== null}
-            />
+          {preview?.blockers.map(({ code, teamId }) => (
+            <Alert key={`${code}-${teamId}`} severity="error">
+              {t(`blockers.${code}`, {
+                number: teamId === target?.team.id ? target.team.number : team.number
+              })}
+            </Alert>
+          ))}
+          {preview?.blockers.length === 0 && !target?.swapDivisionId && (
+            <Alert severity="info">{t('leaves-event', { number: team.number })}</Alert>
           )}
-          {(replaceFailed || (target && previewError)) && (
-            <Alert severity="error">{t('error')}</Alert>
-          )}
+          {(replaceFailed || previewError) && <Alert severity="error">{t('error')}</Alert>}
         </Stack>
       </DialogContent>
       <DialogActions>

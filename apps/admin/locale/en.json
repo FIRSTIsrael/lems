@@ -1114,13 +1114,9 @@
             "division": "Division",
             "event": "Event"
           },
-          "no-options": "No results",
-          "no-scheduled-divisions": "No other divisions with a schedule",
           "leaves-event": "Team #{number} will be removed from this event.",
           "no-schedule-in-event": "This event does not have a schedule yet.",
           "blockers": {
-            "same-team": "Use the time slot swap for teams in the same division.",
-            "team-not-found": "Team #{number} no longer exists.",
             "not-registered": "Team #{number} is no longer registered in this division.",
             "already-in-event": "Team #{number} is already registered in this event.",
             "no-schedule": "Both divisions must have a schedule.",

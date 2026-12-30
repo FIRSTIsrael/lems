@@ -1174,13 +1174,9 @@
             "division": "Dywizja",
             "event": "Wydarzenie"
           },
-          "no-options": "Brak wyników",
-          "no-scheduled-divisions": "Brak innych dywizji z harmonogramem",
           "leaves-event": "Drużyna #{number} zostanie usunięta z tego wydarzenia.",
           "no-schedule-in-event": "To wydarzenie nie ma jeszcze harmonogramu.",
           "blockers": {
-            "same-team": "Aby zamienić drużyny w tej samej dywizji, użyj zamiany przedziałów czasowych.",
-            "team-not-found": "Drużyna #{number} już nie istnieje.",
             "not-registered": "Drużyna #{number} nie jest już zarejestrowana w tej dywizji.",
             "already-in-event": "Drużyna #{number} jest już zarejestrowana w tym wydarzeniu.",
             "no-schedule": "Obie dywizje muszą mieć harmonogram.",
