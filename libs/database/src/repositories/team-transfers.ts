@@ -52,6 +52,12 @@ interface MovedForms {
 const FORM_COLLECTIONS = ['rubrics', 'scoresheets'] as const;
 type FormCollection = (typeof FORM_COLLECTIONS)[number];
 
+/** `$eq` makes MongoDB treat the ids as plain values, never as query operators. */
+const formsOf = (teamId: string, divisionId: string) => ({
+  teamId: { $eq: teamId },
+  divisionId: { $eq: divisionId }
+});
+
 export class TeamTransfersRepository {
   constructor(
     private db: Kysely<KyselyDatabaseSchema>,
@@ -137,7 +143,7 @@ export class TeamTransfersRepository {
       }
 
       const leftovers = await Promise.all(
-        FORM_COLLECTIONS.map(name => this.forms(name).findOne({ teamId: to, divisionId }))
+        FORM_COLLECTIONS.map(name => this.forms(name).findOne(formsOf(to, divisionId)))
       );
       if (leftovers.some(form => form !== null)) {
         conflicts.push({ code: 'existing-records', teamId: to });
@@ -198,10 +204,9 @@ export class TeamTransfersRepository {
       .executeTakeFirst();
 
     const [rubric, scoresheet] = await Promise.all([
-      this.forms('rubrics').findOne({ teamId, divisionId, status: { $ne: 'empty' } }),
+      this.forms('rubrics').findOne({ ...formsOf(teamId, divisionId), status: { $ne: 'empty' } }),
       this.forms('scoresheets').findOne({
-        teamId,
-        divisionId,
+        ...formsOf(teamId, divisionId),
         $or: [{ status: { $ne: 'empty' } }, { escalated: true }]
       })
     ]);
@@ -330,7 +335,7 @@ export class TeamTransfersRepository {
     movedForms: MovedForms[]
   ) {
     const forms = await this.forms(collection)
-      .find({ teamId: from, divisionId })
+      .find(formsOf(from, divisionId))
       .project<{ _id: ObjectId }>({ _id: 1 })
       .toArray();
     if (forms.length === 0) return;
