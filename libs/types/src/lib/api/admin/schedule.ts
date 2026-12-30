@@ -64,3 +64,50 @@ export const AdminScheduleSwapRequestSchema = z.object({
 });
 
 export type ScheduleSwapRequest = z.infer<typeof AdminScheduleSwapRequestSchema>;
+
+export const AdminReplaceTeamRequestSchema = z.object({
+  outgoingTeamId: z.uuid(),
+  incomingTeamId: z.uuid(),
+  /** The incoming team's current division when swapping, null when it joins as a new team. */
+  swapDivisionId: z.uuid().nullable()
+});
+
+export type ReplaceTeamRequest = z.infer<typeof AdminReplaceTeamRequestSchema>;
+
+export const ReplaceTeamBlockerCodeSchema = z.enum([
+  'same-team',
+  'team-not-found',
+  'not-registered',
+  'already-in-event',
+  'no-schedule',
+  'event-completed',
+  'not-assigned',
+  'started-competing',
+  'existing-records'
+]);
+
+export type ReplaceTeamBlockerCode = z.infer<typeof ReplaceTeamBlockerCodeSchema>;
+
+export const AdminReplaceTeamBlockerSchema = z.object({
+  code: ReplaceTeamBlockerCodeSchema,
+  teamId: z.string().nullable()
+});
+
+export type ReplaceTeamBlocker = z.infer<typeof AdminReplaceTeamBlockerSchema>;
+
+export const AdminReplaceTeamSlotsSchema = z.object({
+  judgingSession: z.object({ scheduledTime: z.coerce.date(), roomName: z.string() }).nullable(),
+  matchCount: z.number(),
+  practiceSlotCount: z.number()
+});
+
+export type ReplaceTeamSlots = z.infer<typeof AdminReplaceTeamSlotsSchema>;
+
+export const AdminReplaceTeamPreviewSchema = z.object({
+  blockers: z.array(AdminReplaceTeamBlockerSchema),
+  outgoing: AdminReplaceTeamSlotsSchema,
+  /** Null when the incoming team joins as a new team, since it gives nothing up. */
+  incoming: AdminReplaceTeamSlotsSchema.nullable()
+});
+
+export type ReplaceTeamPreview = z.infer<typeof AdminReplaceTeamPreviewSchema>;

@@ -12,6 +12,7 @@ import {
   makeAdminRobotGameMatchResponse
 } from './util';
 import agendaRouter from './agenda';
+import replaceTeamRouter from './replace-team';
 
 const router = express.Router({ mergeParams: true });
 
@@ -19,6 +20,7 @@ const SCHEDULER_DOMAIN = process.env.SCHEDULER_URL;
 if (!SCHEDULER_DOMAIN) throw new Error('SCHEDULER_URL is not configured');
 
 router.use('/agenda', agendaRouter);
+router.use('/replace-team', replaceTeamRouter);
 
 /** Returns an error message if the judging session cannot fit the edition's fixed stages. */
 const validateJudgingSessionLength = async (
