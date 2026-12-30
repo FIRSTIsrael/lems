@@ -1,27 +1,6 @@
 import { MutationError, MutationErrorCode } from '@lems/types/api/lems';
+import type { Role } from '@lems/types/roles';
 import type { GraphQLContext } from '../../apollo-server';
-
-/* Every role that has access to the volunteer dashboard, and therefore to the reports pages. */
-export const DASHBOARD_ROLES = [
-  'referee',
-  'head-referee',
-  'judge',
-  'lead-judge',
-  'judge-advisor',
-  'scorekeeper',
-  'tournament-manager',
-  'pit-admin',
-  'field-head-queuer',
-  'field-queuer',
-  'judging-head-queuer',
-  'judging-queuer',
-  'field-manager',
-  'reports',
-  'mc',
-  'practice-tables-manager'
-] as const;
-
-export type SubscriptionRole = (typeof DASHBOARD_ROLES)[number] | 'audience-display';
 
 interface DivisionArgs {
   divisionId: string;
@@ -42,7 +21,7 @@ interface SubscriptionResolver<TArgs, TEvents, TResolve> {
  * or they are not assigned to the division.
  */
 export function authorizeSubscription<TArgs extends DivisionArgs, TEvents, TResolve>(
-  roles: readonly SubscriptionRole[],
+  roles: readonly Role[],
   resolver: SubscriptionResolver<TArgs, TEvents, TResolve>
 ) {
   const allowedRoles = new Set<string>(roles);

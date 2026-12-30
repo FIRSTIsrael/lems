@@ -1,3 +1,4 @@
+import { ROLES } from '@lems/types/roles';
 import { teamArrivalUpdatedResolver } from './team-arrived';
 import { teamDisqualifiedResolver } from './team-disqualified';
 import {
@@ -30,7 +31,7 @@ import {
   finalDeliberationStatusChangedResolver
 } from './deliberations';
 import { practiceTableSubscriptions } from './practice-tables';
-import { DASHBOARD_ROLES, authorizeSubscription } from './authorize-subscription';
+import { authorizeSubscription } from './authorize-subscription';
 
 /**
  * GraphQL Subscription resolvers
@@ -39,41 +40,26 @@ import { DASHBOARD_ROLES, authorizeSubscription } from './authorize-subscription
  * Every subscription must be wrapped with `authorizeSubscription`, listing the roles whose pages use it.
  */
 export const subscriptionResolvers = {
-  teamArrivalUpdated: authorizeSubscription(DASHBOARD_ROLES, teamArrivalUpdatedResolver),
+  teamArrivalUpdated: authorizeSubscription(ROLES, teamArrivalUpdatedResolver),
   teamDisqualified: authorizeSubscription(
     ['lead-judge', 'judge-advisor'],
     teamDisqualifiedResolver
   ),
-  judgingSessionStarted: authorizeSubscription(DASHBOARD_ROLES, judgingSessionStartedResolver),
+  judgingSessionStarted: authorizeSubscription(ROLES, judgingSessionStartedResolver),
   judgingSessionAborted: authorizeSubscription(
     ['judge', 'lead-judge', 'judge-advisor', 'tournament-manager'],
     judgingSessionAbortedResolver
   ),
-  judgingSessionCompleted: authorizeSubscription(DASHBOARD_ROLES, judgingSessionCompletedResolver),
-  judgingSessionUpdated: authorizeSubscription(DASHBOARD_ROLES, judgingSessionUpdatedResolver),
-  matchLoaded: authorizeSubscription([...DASHBOARD_ROLES, 'audience-display'], matchLoadedResolver),
-  matchStarted: authorizeSubscription(
-    [...DASHBOARD_ROLES, 'audience-display'],
-    matchStartedResolver
-  ),
-  matchStageAdvanced: authorizeSubscription(
-    [...DASHBOARD_ROLES, 'audience-display'],
-    matchStageAdvancedResolver
-  ),
+  judgingSessionCompleted: authorizeSubscription(ROLES, judgingSessionCompletedResolver),
+  judgingSessionUpdated: authorizeSubscription(ROLES, judgingSessionUpdatedResolver),
+  matchLoaded: authorizeSubscription(ROLES, matchLoadedResolver),
+  matchStarted: authorizeSubscription(ROLES, matchStartedResolver),
+  matchStageAdvanced: authorizeSubscription(ROLES, matchStageAdvancedResolver),
   matchEndgameTriggered: authorizeSubscription(['audience-display'], matchEndgameTriggeredResolver),
-  matchCompleted: authorizeSubscription(
-    [...DASHBOARD_ROLES, 'audience-display'],
-    matchCompletedResolver
-  ),
-  matchAborted: authorizeSubscription(
-    [...DASHBOARD_ROLES, 'audience-display'],
-    matchAbortedResolver
-  ),
+  matchCompleted: authorizeSubscription(ROLES, matchCompletedResolver),
+  matchAborted: authorizeSubscription(ROLES, matchAbortedResolver),
   matchUpdated: authorizeSubscription(['field-head-queuer', 'field-queuer'], matchUpdatedResolver),
-  participantStatusUpdated: authorizeSubscription(
-    DASHBOARD_ROLES,
-    participantStatusUpdatedResolver
-  ),
+  participantStatusUpdated: authorizeSubscription(ROLES, participantStatusUpdatedResolver),
   audienceDisplaySwitched: authorizeSubscription(
     ['scorekeeper', 'audience-display'],
     audienceDisplaySwitchedResolver
@@ -94,11 +80,8 @@ export const subscriptionResolvers = {
     ['judge', 'lead-judge', 'judge-advisor'],
     rubricStatusChangedResolver
   ),
-  scoresheetUpdated: authorizeSubscription(
-    [...DASHBOARD_ROLES, 'audience-display'],
-    scoresheetUpdatedResolver
-  ),
-  scoresheetStatusChanged: authorizeSubscription(DASHBOARD_ROLES, scoresheetStatusChangedResolver),
+  scoresheetUpdated: authorizeSubscription(ROLES, scoresheetUpdatedResolver),
+  scoresheetStatusChanged: authorizeSubscription(ROLES, scoresheetStatusChangedResolver),
   deliberationUpdated: authorizeSubscription(
     ['lead-judge', 'judge-advisor'],
     deliberationUpdatedResolver
@@ -112,7 +95,7 @@ export const subscriptionResolvers = {
     finalDeliberationStatusChangedResolver
   ),
   practiceTableAssignmentsUpdated: authorizeSubscription(
-    DASHBOARD_ROLES,
+    ROLES,
     practiceTableSubscriptions.practiceTableAssignmentsUpdated
   )
 };
