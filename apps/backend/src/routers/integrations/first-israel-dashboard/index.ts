@@ -41,6 +41,27 @@ router.post(
   })
 );
 
+router.put(
+  '/team/name',
+  asHandler<FirstIsraelDashboardRequest>(async (req, res: Response) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name) {
+      res.status(400).json({ error: 'INVALID_NAME' });
+      return;
+    }
+
+    try {
+      await db.teams.bySlug(req.teamSlug).updateName(name);
+    } catch (error) {
+      console.error('Error updating team name:', error);
+      res.status(500).json({ error: 'SERVER_ERROR' });
+      return;
+    }
+
+    res.status(200).end();
+  })
+);
+
 router.use('/team/event', eventRouter);
 
 export default router;
