@@ -19,6 +19,7 @@ import { ScoresheetsRepository } from './repositories/scoresheets';
 import { JudgingDeliberationsRepository } from './repositories/judging-deliberations';
 import { FinalDeliberationsRepository } from './repositories/final-deliberations';
 import { EventIntegrationsRepository } from './repositories/integrations';
+import { TeamTransfersRepository } from './repositories/team-transfers';
 
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
@@ -58,6 +59,7 @@ export class Database {
   public admins: AdminsRepository;
   public seasons: SeasonsRepository;
   public teams: TeamsRepository;
+  public teamTransfers: TeamTransfersRepository;
   public events: EventsRepository;
   public divisions: DivisionsRepository;
   public eventUsers: EventUsersRepository;
@@ -125,6 +127,7 @@ export class Database {
     this.admins = new AdminsRepository(this.kysely);
     this.seasons = new SeasonsRepository(this.kysely, this.space);
     this.teams = new TeamsRepository(this.kysely, this.space);
+    this.teamTransfers = new TeamTransfersRepository(this.kysely, this.mongoDb);
     this.events = new EventsRepository(this.kysely);
     this.divisions = new DivisionsRepository(this.kysely, this.space);
     this.eventUsers = new EventUsersRepository(this.kysely);
