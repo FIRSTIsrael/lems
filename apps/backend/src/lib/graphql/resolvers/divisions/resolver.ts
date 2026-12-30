@@ -1,10 +1,22 @@
 import db from '../../../database';
 
+export interface DivisionGraphQL {
+  id: string;
+  name: string;
+  color: string;
+  pitMapUrl: string | null;
+  awardsAssigned: boolean;
+  futureEdition: boolean;
+}
+
 /**
  * Query resolver for fetching a single division by ID.
  * @throws Error if division ID is not provided or division not found
  */
-export const divisionResolver = async (_parent: unknown, args: { id: string }) => {
+export const divisionResolver = async (
+  _parent: unknown,
+  args: { id: string }
+): Promise<DivisionGraphQL> => {
   if (!args.id) {
     throw new Error('Division ID is required');
   }
