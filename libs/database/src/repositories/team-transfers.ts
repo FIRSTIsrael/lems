@@ -131,6 +131,14 @@ export class TeamTransfersRepository {
       .executeTakeFirst();
     if (!registration) return null;
 
+    const division = await db
+      .selectFrom('divisions')
+      .select('state')
+      .where('id', '=', divisionId)
+      .executeTakeFirst();
+    // `field` is missing when the state column still holds its empty default
+    const loadedMatchId = division?.state.field?.loadedMatch ?? null;
+
     const sessions = await db
       .selectFrom('judging_sessions as s')
       .innerJoin('judging_rooms as r', 'r.id', 's.room_id')
@@ -143,7 +151,7 @@ export class TeamTransfersRepository {
     const matches = await db
       .selectFrom('robot_game_match_participants as p')
       .innerJoin('robot_game_matches as m', 'm.id', 'p.match_id')
-      .select(['m.status', 'p.queued', 'p.present', 'p.ready'])
+      .select(['m.id', 'm.status', 'p.queued', 'p.present', 'p.ready'])
       .where('p.team_id', '=', teamId)
       .where('m.division_id', '=', divisionId)
       .where('m.stage', '!=', 'TEST')
@@ -192,7 +200,12 @@ export class TeamTransfersRepository {
         s => s.status !== 'not-started' || !!s.called || !!s.queued || !!s.start_time
       ),
       match: matches.some(
-        m => m.status !== 'not-started' || !!m.queued || !!m.present || !!m.ready
+        m =>
+          m.id === loadedMatchId ||
+          m.status !== 'not-started' ||
+          !!m.queued ||
+          !!m.present ||
+          !!m.ready
       ),
       rubric: rubric !== null,
       scoresheet: scoresheet !== null,
@@ -224,6 +237,14 @@ export class TeamTransfersRepository {
       .where('id', 'in', teamIds)
       .orderBy('id')
       .forUpdate()
+      .execute();
+    // Loading a match on the field updates its division
+    await trx
+      .selectFrom('divisions')
+      .select('pk')
+      .where('id', 'in', divisionIds)
+      .orderBy('pk')
+      .forNoKeyUpdate()
       .execute();
     await trx
       .selectFrom('team_divisions')

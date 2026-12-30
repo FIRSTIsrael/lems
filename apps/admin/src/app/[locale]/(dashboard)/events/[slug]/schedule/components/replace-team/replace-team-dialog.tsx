@@ -81,7 +81,9 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
       const result = await apiFetch(path, postJson(body), AdminReplaceTeamPreviewSchema);
       if (!result.ok) throw new Error('Failed to preview team replacement');
       return result.data;
-    }
+    },
+    // Eligibility changes as the event runs, so never reuse a recent answer
+    { dedupingInterval: 0 }
   );
 
   const handleTargetChange = (newTarget: ReplacementTarget | null) => {
