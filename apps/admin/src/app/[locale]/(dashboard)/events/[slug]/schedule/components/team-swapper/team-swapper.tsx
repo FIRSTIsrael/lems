@@ -2,8 +2,9 @@
 
 import React, { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import useSWR from 'swr';
-import { Box, Paper, Stack, CircularProgress, Avatar, Divider } from '@mui/material';
+import useSWR, { useSWRConfig } from 'swr';
+import { useTranslations } from 'next-intl';
+import { Box, Button, Paper, Stack, CircularProgress, Avatar, Divider } from '@mui/material';
 import { SwapHoriz } from '@mui/icons-material';
 import { apiFetch } from '@lems/shared';
 import { Division, Team } from '@lems/types/api/admin';
@@ -14,6 +15,7 @@ import {
   JudgingSessionsWithRooms
 } from '@lems/types/api/admin/schedule';
 import { useEvent } from '../../../components/event-context';
+import { ReplaceTeamDialog } from '../replace-team/replace-team-dialog';
 import { RoomWithTeam } from './types';
 import { groupSessionsByTime } from './utils';
 import { TeamSelector } from './team-selector';
@@ -26,7 +28,9 @@ interface TeamSwapperProps {
 }
 
 export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
+  const t = useTranslations('pages.events.schedule.replace-team');
   const event = useEvent();
+  const { mutate } = useSWRConfig();
   const searchParams = useSearchParams();
   const selectedDivisionId = searchParams.get('division') || division.id;
 
@@ -34,6 +38,7 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
   const [selectedRoom, setSelectedRoom] = useState<RoomWithTeam | null>(null);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [isSwapping, setIsSwapping] = useState(false);
+  const [replaceDialogOpen, setReplaceDialogOpen] = useState(false);
 
   const {
     data: teams = [],
@@ -115,6 +120,17 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
     }
   };
 
+  const handleReplaced = async () => {
+    setReplaceDialogOpen(false);
+    setSelectedTeamId(null);
+    setSelectedRoom(null);
+    // The other division or event involved may also have cached team lists
+    await Promise.all([
+      mutateJudgingSessions(),
+      mutate(key => typeof key === 'string' && /^\/admin\/events\/.+\/teams(\/|$)/.test(key))
+    ]);
+  };
+
   if (teamsLoading) {
     return (
       <Box
@@ -168,6 +184,15 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
 
               {selectedTeamId && (
                 <Box sx={{ flex: '1', overflow: 'auto' }}>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<SwapHoriz />}
+                    disabled={!teamSchedule}
+                    onClick={() => setReplaceDialogOpen(true)}
+                  >
+                    {t('button')}
+                  </Button>
                   <TeamScheduleView teamSchedule={teamSchedule} isLoading={scheduleLoading} />
                 </Box>
               )}
@@ -219,6 +244,15 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
         onClose={() => setConfirmDialogOpen(false)}
         onConfirm={handleSwapConfirm}
       />
+      {replaceDialogOpen && teamSchedule && (
+        <ReplaceTeamDialog
+          open
+          division={division}
+          team={teamSchedule.team}
+          onClose={() => setReplaceDialogOpen(false)}
+          onReplaced={handleReplaced}
+        />
+      )}
     </>
   );
 };

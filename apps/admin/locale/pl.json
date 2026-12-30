@@ -1160,6 +1160,45 @@
           "no-teams-found": "Nie znaleziono drużyn",
           "placeholder": "Wyszukaj drużyny...",
           "unknown-team": "Drużyna {number}"
+        },
+        "replace-team": {
+          "button": "Zastąp drużynę",
+          "title": "Zastąp drużynę #{number} {name}",
+          "sources": {
+            "new": "Drużyna spoza tego wydarzenia",
+            "division": "Drużyna z innej dywizji",
+            "event": "Drużyna z innego wydarzenia"
+          },
+          "fields": {
+            "team": "Drużyna",
+            "division": "Dywizja",
+            "event": "Wydarzenie"
+          },
+          "no-options": "Brak wyników",
+          "no-scheduled-divisions": "Brak innych dywizji z harmonogramem",
+          "preview": {
+            "gives-up": "Drużyna #{number} oddaje:",
+            "judging": "Sesja sędziowska {time}, {room}",
+            "no-judging": "Brak sesji sędziowskiej",
+            "matches": "{count, plural, =0 {Brak meczów} one {# mecz} few {# mecze} many {# meczów} other {# meczu}}",
+            "practice-slots": "{count, plural, =0 {Brak treningów} one {# trening} few {# treningi} many {# treningów} other {# treningu}}",
+            "leaves-event": "Drużyna #{number} zostanie usunięta z tego wydarzenia."
+          },
+          "blockers": {
+            "same-team": "Aby zamienić drużyny w tej samej dywizji, użyj zamiany przedziałów czasowych.",
+            "team-not-found": "Drużyna #{number} już nie istnieje.",
+            "not-registered": "Drużyna #{number} nie jest już zarejestrowana w tej dywizji.",
+            "already-in-event": "Drużyna #{number} jest już zarejestrowana w tym wydarzeniu.",
+            "no-schedule": "Obie dywizje muszą mieć harmonogram.",
+            "event-completed": "Nie można zmienić zakończonego wydarzenia.",
+            "not-assigned": "Nie masz przypisanego drugiego wydarzenia.",
+            "started-competing": "Drużyna #{number} już rozpoczęła rywalizację.",
+            "existing-records": "Drużyna #{number} ma już rubryki lub karty wyników w dywizji, do której miałaby dołączyć."
+          },
+          "cancel": "Anuluj",
+          "confirm": "Potwierdź",
+          "replacing": "Zastępowanie...",
+          "error": "Coś poszło nie tak. Spróbuj ponownie."
         }
       },
       "awards": {

@@ -1100,6 +1100,45 @@
           "no-teams-found": "לא נמצאו קבוצות",
           "placeholder": "חיפוש קבוצות...",
           "unknown-team": "קבוצה {number}"
+        },
+        "replace-team": {
+          "button": "החלפת קבוצה",
+          "title": "החלפת קבוצה #{number} {name}",
+          "sources": {
+            "new": "קבוצה שאינה באירוע זה",
+            "division": "קבוצה מבית אחר",
+            "event": "קבוצה מאירוע אחר"
+          },
+          "fields": {
+            "team": "קבוצה",
+            "division": "בית",
+            "event": "אירוע"
+          },
+          "no-options": "אין תוצאות",
+          "no-scheduled-divisions": "אין בתים נוספים עם לוח זמנים",
+          "preview": {
+            "gives-up": "קבוצה #{number} מוותרת על:",
+            "judging": "שיפוט {time}, {room}",
+            "no-judging": "אין מפגש שיפוט",
+            "matches": "{count, plural, =0 {אין מקצים} one {מקצה אחד} other {# מקצים}}",
+            "practice-slots": "{count, plural, =0 {אין זמני אימון} one {זמן אימון אחד} other {# זמני אימון}}",
+            "leaves-event": "קבוצה #{number} תוסר מאירוע זה."
+          },
+          "blockers": {
+            "same-team": "להחלפה בין קבוצות באותו בית יש להשתמש בהחלפת משבצות הזמן.",
+            "team-not-found": "קבוצה #{number} אינה קיימת עוד.",
+            "not-registered": "קבוצה #{number} אינה רשומה עוד בבית זה.",
+            "already-in-event": "קבוצה #{number} כבר רשומה לאירוע זה.",
+            "no-schedule": "לשני הבתים חייב להיות לוח זמנים.",
+            "event-completed": "לא ניתן לשנות אירוע שהסתיים.",
+            "not-assigned": "אינך משויך לאירוע השני.",
+            "started-competing": "קבוצה #{number} כבר התחילה להתחרות.",
+            "existing-records": "לקבוצה #{number} כבר יש מחוונים או דפי ניקוד בבית שאליו תצטרף."
+          },
+          "cancel": "ביטול",
+          "confirm": "אישור",
+          "replacing": "מחליף...",
+          "error": "משהו השתבש. נסו שוב."
         }
       },
       "awards": {
