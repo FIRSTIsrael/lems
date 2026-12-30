@@ -1,3 +1,4 @@
+import { ROLES } from '@lems/types/roles';
 import { teamArrivalUpdatedResolver } from './team-arrived';
 import { teamDisqualifiedResolver } from './team-disqualified';
 import {
@@ -26,41 +27,75 @@ import {
 } from './audience-display';
 import {
   deliberationUpdatedResolver,
-  deliberationStatusChangedResolver,
   finalDeliberationUpdatedResolver,
   finalDeliberationStatusChangedResolver
 } from './deliberations';
 import { practiceTableSubscriptions } from './practice-tables';
+import { authorizeSubscription } from './authorize-subscription';
 
 /**
  * GraphQL Subscription resolvers
  * Each resolver must return an AsyncGenerator
+ *
+ * Every subscription must be wrapped with `authorizeSubscription`, listing the roles whose pages use it.
  */
 export const subscriptionResolvers = {
-  teamArrivalUpdated: teamArrivalUpdatedResolver,
-  teamDisqualified: teamDisqualifiedResolver,
-  judgingSessionStarted: judgingSessionStartedResolver,
-  judgingSessionAborted: judgingSessionAbortedResolver,
-  judgingSessionCompleted: judgingSessionCompletedResolver,
-  judgingSessionUpdated: judgingSessionUpdatedResolver,
-  matchLoaded: matchLoadedResolver,
-  matchStarted: matchStartedResolver,
-  matchStageAdvanced: matchStageAdvancedResolver,
-  matchEndgameTriggered: matchEndgameTriggeredResolver,
-  matchCompleted: matchCompletedResolver,
-  matchAborted: matchAbortedResolver,
-  matchUpdated: matchUpdatedResolver,
-  participantStatusUpdated: participantStatusUpdatedResolver,
-  audienceDisplaySwitched: audienceDisplaySwitchedResolver,
-  audienceDisplaySettingUpdated: audienceDisplaySettingUpdatedResolver,
-  presentationUpdated: presentationUpdatedResolver,
-  rubricUpdated: rubricUpdatedResolver,
-  rubricStatusChanged: rubricStatusChangedResolver,
-  scoresheetUpdated: scoresheetUpdatedResolver,
-  scoresheetStatusChanged: scoresheetStatusChangedResolver,
-  deliberationUpdated: deliberationUpdatedResolver,
-  deliberationStatusChanged: deliberationStatusChangedResolver,
-  finalDeliberationUpdated: finalDeliberationUpdatedResolver,
-  finalDeliberationStatusChanged: finalDeliberationStatusChangedResolver,
-  practiceTableAssignmentsUpdated: practiceTableSubscriptions.practiceTableAssignmentsUpdated
+  teamArrivalUpdated: authorizeSubscription(ROLES, teamArrivalUpdatedResolver),
+  teamDisqualified: authorizeSubscription(
+    ['lead-judge', 'judge-advisor'],
+    teamDisqualifiedResolver
+  ),
+  judgingSessionStarted: authorizeSubscription(ROLES, judgingSessionStartedResolver),
+  judgingSessionAborted: authorizeSubscription(
+    ['judge', 'lead-judge', 'judge-advisor', 'tournament-manager'],
+    judgingSessionAbortedResolver
+  ),
+  judgingSessionCompleted: authorizeSubscription(ROLES, judgingSessionCompletedResolver),
+  judgingSessionUpdated: authorizeSubscription(ROLES, judgingSessionUpdatedResolver),
+  matchLoaded: authorizeSubscription(ROLES, matchLoadedResolver),
+  matchStarted: authorizeSubscription(ROLES, matchStartedResolver),
+  matchStageAdvanced: authorizeSubscription(ROLES, matchStageAdvancedResolver),
+  matchEndgameTriggered: authorizeSubscription(['audience-display'], matchEndgameTriggeredResolver),
+  matchCompleted: authorizeSubscription(ROLES, matchCompletedResolver),
+  matchAborted: authorizeSubscription(ROLES, matchAbortedResolver),
+  matchUpdated: authorizeSubscription(['field-head-queuer', 'field-queuer'], matchUpdatedResolver),
+  participantStatusUpdated: authorizeSubscription(ROLES, participantStatusUpdatedResolver),
+  audienceDisplaySwitched: authorizeSubscription(
+    ['scorekeeper', 'audience-display'],
+    audienceDisplaySwitchedResolver
+  ),
+  audienceDisplaySettingUpdated: authorizeSubscription(
+    ['scorekeeper', 'audience-display'],
+    audienceDisplaySettingUpdatedResolver
+  ),
+  presentationUpdated: authorizeSubscription(
+    ['scorekeeper', 'audience-display'],
+    presentationUpdatedResolver
+  ),
+  rubricUpdated: authorizeSubscription(
+    ['judge', 'lead-judge', 'judge-advisor'],
+    rubricUpdatedResolver
+  ),
+  rubricStatusChanged: authorizeSubscription(
+    ['judge', 'lead-judge', 'judge-advisor'],
+    rubricStatusChangedResolver
+  ),
+  scoresheetUpdated: authorizeSubscription(ROLES, scoresheetUpdatedResolver),
+  scoresheetStatusChanged: authorizeSubscription(ROLES, scoresheetStatusChangedResolver),
+  deliberationUpdated: authorizeSubscription(
+    ['lead-judge', 'judge-advisor'],
+    deliberationUpdatedResolver
+  ),
+  finalDeliberationUpdated: authorizeSubscription(
+    ['judge-advisor'],
+    finalDeliberationUpdatedResolver
+  ),
+  finalDeliberationStatusChanged: authorizeSubscription(
+    ['judge-advisor'],
+    finalDeliberationStatusChangedResolver
+  ),
+  practiceTableAssignmentsUpdated: authorizeSubscription(
+    ROLES,
+    practiceTableSubscriptions.practiceTableAssignmentsUpdated
+  )
 };

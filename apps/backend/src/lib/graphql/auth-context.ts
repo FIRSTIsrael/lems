@@ -1,3 +1,4 @@
+import type { IncomingMessage } from 'http';
 import type { ConnectionInitMessage } from 'graphql-ws';
 import jwt from 'jsonwebtoken';
 import type { Request } from 'express';
@@ -35,6 +36,11 @@ function extractTokenFromWebsocketConnection(
 
   const token = (connectionParams as Record<string, unknown>)['token'];
   return typeof token === 'string' ? token : null;
+}
+
+function extractTokenFromUpgradeRequest(req?: IncomingMessage): string | null {
+  const match = req?.headers.cookie?.match(/(?:^|;\s*)lems-auth-token=([^;]+)/);
+  return match ? match[1] : null;
 }
 
 function verifyToken(token: string): { userId: string; userType: string } | null {
@@ -103,16 +109,20 @@ export async function authenticateHttp(req?: Request): Promise<VolunteerUser | n
 }
 
 /**
- * Authenticates user from WebSocket connection parameters
- * Extracts token from connection init message, verifies JWT, and fetches user data with divisions
+ * Authenticates user from a WebSocket connection
+ * Extracts token from the connection init message, or from the cookies of the upgrade request,
+ * verifies JWT, and fetches user data with divisions
  *
  * @param connectionParams - WebSocket connection init message payload
+ * @param req - HTTP upgrade request that opened the WebSocket
  * @returns AuthenticatedUser if valid token and user exists, null otherwise
  */
 export async function authenticateWebsocket(
-  connectionParams?: ConnectionInitMessage['payload']
+  connectionParams?: ConnectionInitMessage['payload'],
+  req?: IncomingMessage
 ): Promise<VolunteerUser | null> {
-  const token = extractTokenFromWebsocketConnection(connectionParams);
+  const token =
+    extractTokenFromWebsocketConnection(connectionParams) ?? extractTokenFromUpgradeRequest(req);
 
   if (!token) {
     return null;

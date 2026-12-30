@@ -53,16 +53,10 @@ export const completeDeliberationResolver: GraphQLFieldResolver<
   }
 
   const pubSub = getRedisPubSub();
-  await Promise.all([
-    pubSub.publish(divisionId, RedisEventTypes.DELIBERATION_UPDATED, {
-      deliberationId: updated.id,
-      completed: true
-    }),
-    pubSub.publish(divisionId, RedisEventTypes.DELIBERATION_STATUS_CHANGED, {
-      deliberationId: updated.id,
-      status: updated.status
-    })
-  ]);
+  await pubSub.publish(divisionId, RedisEventTypes.DELIBERATION_UPDATED, {
+    deliberationId: updated.id,
+    completed: true
+  });
 
   return {
     deliberationId: updated.id,

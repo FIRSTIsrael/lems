@@ -106,7 +106,7 @@ const serverCleanup = createGraphqlWsServer(
   {
     schema,
     context: async (ctx): Promise<GraphQLContext> => {
-      const user = await authenticateWebsocket(ctx.connectionParams);
+      const user = await authenticateWebsocket(ctx.connectionParams, ctx.extra.request);
       return { user, noShowCache: createNoShowCache() };
     },
     onConnect: async () => {
