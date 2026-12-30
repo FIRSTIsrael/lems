@@ -24,7 +24,6 @@ import {
   ReplaceTeamRequest,
   TeamSchedule
 } from '@lems/types/api/admin';
-import { useEvent } from '../../../components/event-context';
 import { ReplacementPicker, ReplacementTarget } from './replacement-picker';
 import { ReplacementPreview } from './replacement-preview';
 
@@ -57,7 +56,6 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
   onReplaced
 }) => {
   const t = useTranslations('pages.events.schedule.replace-team');
-  const event = useEvent();
   const url = `/admin/events/${division.eventId}/divisions/${division.id}/schedule/replace-team`;
 
   const [target, setTarget] = useState<ReplacementTarget | null>(null);
@@ -138,12 +136,9 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
           {target && preview && (
             <ReplacementPreview
               preview={preview}
-              outgoing={{ id: team.id, number: team.number, timezone: event.timezone }}
-              incoming={{
-                id: target.team.id,
-                number: target.team.number,
-                timezone: target.timezone
-              }}
+              outgoing={team}
+              incoming={target.team}
+              isSwap={target.swapDivisionId !== null}
             />
           )}
           {(replaceFailed || (target && previewError)) && (

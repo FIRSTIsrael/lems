@@ -95,19 +95,8 @@ export const AdminReplaceTeamBlockerSchema = z.object({
 
 export type ReplaceTeamBlocker = z.infer<typeof AdminReplaceTeamBlockerSchema>;
 
-export const AdminReplaceTeamSlotsSchema = z.object({
-  judgingSession: z.object({ scheduledTime: z.coerce.date(), roomName: z.string() }).nullable(),
-  matchCount: z.number(),
-  practiceSlotCount: z.number()
-});
-
-export type ReplaceTeamSlots = z.infer<typeof AdminReplaceTeamSlotsSchema>;
-
 export const AdminReplaceTeamPreviewSchema = z.object({
-  blockers: z.array(AdminReplaceTeamBlockerSchema),
-  outgoing: AdminReplaceTeamSlotsSchema,
-  /** Null when the incoming team joins as a new team, since it gives nothing up. */
-  incoming: AdminReplaceTeamSlotsSchema.nullable()
+  blockers: z.array(AdminReplaceTeamBlockerSchema)
 });
 
 export type ReplaceTeamPreview = z.infer<typeof AdminReplaceTeamPreviewSchema>;

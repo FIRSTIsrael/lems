@@ -14,14 +14,6 @@ export type StartedReason =
   | 'deliberation'
   | 'award';
 
-/** What a team holds in a division, and any signs that it already started competing there. */
-export interface TeamFootprint {
-  judgingSession: { scheduledTime: Date; roomName: string } | null;
-  matchCount: number;
-  practiceSlotCount: number;
-  startedReasons: StartedReason[];
-}
-
 export interface TeamTransfer {
   divisionId: string;
   outgoingTeamId: string;
@@ -65,9 +57,12 @@ export class TeamTransfersRepository {
     private mongo: MongoDb
   ) {}
 
-  /** Returns null if the team is not registered in the division. */
-  async getFootprint(teamId: string, divisionId: string): Promise<TeamFootprint | null> {
-    return this.readFootprint(this.db, teamId, divisionId);
+  /**
+   * Signs that a team already started competing in a division.
+   * Returns null if the team is not registered there.
+   */
+  async getStartedReasons(teamId: string, divisionId: string): Promise<StartedReason[] | null> {
+    return this.readStartedReasons(this.db, teamId, divisionId);
   }
 
   /** Whether any rubric or scoresheet exists for the team in the division, blank or not. */
@@ -118,11 +113,11 @@ export class TeamTransfersRepository {
     return this.mongo.collection<Rubric | Scoresheet>(name);
   }
 
-  private async readFootprint(
+  private async readStartedReasons(
     db: Kysely<KyselyDatabaseSchema>,
     teamId: string,
     divisionId: string
-  ): Promise<TeamFootprint | null> {
+  ): Promise<StartedReason[] | null> {
     const registration = await db
       .selectFrom('team_divisions')
       .select(['arrived', 'disqualified'])
@@ -140,12 +135,10 @@ export class TeamTransfersRepository {
     const loadedMatchId = division?.state.field?.loadedMatch ?? null;
 
     const sessions = await db
-      .selectFrom('judging_sessions as s')
-      .innerJoin('judging_rooms as r', 'r.id', 's.room_id')
-      .select(['s.scheduled_time', 's.status', 's.called', 's.queued', 's.start_time', 'r.name'])
-      .where('s.team_id', '=', teamId)
-      .where('s.division_id', '=', divisionId)
-      .orderBy('s.scheduled_time', 'asc')
+      .selectFrom('judging_sessions')
+      .select(['status', 'called', 'queued', 'start_time'])
+      .where('team_id', '=', teamId)
+      .where('division_id', '=', divisionId)
       .execute();
 
     const matches = await db
@@ -155,13 +148,6 @@ export class TeamTransfersRepository {
       .where('p.team_id', '=', teamId)
       .where('m.division_id', '=', divisionId)
       .where('m.stage', '!=', 'TEST')
-      .execute();
-
-    const practiceSlots = await db
-      .selectFrom('practice_tables_schedule')
-      .select('id')
-      .where('team_id', '=', teamId)
-      .where('division_id', '=', divisionId)
       .execute();
 
     const picklist = await db
@@ -213,14 +199,7 @@ export class TeamTransfersRepository {
       award: !!award
     };
 
-    return {
-      judgingSession: sessions[0]
-        ? { scheduledTime: sessions[0].scheduled_time, roomName: sessions[0].name }
-        : null,
-      matchCount: matches.length,
-      practiceSlotCount: practiceSlots.length,
-      startedReasons: (Object.keys(started) as StartedReason[]).filter(reason => started[reason])
-    };
+    return (Object.keys(started) as StartedReason[]).filter(reason => started[reason]);
   }
 
   /**
@@ -278,9 +257,9 @@ export class TeamTransfersRepository {
     { divisionId, from, to }: Handover,
     handovers: Handover[]
   ) {
-    const footprint = await this.readFootprint(trx, from, divisionId);
-    if (!footprint) throw new TeamTransferConflictError('not-registered', from);
-    if (footprint.startedReasons.length > 0) {
+    const startedReasons = await this.readStartedReasons(trx, from, divisionId);
+    if (!startedReasons) throw new TeamTransferConflictError('not-registered', from);
+    if (startedReasons.length > 0) {
       throw new TeamTransferConflictError('started-competing', from);
     }
 

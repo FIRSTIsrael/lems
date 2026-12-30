@@ -1,27 +1,27 @@
 'use client';
 
 import React from 'react';
-import dayjs from 'dayjs';
 import { useTranslations } from 'next-intl';
-import { Alert, Box, Stack, Typography } from '@mui/material';
-import { ReplaceTeamPreview, ReplaceTeamSlots } from '@lems/types/api/admin';
+import { Alert, Stack } from '@mui/material';
+import { ReplaceTeamPreview } from '@lems/types/api/admin';
 
 interface PreviewTeam {
   id: string;
   number: number;
-  timezone: string;
 }
 
 interface ReplacementPreviewProps {
   preview: ReplaceTeamPreview;
   outgoing: PreviewTeam;
   incoming: PreviewTeam;
+  isSwap: boolean;
 }
 
 export const ReplacementPreview: React.FC<ReplacementPreviewProps> = ({
   preview,
   outgoing,
-  incoming
+  incoming,
+  isSwap
 }) => {
   const t = useTranslations('pages.events.schedule.replace-team');
 
@@ -39,32 +39,7 @@ export const ReplacementPreview: React.FC<ReplacementPreviewProps> = ({
     );
   }
 
-  const renderSlots = (team: PreviewTeam, slots: ReplaceTeamSlots) => (
-    <Box>
-      <Typography variant="subtitle2">{t('preview.gives-up', { number: team.number })}</Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        {[
-          slots.judgingSession
-            ? t('preview.judging', {
-                time: dayjs(slots.judgingSession.scheduledTime).tz(team.timezone).format('HH:mm'),
-                room: slots.judgingSession.roomName
-              })
-            : t('preview.no-judging'),
-          t('preview.matches', { count: slots.matchCount }),
-          t('preview.practice-slots', { count: slots.practiceSlotCount })
-        ].join(' · ')}
-      </Typography>
-    </Box>
-  );
+  if (isSwap) return null;
 
-  return (
-    <Stack spacing={2}>
-      {renderSlots(outgoing, preview.outgoing)}
-      {preview.incoming ? (
-        renderSlots(incoming, preview.incoming)
-      ) : (
-        <Alert severity="info">{t('preview.leaves-event', { number: outgoing.number })}</Alert>
-      )}
-    </Stack>
-  );
+  return <Alert severity="info">{t('leaves-event', { number: outgoing.number })}</Alert>;
 };

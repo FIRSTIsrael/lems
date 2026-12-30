@@ -1116,14 +1116,8 @@
           },
           "no-options": "אין תוצאות",
           "no-scheduled-divisions": "אין בתים נוספים עם לוח זמנים",
-          "preview": {
-            "gives-up": "קבוצה #{number} מוותרת על:",
-            "judging": "שיפוט {time}, {room}",
-            "no-judging": "אין מפגש שיפוט",
-            "matches": "{count, plural, =0 {אין מקצים} one {מקצה אחד} other {# מקצים}}",
-            "practice-slots": "{count, plural, =0 {אין זמני אימון} one {זמן אימון אחד} other {# זמני אימון}}",
-            "leaves-event": "קבוצה #{number} תוסר מאירוע זה."
-          },
+          "leaves-event": "קבוצה #{number} תוסר מאירוע זה.",
+          "no-schedule-in-event": "לאירוע זה עדיין אין לוח זמנים.",
           "blockers": {
             "same-team": "להחלפה בין קבוצות באותו בית יש להשתמש בהחלפת משבצות הזמן.",
             "team-not-found": "קבוצה #{number} אינה קיימת עוד.",

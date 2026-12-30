@@ -1116,14 +1116,8 @@
           },
           "no-options": "No results",
           "no-scheduled-divisions": "No other divisions with a schedule",
-          "preview": {
-            "gives-up": "Team #{number} gives up:",
-            "judging": "Judging {time}, {room}",
-            "no-judging": "No judging session",
-            "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
-            "practice-slots": "{count, plural, =0 {No practice slots} one {# practice slot} other {# practice slots}}",
-            "leaves-event": "Team #{number} will be removed from this event."
-          },
+          "leaves-event": "Team #{number} will be removed from this event.",
+          "no-schedule-in-event": "This event does not have a schedule yet.",
           "blockers": {
             "same-team": "Use the time slot swap for teams in the same division.",
             "team-not-found": "Team #{number} no longer exists.",

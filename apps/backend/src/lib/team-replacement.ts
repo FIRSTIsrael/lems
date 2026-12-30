@@ -1,26 +1,9 @@
-import type { TeamFootprint } from '@lems/database';
 import type {
   ReplaceTeamBlocker,
   ReplaceTeamPreview,
-  ReplaceTeamRequest,
-  ReplaceTeamSlots
+  ReplaceTeamRequest
 } from '@lems/types/api/admin';
 import db from './database';
-
-const NO_SLOTS: ReplaceTeamSlots = {
-  judgingSession: null,
-  matchCount: 0,
-  practiceSlotCount: 0
-};
-
-const toSlots = (footprint: TeamFootprint | null): ReplaceTeamSlots =>
-  footprint
-    ? {
-        judgingSession: footprint.judgingSession,
-        matchCount: footprint.matchCount,
-        practiceSlotCount: footprint.practiceSlotCount
-      }
-    : NO_SLOTS;
 
 interface ReplaceTeamArgs {
   adminId: string;
@@ -30,7 +13,7 @@ interface ReplaceTeamArgs {
 }
 
 /**
- * Describes what each team would give up, and every reason the change is not allowed.
+ * Lists every reason the change is not allowed. An empty list means it can go ahead.
  * The incoming team either joins as a new team, or trades places from `swapDivisionId`.
  */
 export async function getReplaceTeamPreview({
@@ -42,11 +25,7 @@ export async function getReplaceTeamPreview({
   const { outgoingTeamId, incomingTeamId, swapDivisionId } = request;
   const isSwap = swapDivisionId !== null;
 
-  const blocked = (blocker: ReplaceTeamBlocker): ReplaceTeamPreview => ({
-    blockers: [blocker],
-    outgoing: NO_SLOTS,
-    incoming: isSwap ? NO_SLOTS : null
-  });
+  const blocked = (blocker: ReplaceTeamBlocker): ReplaceTeamPreview => ({ blockers: [blocker] });
 
   if (outgoingTeamId === incomingTeamId || swapDivisionId === divisionId) {
     return blocked({ code: 'same-team', teamId: null });
@@ -93,13 +72,12 @@ export async function getReplaceTeamPreview({
   }
 
   const checkLeaving = async (teamId: string, leavingDivisionId: string) => {
-    const footprint = await db.teamTransfers.getFootprint(teamId, leavingDivisionId);
-    if (!footprint) {
+    const startedReasons = await db.teamTransfers.getStartedReasons(teamId, leavingDivisionId);
+    if (!startedReasons) {
       blockers.push({ code: 'not-registered', teamId });
-    } else if (footprint.startedReasons.length > 0) {
+    } else if (startedReasons.length > 0) {
       blockers.push({ code: 'started-competing', teamId });
     }
-    return toSlots(footprint);
   };
   const checkJoining = async (teamId: string, joiningDivisionId: string) => {
     if (await db.teamTransfers.hasRecords(teamId, joiningDivisionId)) {
@@ -107,10 +85,10 @@ export async function getReplaceTeamPreview({
     }
   };
 
-  const outgoing = await checkLeaving(outgoingTeamId, divisionId);
-  const incoming = isSwap ? await checkLeaving(incomingTeamId, swapDivisionId) : null;
+  await checkLeaving(outgoingTeamId, divisionId);
+  if (isSwap) await checkLeaving(incomingTeamId, swapDivisionId);
   await checkJoining(incomingTeamId, divisionId);
   if (isSwap) await checkJoining(outgoingTeamId, swapDivisionId);
 
-  return { blockers, outgoing, incoming };
+  return { blockers };
 }

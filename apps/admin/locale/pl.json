@@ -1176,14 +1176,8 @@
           },
           "no-options": "Brak wyników",
           "no-scheduled-divisions": "Brak innych dywizji z harmonogramem",
-          "preview": {
-            "gives-up": "Drużyna #{number} oddaje:",
-            "judging": "Sesja sędziowska {time}, {room}",
-            "no-judging": "Brak sesji sędziowskiej",
-            "matches": "{count, plural, =0 {Brak meczów} one {# mecz} few {# mecze} many {# meczów} other {# meczu}}",
-            "practice-slots": "{count, plural, =0 {Brak treningów} one {# trening} few {# treningi} many {# treningów} other {# treningu}}",
-            "leaves-event": "Drużyna #{number} zostanie usunięta z tego wydarzenia."
-          },
+          "leaves-event": "Drużyna #{number} zostanie usunięta z tego wydarzenia.",
+          "no-schedule-in-event": "To wydarzenie nie ma jeszcze harmonogramu.",
           "blockers": {
             "same-team": "Aby zamienić drużyny w tej samej dywizji, użyj zamiany przedziałów czasowych.",
             "team-not-found": "Drużyna #{number} już nie istnieje.",

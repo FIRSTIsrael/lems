@@ -112,16 +112,30 @@ class AdminSelector {
       .execute();
   }
 
-  async getEvents(): Promise<Event[]> {
+  async getEvents(options: { excludeCompleted?: boolean } = {}): Promise<Event[]> {
     const adminIdResult = await this.getAdminIdQuery().executeTakeFirst();
     if (!adminIdResult) return [];
 
-    const events = await this.db
+    let query = this.db
       .selectFrom('admin_events')
       .innerJoin('events', 'admin_events.event_id', 'events.id')
       .selectAll('events')
-      .where('admin_events.admin_id', '=', adminIdResult.id)
-      .execute();
+      .where('admin_events.admin_id', '=', adminIdResult.id);
+
+    if (options.excludeCompleted) {
+      query = query.where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom('event_settings')
+              .select('event_settings.pk')
+              .whereRef('event_settings.event_id', '=', 'events.id')
+              .where('event_settings.completed', '=', true)
+          )
+        )
+      );
+    }
+
+    const events = await query.execute();
 
     return events.map(toEvent);
   }

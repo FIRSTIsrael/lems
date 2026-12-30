@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { useTranslations } from 'next-intl';
 import {
+  Alert,
   Autocomplete,
   FormControlLabel,
   Radio,
@@ -21,8 +22,6 @@ export interface ReplacementTarget {
   team: Team;
   /** The team's current division when swapping, null when it joins as a new team. */
   swapDivisionId: string | null;
-  /** Timezone of the event the team is coming from. */
-  timezone: string;
 }
 
 interface ReplacementPickerProps {
@@ -49,9 +48,9 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
     `/admin/events/${currentEvent.id}/divisions`
   );
   const { data: myEvents = [], isLoading: eventsLoading } = useSWR<Event[]>(
-    source === 'event' ? '/admin/events/me' : null
+    source === 'event' ? '/admin/events/me?completed=false' : null
   );
-  const { data: otherEventDivisions = [], isLoading: divisionsLoading } = useSWR<Division[]>(
+  const { data: otherEventDivisions = [] } = useSWR<Division[]>(
     source === 'event' && otherEvent ? `/admin/events/${otherEvent.id}/divisions` : null
   );
 
@@ -66,11 +65,15 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
   const divisionOptions =
     source === 'division' ? siblingDivisions : otherEventDivisions.filter(d => d.hasSchedule);
 
+  // An event with one division leaves nothing to pick, so it is used as is
+  const isSingleDivisionEvent = source === 'event' && otherEventDivisions.length === 1;
+  const swapDivision = isSingleDivisionEvent ? (divisionOptions[0] ?? null) : otherDivision;
+
   const teamsKey =
     source === 'new'
       ? `/admin/events/${currentEvent.id}/teams/available`
-      : otherDivision
-        ? `/admin/events/${otherDivision.eventId}/divisions/${otherDivision.id}/teams`
+      : swapDivision
+        ? `/admin/events/${swapDivision.eventId}/divisions/${swapDivision.id}/teams`
         : null;
   const { data: teams = [], isLoading: teamsLoading } = useSWR<Team[]>(teamsKey);
 
@@ -128,12 +131,15 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
         />
       )}
 
-      {source !== 'new' && (
+      {isSingleDivisionEvent && !swapDivision && (
+        <Alert severity="info">{t('no-schedule-in-event')}</Alert>
+      )}
+
+      {(source === 'division' || (source === 'event' && otherEventDivisions.length > 1)) && (
         <Autocomplete
           options={divisionOptions}
           value={otherDivision}
-          loading={divisionsLoading}
-          disabled={disabled || (source === 'event' && !otherEvent)}
+          disabled={disabled}
           getOptionLabel={option => option.name}
           getOptionKey={option => option.id}
           isOptionEqualToValue={(option, selected) => option.id === selected.id}
@@ -158,8 +164,7 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
           onChange(
             team && {
               team,
-              swapDivisionId: otherDivision?.id ?? null,
-              timezone: otherEvent?.timezone ?? currentEvent.timezone
+              swapDivisionId: swapDivision?.id ?? null
             }
           )
         }
