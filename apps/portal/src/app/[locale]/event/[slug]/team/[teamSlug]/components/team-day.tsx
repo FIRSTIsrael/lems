@@ -164,11 +164,7 @@ export function TeamDay({
                   '&:hover': { textDecoration: 'underline' }
                 }}
               >
-                <TeamIdentity
-                  team={team}
-                  size="large"
-                  flag={team.region && <Flag region={team.region} size={24} />}
-                />
+                <TeamIdentity team={team} size="large" />
               </Box>
             </Typography>
             <Typography
@@ -176,6 +172,12 @@ export function TeamDay({
               sx={{ mt: 0.25, fontSize: { xs: '0.9375rem', md: '1rem' } }}
             >
               {date}
+              {team.region && (
+                <>
+                  {' · '}
+                  <Flag region={team.region} size={18} style={{ verticalAlign: 'middle' }} />
+                </>
+              )}
             </Typography>
           </Box>
 

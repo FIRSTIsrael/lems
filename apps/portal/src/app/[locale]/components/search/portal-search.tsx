@@ -193,10 +193,14 @@ export function PortalSearch({
                 </bdi>
               </>
             )}
-            {!number && result.region && (
+            {result.region && (
               <>
                 {' · '}
-                <bdi dir="ltr">{result.region}</bdi>{' '}
+                {!number && (
+                  <>
+                    <bdi dir="ltr">{result.region}</bdi>{' '}
+                  </>
+                )}
                 <Flag region={result.region} size={16} style={{ verticalAlign: 'middle' }} />
               </>
             )}
@@ -212,7 +216,6 @@ export function PortalSearch({
                   logoUrl: result.logoUrl
                 }}
                 region={result.region}
-                flag={result.region && <Flag region={result.region} size={18} />}
                 highlight={text => <Highlight text={text} term={term} />}
                 secondary={secondary}
               />

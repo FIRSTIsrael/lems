@@ -17,6 +17,7 @@ interface TeamCardProps {
   term: string;
   sharedEvent: boolean;
   country?: string;
+  countryMatch: boolean;
 }
 
 const target = {
@@ -43,7 +44,7 @@ const action = {
   '&:hover': { bgcolor: 'action.hover', textDecoration: 'underline', textUnderlineOffset: 3 }
 } as const;
 
-export function TeamCard({ team, term, sharedEvent, country }: TeamCardProps) {
+export function TeamCard({ team, term, sharedEvent, country, countryMatch }: TeamCardProps) {
   const t = useTranslations('teamSearch');
   const events = team.todayEvents ?? [];
   const single = events.length === 1 ? events[0] : undefined;
@@ -95,7 +96,12 @@ export function TeamCard({ team, term, sharedEvent, country }: TeamCardProps) {
               {team.region && (
                 <>
                   {(team.city || team.affiliation) && ' · '}
-                  <Flag region={team.region} size={16} style={{ verticalAlign: 'middle' }} />
+                  <Box
+                    component={countryMatch ? 'mark' : 'span'}
+                    sx={{ bgcolor: countryMatch ? 'action.selected' : undefined, px: 0.25 }}
+                  >
+                    <Flag region={team.region} size={16} style={{ verticalAlign: 'middle' }} />
+                  </Box>
                 </>
               )}
             </>
