@@ -1,27 +1,17 @@
-import type { ReplaceTeamBlocker, ReplaceTeamRequest } from '@lems/types/api/admin';
-import type { AdminDivisionRequest } from '../types/express';
+import type { ReplaceTeamBlocker } from '@lems/types/api/admin';
+import type { TeamTransfer } from '@lems/database';
 import db from './database';
-
-/** Whether the request names a division to swap with that is not in the event. */
-export async function isSwapOutsideEvent(
-  eventId: string,
-  { swapDivisionId }: ReplaceTeamRequest
-): Promise<boolean> {
-  if (!swapDivisionId) return false;
-  const division = await db.divisions.byId(swapDivisionId).get();
-  return division?.event_id !== eventId;
-}
 
 /**
  * Lists every reason the change is not allowed. An empty list means it can go ahead.
- * The incoming team either joins as a new team, or trades places from `swapDivisionId`,
- * another division of the same event.
+ * The incoming team either joins as a new team, or trades places from its division in this event.
  */
 export async function getReplaceTeamBlockers(
-  { eventId, divisionId }: Pick<AdminDivisionRequest, 'eventId' | 'divisionId'>,
-  request: ReplaceTeamRequest
+  eventId: string,
+  transfer: TeamTransfer
 ): Promise<ReplaceTeamBlocker[]> {
-  const divisionIds = [divisionId, request.swapDivisionId].filter(id => id !== null);
+  const swapDivisionId = await db.teamTransfers.findSwapDivision(transfer);
+  const divisionIds = [transfer.divisionId, swapDivisionId].filter(id => id !== null);
   const divisions = await Promise.all(divisionIds.map(id => db.divisions.byId(id).get()));
 
   const blockers: ReplaceTeamBlocker[] = [];
@@ -35,6 +25,6 @@ export async function getReplaceTeamBlockers(
     blockers.push({ code: 'event-completed', teamId: null });
   }
 
-  const conflicts = await db.teamTransfers.findConflicts({ divisionId, ...request });
+  const conflicts = await db.teamTransfers.findConflicts(transfer);
   return [...blockers, ...conflicts];
 }
