@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useTranslations } from 'next-intl';
 import { Autocomplete, Box, Typography } from '@mui/material';
+import { Flag } from '@lems/shared/components/flag';
 import { eventPath, teamHref, type TodayEvent } from '../../../../lib/links';
 import { minimumQueryLength, normalizeQuery } from '../../../../lib/search-query';
 import { TeamIdentity } from '../team-identity';
@@ -192,10 +193,14 @@ export function PortalSearch({
                 </bdi>
               </>
             )}
-            {!number && result.region && (
+            {result.region && (
               <>
                 {' · '}
-                <bdi dir="ltr">{result.region}</bdi>
+                {number ? (
+                  <Flag region={result.region} size={16} style={{ verticalAlign: 'middle' }} />
+                ) : (
+                  <bdi dir="ltr">{result.region}</bdi>
+                )}
               </>
             )}
           </>

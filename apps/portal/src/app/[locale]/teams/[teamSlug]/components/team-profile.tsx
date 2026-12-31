@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Box, Container, Stack, Typography } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
@@ -44,10 +44,6 @@ export function TeamProfile({
   flag
 }: TeamProfileProps) {
   const t = useTranslations();
-  const locale = useLocale();
-  const country = /^[a-z]{2}$/i.test(team.region)
-    ? new Intl.DisplayNames(locale, { type: 'region' }).of(team.region)
-    : team.region;
   return (
     <Stack
       sx={{
@@ -101,19 +97,14 @@ export function TeamProfile({
                 secondary={
                   <>
                     <bdi>{team.affiliation}</bdi>
-                    {team.affiliation && (team.city || country) && ' · '}
+                    {team.affiliation && team.city && ' · '}
                     <bdi>{team.city}</bdi>
-                    {team.city && country && ', '}
-                    <bdi>{country}</bdi>
+                    {flag && (team.affiliation || team.city) && ' · '}
                     {flag && (
                       <Box
                         component="span"
                         aria-hidden
-                        sx={{
-                          display: 'inline-flex',
-                          verticalAlign: 'middle',
-                          marginInlineStart: 0.75
-                        }}
+                        sx={{ display: 'inline-flex', verticalAlign: 'middle' }}
                       >
                         {flag}
                       </Box>
