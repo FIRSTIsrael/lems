@@ -1104,14 +1104,7 @@
         "replace-team": {
           "button": "החלפת קבוצה",
           "title": "החלפת קבוצה #{number} {name}",
-          "sources": {
-            "new": "קבוצה שאינה באירוע זה",
-            "division": "קבוצה מבית אחר"
-          },
-          "fields": {
-            "team": "קבוצה",
-            "division": "בית"
-          },
+          "team": "קבוצה",
           "leaves-event": "קבוצה #{number} תוסר מאירוע זה.",
           "blockers": {
             "not-registered": "קבוצה #{number} אינה רשומה עוד בבית זה.",

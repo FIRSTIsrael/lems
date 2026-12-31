@@ -1164,14 +1164,7 @@
         "replace-team": {
           "button": "Zastąp drużynę",
           "title": "Zastąp drużynę #{number} {name}",
-          "sources": {
-            "new": "Drużyna spoza tego wydarzenia",
-            "division": "Drużyna z innej dywizji"
-          },
-          "fields": {
-            "team": "Drużyna",
-            "division": "Dywizja"
-          },
+          "team": "Drużyna",
           "leaves-event": "Drużyna #{number} zostanie usunięta z tego wydarzenia.",
           "blockers": {
             "not-registered": "Drużyna #{number} nie jest już zarejestrowana w tej dywizji.",

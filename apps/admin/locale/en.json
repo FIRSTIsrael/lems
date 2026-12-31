@@ -1104,14 +1104,7 @@
         "replace-team": {
           "button": "Replace team",
           "title": "Replace Team #{number} {name}",
-          "sources": {
-            "new": "Team not in this event",
-            "division": "Team from another division"
-          },
-          "fields": {
-            "team": "Team",
-            "division": "Division"
-          },
+          "team": "Team",
           "leaves-event": "Team #{number} will be removed from this event.",
           "blockers": {
             "not-registered": "Team #{number} is no longer registered in this division.",
