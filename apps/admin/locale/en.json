@@ -1106,22 +1106,18 @@
           "title": "Replace Team #{number} {name}",
           "sources": {
             "new": "Team not in this event",
-            "division": "Team from another division",
-            "event": "Team from another event"
+            "division": "Team from another division"
           },
           "fields": {
             "team": "Team",
-            "division": "Division",
-            "event": "Event"
+            "division": "Division"
           },
           "leaves-event": "Team #{number} will be removed from this event.",
-          "no-schedule-in-event": "This event does not have a schedule yet.",
           "blockers": {
             "not-registered": "Team #{number} is no longer registered in this division.",
             "already-in-event": "Team #{number} is already registered in this event.",
             "no-schedule": "Both divisions must have a schedule.",
             "event-completed": "A completed event cannot be changed.",
-            "not-assigned": "You are not assigned to the other event.",
             "started-competing": "Team #{number} has already started competing.",
             "existing-records": "Team #{number} already has rubrics or scoresheets in the division it would join."
           },

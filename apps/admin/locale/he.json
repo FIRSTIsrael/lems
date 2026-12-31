@@ -1106,22 +1106,18 @@
           "title": "החלפת קבוצה #{number} {name}",
           "sources": {
             "new": "קבוצה שאינה באירוע זה",
-            "division": "קבוצה מבית אחר",
-            "event": "קבוצה מאירוע אחר"
+            "division": "קבוצה מבית אחר"
           },
           "fields": {
             "team": "קבוצה",
-            "division": "בית",
-            "event": "אירוע"
+            "division": "בית"
           },
           "leaves-event": "קבוצה #{number} תוסר מאירוע זה.",
-          "no-schedule-in-event": "לאירוע זה עדיין אין לוח זמנים.",
           "blockers": {
             "not-registered": "קבוצה #{number} אינה רשומה עוד בבית זה.",
             "already-in-event": "קבוצה #{number} כבר רשומה לאירוע זה.",
             "no-schedule": "לשני הבתים חייב להיות לוח זמנים.",
             "event-completed": "לא ניתן לשנות אירוע שהסתיים.",
-            "not-assigned": "אינך משויך לאירוע השני.",
             "started-competing": "קבוצה #{number} כבר התחילה להתחרות.",
             "existing-records": "לקבוצה #{number} כבר יש מחוונים או דפי ניקוד בבית שאליו תצטרף."
           },

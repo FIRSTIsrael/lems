@@ -124,7 +124,7 @@ export const TeamSwapper: React.FC<TeamSwapperProps> = ({ division }) => {
     setReplaceDialogOpen(false);
     setSelectedTeamId(null);
     setSelectedRoom(null);
-    // Another division or event may be involved too, so refresh every cached team list and schedule.
+    // Another division may be involved too, so refresh every cached team list and schedule.
     // Keys are either a path, or a path with its response schema.
     await mutate(key => {
       const path = Array.isArray(key) ? key[0] : key;

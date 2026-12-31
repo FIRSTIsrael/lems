@@ -80,7 +80,6 @@ export const AdminReplaceTeamBlockerSchema = z.object({
     'already-in-event',
     'no-schedule',
     'event-completed',
-    'not-assigned',
     'started-competing',
     'existing-records'
   ]),

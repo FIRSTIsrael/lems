@@ -2,7 +2,7 @@ import express from 'express';
 import { TeamTransferConflictError } from '@lems/database';
 import { AdminReplaceTeamRequestSchema, type ReplaceTeamRequest } from '@lems/types/api/admin';
 import db from '../../../../../lib/database';
-import { getReplaceTeamBlockers } from '../../../../../lib/team-replacement';
+import { getReplaceTeamBlockers, isSwapOutsideEvent } from '../../../../../lib/team-replacement';
 import { AdminDivisionRequest } from '../../../../../types/express';
 import { asHandler } from '../../../../../types/express-handlers';
 import { requirePermission } from '../../../middleware/require-permission';
@@ -11,19 +11,21 @@ const router = express.Router({ mergeParams: true });
 
 router.use(requirePermission('MANAGE_EVENT_DETAILS'));
 
-const parseRequest = (req: AdminDivisionRequest): ReplaceTeamRequest | null => {
+const parseRequest = async (req: AdminDivisionRequest): Promise<ReplaceTeamRequest | null> => {
   const { data } = AdminReplaceTeamRequestSchema.safeParse(req.body);
   if (!data) return null;
   // Teams in the same division use the regular schedule swap
   const isSamePlace =
     data.outgoingTeamId === data.incomingTeamId || data.swapDivisionId === req.divisionId;
-  return isSamePlace ? null : data;
+  // Teams may be registered to several events, so swaps stay within one event
+  if (isSamePlace || (await isSwapOutsideEvent(req.eventId, data))) return null;
+  return data;
 };
 
 router.post(
   '/preview',
   asHandler<AdminDivisionRequest>(async (req, res) => {
-    const request = parseRequest(req);
+    const request = await parseRequest(req);
     if (!request) {
       res.status(400).json({ error: 'Invalid team replacement data' });
       return;
@@ -41,7 +43,7 @@ router.post(
 router.post(
   '/',
   asHandler<AdminDivisionRequest>(async (req, res) => {
-    const request = parseRequest(req);
+    const request = await parseRequest(req);
     if (!request) {
       res.status(400).json({ error: 'Invalid team replacement data' });
       return;

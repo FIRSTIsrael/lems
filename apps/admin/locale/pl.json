@@ -1166,22 +1166,18 @@
           "title": "Zastąp drużynę #{number} {name}",
           "sources": {
             "new": "Drużyna spoza tego wydarzenia",
-            "division": "Drużyna z innej dywizji",
-            "event": "Drużyna z innego wydarzenia"
+            "division": "Drużyna z innej dywizji"
           },
           "fields": {
             "team": "Drużyna",
-            "division": "Dywizja",
-            "event": "Wydarzenie"
+            "division": "Dywizja"
           },
           "leaves-event": "Drużyna #{number} zostanie usunięta z tego wydarzenia.",
-          "no-schedule-in-event": "To wydarzenie nie ma jeszcze harmonogramu.",
           "blockers": {
             "not-registered": "Drużyna #{number} nie jest już zarejestrowana w tej dywizji.",
             "already-in-event": "Drużyna #{number} jest już zarejestrowana w tym wydarzeniu.",
             "no-schedule": "Obie dywizje muszą mieć harmonogram.",
             "event-completed": "Nie można zmienić zakończonego wydarzenia.",
-            "not-assigned": "Nie masz przypisanego drugiego wydarzenia.",
             "started-competing": "Drużyna #{number} już rozpoczęła rywalizację.",
             "existing-records": "Drużyna #{number} ma już rubryki lub karty wyników w dywizji, do której miałaby dołączyć."
           },

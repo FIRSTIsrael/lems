@@ -27,8 +27,7 @@ router.get(
 router.get(
   '/me',
   asHandler<AdminRequest>(async (req, res) => {
-    const excludeCompleted = req.query.completed === 'false';
-    const events = await db.admins.byId(req.userId).getEvents({ excludeCompleted });
+    const events = await db.admins.byId(req.userId).getEvents();
     res.json(events.map(event => makeAdminEventResponse(event)));
   })
 );
