@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type HTMLAttributes } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Autocomplete, Box, Typography } from '@mui/material';
 import { Flag } from '@lems/shared/components/flag';
 import { eventPath, teamHref, type TodayEvent } from '../../../../lib/links';
@@ -59,6 +59,8 @@ export function PortalSearch({
 }: PortalSearchProps) {
   const t = useTranslations('pages.index.search');
   const labels = useTranslations('teamSearch');
+  const locale = useLocale();
+  const countries = useMemo(() => new Intl.DisplayNames(locale, { type: 'region' }), [locale]);
   const inputRef = useRef<HTMLInputElement>(null);
   const home = size === 'home';
   const [homeOpen, setHomeOpen] = useState(false);
@@ -203,7 +205,11 @@ export function PortalSearch({
                 {number ? (
                   <Flag region={result.region} size={16} style={{ verticalAlign: 'middle' }} />
                 ) : (
-                  <bdi dir="ltr">{result.region}</bdi>
+                  <bdi>
+                    {/^[A-Z]{2}$/i.test(result.region)
+                      ? countries.of(result.region.toUpperCase())
+                      : result.region}
+                  </bdi>
                 )}
               </>
             )}
