@@ -1,9 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { Box, Container, CircularProgress } from '@mui/material';
-import { ResponsiveComponent } from '@lems/shared';
+import { Box, Container, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import { useEvent } from '../../../components/event-context';
 import { PageHeader } from '../../components/page-header';
 import { usePageData } from '../../../hooks/use-page-data';
@@ -14,30 +13,46 @@ import {
   createJudgingSessionUpdatedSubscription,
   createTeamArrivalSubscription
 } from './graphql';
-import { JudgingStatusProvider } from './judging-status-context';
-import { CountdownHeader } from './components/countdown-header';
-import { JudgingStatusTable } from './components/judging-status-table';
-import { JudgingStatusMobile } from './components/judging-status-mobile';
-import { StatusLegend } from './components/status-legend';
+import { JudgingStatusProvider, useJudgingStatus } from './judging-status-context';
+import { SummaryBar } from './components/summary-bar';
+import { RoomsTable } from './components/rooms-table';
 
 function JudgingStatusContent() {
   const t = useTranslations('pages.judging-status');
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const openLegend = Boolean(anchorEl);
+  const { rooms } = useJudgingStatus();
 
   return (
     <>
       <PageHeader title={t('page-title')} />
-      <CountdownHeader onLegendClick={event => setAnchorEl(event.currentTarget)} />
-      <Box
-        sx={{
-          py: 1,
-          width: '100%'
-        }}
-      >
-        <ResponsiveComponent mobile={<JudgingStatusMobile />} desktop={<JudgingStatusTable />} />
-      </Box>
-      <StatusLegend open={openLegend} anchorEl={anchorEl} onClose={() => setAnchorEl(null)} />
+
+      <Stack spacing={3} sx={{ py: 3 }}>
+        <SummaryBar />
+        {rooms.length === 0 ? (
+          <Paper sx={{ p: 6, textAlign: 'center' }}>
+            <Typography variant="h6" sx={{ color: 'text.secondary' }}>
+              {t('empty-state.message')}
+            </Typography>
+          </Paper>
+        ) : (
+          <>
+            <RoomsTable
+              title={t('current-sessions')}
+              rows={rooms.map(({ room, current, state }) => ({ room, session: current, state }))}
+              emptyLabel={row => (row.state === 'done' ? t('all-done') : '—')}
+              showLegend
+            />
+            <RoomsTable
+              title={t('next-sessions')}
+              rows={rooms.map(({ room, upNext, upNextState }) => ({
+                room,
+                session: upNext,
+                state: upNextState
+              }))}
+              emptyLabel={() => t('no-more')}
+            />
+          </>
+        )}
+      </Stack>
     </>
   );
 }
@@ -84,7 +99,7 @@ export default function JudgingStatusPage() {
   }
 
   return (
-    <JudgingStatusProvider data={data} loading={loading}>
+    <JudgingStatusProvider data={data}>
       <JudgingStatusContent />
     </JudgingStatusProvider>
   );

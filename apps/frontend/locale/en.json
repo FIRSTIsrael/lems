@@ -870,43 +870,51 @@
     },
     "judging-status": {
       "page-title": "Judging Status",
-      "table": {
+      "summary": {
         "time": "Time",
-        "room": "Room {name}",
-        "current-round": "Current Round",
-        "next-round": "Next Round",
-        "started-at": "Started at {time}",
-        "ends-at": "Ends at {time}"
+        "in-session": "Rooms in session",
+        "late": "Rooms behind",
+        "average-delay": "Avg. start delay",
+        "completed": "Sessions completed"
       },
-      "status": {
-        "not-started": "Not Queued",
-        "in-progress": "In Progress",
-        "completed": "Completed",
+      "timer": {
+        "remaining": "Time remaining",
+        "overtime": "Overtime"
+      },
+      "steps": {
+        "in-session": "In session",
         "queued": "Queued",
-        "not-queued": "Not Queued "
-      },
-      "warnings": {
-        "on-field": "Team is on the field!"
-      },
-      "not-arrived": "Not arrived",
-      "empty-state": {
-        "message": "No judging sessions scheduled",
-        "no-team": "No team assigned"
+        "called": "Called",
+        "missing": "Missing",
+        "not-arrived": "Not arrived"
       },
       "legend": {
-        "title": "Status Legend",
-        "statuses": {
-          "not-queued": "Not Queued",
-          "queued": "Queued",
-          "in-progress": "In Progress",
-          "completed": "Completed"
-        },
+        "title": "Legend",
+        "empty": "No team",
         "descriptions": {
-          "not-queued": "Team has not been called yet",
-          "queued": "Team has been called and is on the way to the judging room",
-          "in-progress": "Session is currently in progress",
-          "completed": "Session has been completed"
+          "in-session": "The team is currently being judged",
+          "queued": "The team is queued outside the judging room",
+          "called": "The team was called and is on its way to the judging room",
+          "missing": "The team arrived at the event but hasn't been called yet",
+          "not-arrived": "The team did not arrive at the event",
+          "empty": "There is no team in the room"
         }
+      },
+      "started-at": "Started at {time}",
+      "scheduled-at": "Scheduled for {time}",
+      "current-sessions": "Current session per room",
+      "next-sessions": "Up next",
+      "no-more": "No more sessions in this room",
+      "columns": {
+        "room": "Room",
+        "session": "Session",
+        "team": "Team",
+        "status": "Status",
+        "time": "Time"
+      },
+      "all-done": "All sessions completed",
+      "empty-state": {
+        "message": "No judging rooms in this division"
       }
     },
     "scorekeeper": {

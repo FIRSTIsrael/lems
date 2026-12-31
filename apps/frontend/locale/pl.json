@@ -869,43 +869,51 @@
     },
     "judging-status": {
       "page-title": "Status sędziowania",
-      "table": {
+      "summary": {
         "time": "Czas",
-        "room": "Sala {name}",
-        "current-round": "Aktualna runda",
-        "next-round": "Następna runda",
-        "started-at": "Rozpoczęto o {time}",
-        "ends-at": "Kończy się o {time}"
+        "in-session": "Sale w trakcie sesji",
+        "late": "Sale z opóźnieniem",
+        "average-delay": "Śr. opóźnienie",
+        "completed": "Ukończone sesje"
       },
-      "status": {
-        "not-started": "Nie rozpoczęto",
-        "in-progress": "W toku",
-        "completed": "Zakończono",
+      "timer": {
+        "remaining": "Pozostały czas",
+        "overtime": "Przekroczenie"
+      },
+      "steps": {
+        "in-session": "W trakcie",
         "queued": "W kolejce",
-        "not-queued": "Nie w kolejce"
-      },
-      "warnings": {
-        "on-field": "Drużyna jest na polu!"
-      },
-      "not-arrived": "Nie przybyła",
-      "empty-state": {
-        "message": "Brak zaplanowanych sesji sędziowskich",
-        "no-team": "Brak przypisanej drużyny"
+        "called": "Wezwana",
+        "missing": "Brakuje",
+        "not-arrived": "Nie przybyła"
       },
       "legend": {
-        "title": "Legenda statusów",
-        "statuses": {
-          "not-queued": "Nie w kolejce",
-          "queued": "W kolejce",
-          "in-progress": "W toku",
-          "completed": "Zakończono"
-        },
+        "title": "Legenda",
+        "empty": "Brak drużyny",
         "descriptions": {
-          "not-queued": "Drużyna nie została jeszcze wezwana",
-          "queued": "Drużyna została wezwana i jest w drodze do sali sędziowskiej",
-          "in-progress": "Sesja jest aktualnie w toku",
-          "completed": "Sesja została ukończona"
+          "in-session": "Drużyna jest właśnie oceniana",
+          "queued": "Drużyna czeka w kolejce przed salą sędziowską",
+          "called": "Drużyna została wezwana i jest w drodze do sali sędziowskiej",
+          "missing": "Drużyna przybyła na wydarzenie, ale nie została jeszcze wezwana",
+          "not-arrived": "Drużyna nie przybyła na wydarzenie",
+          "empty": "W sali nie ma drużyny"
         }
+      },
+      "started-at": "Rozpoczęto o {time}",
+      "scheduled-at": "Zaplanowano na {time}",
+      "current-sessions": "Bieżąca sesja w każdej sali",
+      "next-sessions": "Następne",
+      "no-more": "Brak kolejnych sesji w tej sali",
+      "columns": {
+        "room": "Sala",
+        "session": "Sesja",
+        "team": "Drużyna",
+        "status": "Status",
+        "time": "Czas"
+      },
+      "all-done": "Wszystkie sesje ukończone",
+      "empty-state": {
+        "message": "Brak sal sędziowskich w tej dywizji"
       }
     },
     "scorekeeper": {

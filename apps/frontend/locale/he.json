@@ -868,43 +868,51 @@
     },
     "judging-status": {
       "page-title": "מצב השיפוט",
-      "table": {
+      "summary": {
         "time": "שעה",
-        "room": "חדר {name}",
-        "current-round": "סבב נוכחי",
-        "next-round": "סבב הבא",
-        "started-at": "התחיל בשעה {time}",
-        "ends-at": "מסתיים בשעה {time}"
+        "in-session": "חדרים בשיפוט",
+        "late": "חדרים באיחור",
+        "average-delay": "איחור ממוצע",
+        "completed": "מפגשים שהושלמו"
       },
-      "status": {
-        "not-started": "לא בקיו",
-        "not-queued": "לא בקיו",
-        "in-progress": "בתהליך",
-        "completed": "הושלם",
-        "queued": "בקיו"
+      "timer": {
+        "remaining": "זמן שנותר",
+        "overtime": "חריגה"
       },
-      "warnings": {
-        "on-field": "הקבוצה נמצאת בזירה!"
-      },
-      "not-arrived": "לא הגיעה",
-      "empty-state": {
-        "message": "אין סבבי שיפוט מתוכננים כרגע",
-        "no-team": "אין קבוצה משובצת"
+      "steps": {
+        "in-session": "בשיפוט",
+        "queued": "בקיו",
+        "called": "נקראה",
+        "missing": "חסרה",
+        "not-arrived": "לא הגיעה"
       },
       "legend": {
         "title": "מקרא",
-        "statuses": {
-          "not-queued": "לא בקיו",
-          "queued": "בקיו",
-          "in-progress": "בתהליך",
-          "completed": "הושלם"
-        },
+        "empty": "אין קבוצה",
         "descriptions": {
-          "not-queued": "הקבוצה עדיין לא נקראה",
-          "queued": "הקבוצה נקראה ובדרך לחדר השיפוט",
-          "in-progress": "המפגש מתקיים כעת",
-          "completed": "המפגש הושלם"
+          "in-session": "הקבוצה נמצאת כעת בשיפוט",
+          "queued": "הקבוצה נמצאת בקיו מחוץ לחדר השיפוט",
+          "called": "הקבוצה נקראה ובדרך לחדר השיפוט",
+          "missing": "הקבוצה הגיעה לאירוע אך עדיין לא נקראה",
+          "not-arrived": "הקבוצה לא הגיעה לאירוע",
+          "empty": "אין קבוצה בחדר"
         }
+      },
+      "started-at": "התחיל בשעה {time}",
+      "scheduled-at": "מתוכנן לשעה {time}",
+      "current-sessions": "מפגש נוכחי",
+      "next-sessions": "מפגש הבא",
+      "no-more": "אין מפגשים נוספים בחדר",
+      "columns": {
+        "room": "חדר",
+        "session": "מפגש",
+        "team": "קבוצה",
+        "status": "סטטוס",
+        "time": "זמן"
+      },
+      "all-done": "כל המפגשים הושלמו",
+      "empty-state": {
+        "message": "אין חדרי שיפוט בבית זה"
       }
     },
     "scorekeeper": {
