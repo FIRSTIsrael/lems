@@ -21,6 +21,8 @@ interface PortalSearchResult {
 
 export interface PortalSearchProps {
   query: string;
+  /** The part of the query matched against results, when it differs from the typed query. */
+  searchTerm?: string;
   onQueryChange: (query: string) => void;
   results: PortalSearchResult[];
   eventsFirst?: boolean;
@@ -45,6 +47,7 @@ function destinations(result: PortalSearchResult): SearchOption[] {
 
 export function PortalSearch({
   query,
+  searchTerm,
   onQueryChange,
   results,
   eventsFirst = false,
@@ -58,8 +61,9 @@ export function PortalSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const home = size === 'home';
   const [homeOpen, setHomeOpen] = useState(false);
-  const term = normalizeQuery(query);
-  const valid = term.length >= minimumQueryLength;
+  const typed = normalizeQuery(query);
+  const valid = typed.length >= minimumQueryLength;
+  const term = searchTerm ?? typed;
   const preferEvents = eventsFirst && !/^\d+$/.test(term);
   const options = useMemo(() => {
     if (!valid || error || loading) return [];
@@ -70,7 +74,7 @@ export function PortalSearch({
     }
     return matches;
   }, [valid, error, loading, results, preferEvents]);
-  const emptyMessage = !term
+  const emptyMessage = !typed
     ? t('search-hint')
     : !valid
       ? t('min-length')
@@ -209,7 +213,6 @@ export function PortalSearch({
                   number: Number(number[1]),
                   logoUrl: result.logoUrl
                 }}
-                region={result.region}
                 highlight={text => <Highlight text={text} term={term} />}
                 secondary={secondary}
               />

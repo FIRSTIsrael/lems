@@ -9,10 +9,13 @@ interface SearchQuery {
   type?: 'teams' | 'events' | 'all';
   status?: 'active' | 'upcoming' | 'past' | 'all';
   limit?: string;
+  region?: string;
 }
 
 router.get('/', async (req: Request<object, object, object, SearchQuery>, res: Response) => {
   const { q, type = 'all', status = 'all', limit = '50' } = req.query;
+  const region =
+    typeof req.query.region === 'string' ? req.query.region.trim().toUpperCase() : undefined;
 
   const searchTerm = typeof q === 'string' ? normalizeTeamSearch(q).toLowerCase() : '';
   if (searchTerm.length < 2) {
@@ -26,7 +29,7 @@ router.get('/', async (req: Request<object, object, object, SearchQuery>, res: R
 
   try {
     if (type === 'all' || type === 'teams') {
-      const matchingTeams = await db.teams.search(searchTerm, { limit: groupLimit });
+      const matchingTeams = await db.teams.search(searchTerm, { limit: groupLimit, region });
 
       const teams = await makePortalTeamList(matchingTeams);
       const processedTeams = teams.map(team => ({
@@ -46,7 +49,7 @@ router.get('/', async (req: Request<object, object, object, SearchQuery>, res: R
 
     if ((type === 'all' || type === 'events') && results.length < resultLimit) {
       const eventLimit = Math.min(groupLimit, resultLimit - results.length);
-      const matchingEvents = await db.events.searchVisible(searchTerm, status, eventLimit);
+      const matchingEvents = await db.events.searchVisible(searchTerm, status, eventLimit, region);
       const processedEvents = matchingEvents.map(event => ({
         type: 'event' as const,
         id: `event-${event.id}`,

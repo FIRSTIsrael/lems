@@ -602,7 +602,8 @@ export class EventsRepository {
   async searchVisible(
     searchTerm: string,
     status: 'active' | 'upcoming' | 'past' | 'all',
-    limit: number
+    limit: number,
+    region?: string
   ) {
     const term = escapeLike(searchTerm);
     const eventStatus = sql<'past' | 'upcoming' | 'active'>`CASE
@@ -631,6 +632,7 @@ export class EventsRepository {
       );
 
     if (status !== 'all') query = query.where(eventStatus, '=', status);
+    if (region) query = query.where('events.region', '=', region);
 
     return query
       .orderBy(
