@@ -1,57 +1,49 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Chip, Stack } from '@mui/material';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import RadioButtonUncheckedRoundedIcon from '@mui/icons-material/RadioButtonUncheckedRounded';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
+import { Stack, Typography } from '@mui/material';
+import BlockIcon from '@mui/icons-material/Block';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import HelpOutlinedIcon from '@mui/icons-material/HelpOutlined';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+import PersonPinIcon from '@mui/icons-material/PersonPin';
 import type { JudgingSession } from '../graphql';
 
-interface ReadinessStepsProps {
-  session: JudgingSession;
-}
+export type ReadinessStep = 'in-session' | 'queued' | 'called' | 'missing' | 'not-arrived';
 
-export const NotArrivedChip: React.FC = () => {
+/** Icons match the field status report */
+export const READINESS_STEPS = {
+  'in-session': { color: 'success', Icon: CheckCircleIcon },
+  queued: { color: 'success', Icon: PersonPinIcon },
+  called: { color: 'info', Icon: HourglassEmptyIcon },
+  missing: { color: 'disabled', Icon: HelpOutlinedIcon },
+  'not-arrived': { color: 'error', Icon: BlockIcon }
+} as const;
+
+/** The furthest step a team reached: arrived -> called -> queued at the room -> being judged */
+export const ReadinessSteps: React.FC<{ session: JudgingSession }> = ({ session }) => {
   const t = useTranslations('pages.judging-status.steps');
+  const step: ReadinessStep | null =
+    session.status === 'completed'
+      ? null
+      : session.status === 'in-progress'
+        ? 'in-session'
+        : !session.team?.arrived
+          ? 'not-arrived'
+          : session.queued
+            ? 'queued'
+            : session.called
+              ? 'called'
+              : 'missing';
+  if (!step) return null;
+
+  const { color, Icon } = READINESS_STEPS[step];
   return (
-    <Chip
-      size="small"
-      icon={<WarningAmberRoundedIcon />}
-      label={t('not-arrived')}
-      color="warning"
-      variant="outlined"
-      sx={{ fontWeight: 600 }}
-    />
-  );
-};
-
-/**
- * The lead queuer flow for a single team: arrived at the venue -> called -> queued at the room
- */
-export const ReadinessSteps: React.FC<ReadinessStepsProps> = ({ session }) => {
-  const t = useTranslations('pages.judging-status.steps');
-  const arrived = !!session.team?.arrived;
-
-  const steps = [
-    { key: 'called', done: session.called || session.queued },
-    { key: 'queued', done: session.queued }
-  ];
-
-  return (
-    <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
-      {!arrived && <NotArrivedChip />}
-      {arrived &&
-        steps.map(step => (
-          <Chip
-            key={step.key}
-            size="small"
-            icon={step.done ? <CheckCircleRoundedIcon /> : <RadioButtonUncheckedRoundedIcon />}
-            label={t(step.key)}
-            color={step.done ? 'success' : 'default'}
-            variant={step.done ? 'filled' : 'outlined'}
-            sx={{ fontWeight: 600, ...(!step.done && { color: 'text.disabled' }) }}
-          />
-        ))}
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', minWidth: 0 }}>
+      <Icon color={color} sx={{ fontSize: '1.5rem', flexShrink: 0 }} />
+      <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+        {t(step)}
+      </Typography>
     </Stack>
   );
 };

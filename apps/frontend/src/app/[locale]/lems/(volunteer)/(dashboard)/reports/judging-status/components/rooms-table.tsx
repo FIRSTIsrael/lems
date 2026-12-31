@@ -5,7 +5,6 @@ import dayjs from 'dayjs';
 import {
   Avatar,
   Box,
-  Chip,
   LinearProgress,
   Paper,
   Stack,
@@ -23,24 +22,19 @@ import type { Room } from '../graphql/types';
 import type { JudgingSession } from '../graphql';
 import { Countdown } from '../../../../../../../../lib/time/countdown';
 import { ReadinessSteps } from './readiness-steps';
+import { StatusLegend } from './status-legend';
 
-export const ROOM_STATE_COLORS: Record<
-  RoomState,
-  'primary' | 'error' | 'info' | 'warning' | 'success' | 'default'
-> = {
-  'in-session': 'primary',
-  overtime: 'error',
-  waiting: 'info',
-  late: 'error',
-  'not-arrived': 'warning',
-  done: 'success',
-  empty: 'default'
+const ROOM_STATE_COLORS: Record<RoomState, string> = {
+  'in-session': 'primary.main',
+  overtime: 'error.main',
+  waiting: 'info.main',
+  late: 'error.main',
+  'not-arrived': 'warning.main',
+  done: 'success.main',
+  empty: 'grey.400'
 };
 
-const paletteColor = (state: RoomState) => {
-  const color = ROOM_STATE_COLORS[state];
-  return color === 'default' ? 'grey.400' : `${color}.main`;
-};
+const paletteColor = (state: RoomState) => ROOM_STATE_COLORS[state];
 
 const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
@@ -49,8 +43,8 @@ const COLUMNS = [
   { key: 'room', width: '12%' },
   { key: 'session', width: 80 },
   { key: 'team', width: 'auto' },
-  { key: 'status', width: 130 },
-  { key: 'time', width: 260 }
+  { key: 'time', width: 180 },
+  { key: 'status', width: 200 }
 ] as const;
 
 export interface RoomsTableRow {
@@ -64,16 +58,31 @@ interface RoomsTableProps {
   rows: RoomsTableRow[];
   /** Shown in place of the session when a room has nothing to display */
   emptyLabel: (row: RoomsTableRow) => string;
+  showLegend?: boolean;
 }
 
-export const RoomsTable: React.FC<RoomsTableProps> = ({ title, rows, emptyLabel }) => {
+export const RoomsTable: React.FC<RoomsTableProps> = ({ title, rows, emptyLabel, showLegend }) => {
   const t = useTranslations('pages.judging-status');
 
   return (
     <Paper sx={{ overflow: 'hidden' }}>
-      <Typography variant="h6" sx={{ fontWeight: 700, px: 2.5, py: 2 }}>
-        {title}
-      </Typography>
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          px: 2.5,
+          py: 2
+        }}
+      >
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          {title}
+        </Typography>
+        {showLegend && <StatusLegend />}
+      </Stack>
       <TableContainer>
         <Table size="small" sx={{ tableLayout: 'fixed', minWidth: 900 }}>
           <colgroup>
@@ -105,19 +114,10 @@ const RoomsTableRowView: React.FC<{ row: RoomsTableRow; emptyLabel: string }> = 
   row,
   emptyLabel
 }) => {
-  const t = useTranslations('pages.judging-status');
   const { room, session, state } = row;
 
   return (
-    <TableRow
-      sx={{
-        '& > td:first-of-type': {
-          borderInlineStart: '6px solid',
-          borderInlineStartColor: paletteColor(state)
-        },
-        ...(state === 'done' && { opacity: 0.6 })
-      }}
-    >
+    <TableRow sx={{ ...(state === 'done' && { opacity: 0.6 }) }}>
       <TableCell sx={{ fontWeight: 700, ...ellipsis }}>{room.name}</TableCell>
       {session?.team ? (
         <>
@@ -128,15 +128,10 @@ const RoomsTableRowView: React.FC<{ row: RoomsTableRow; emptyLabel: string }> = 
             <TeamCell team={session.team} />
           </TableCell>
           <TableCell>
-            <Chip
-              size="small"
-              label={t(`room-state.${state}`)}
-              color={ROOM_STATE_COLORS[state]}
-              sx={{ fontWeight: 700, width: '100%', maxWidth: 110 }}
-            />
+            <TimeCell session={session} state={state} />
           </TableCell>
           <TableCell>
-            <TimeCell session={session} state={state} />
+            <ReadinessSteps session={session} />
           </TableCell>
         </>
       ) : (
@@ -245,7 +240,9 @@ const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ ses
 
   const isLate = dayjs(session.scheduledTime).isBefore(now);
   // Don't count down past the scheduled time for a team that isn't here - it's not late, just absent
-  if (state === 'not-arrived' && isLate) {
+  const absent = state === 'not-arrived' && isLate;
+
+  if (absent) {
     return (
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {t('scheduled-at', { time: dayjs(session.scheduledTime).format('HH:mm') })}
@@ -266,11 +263,6 @@ const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ ses
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {t('scheduled-at', { time: dayjs(session.scheduledTime).format('HH:mm') })}
       </Typography>
-      {session.team?.arrived && (
-        <Box sx={{ pt: 0.75 }}>
-          <ReadinessSteps session={session} />
-        </Box>
-      )}
     </Stack>
   );
 };

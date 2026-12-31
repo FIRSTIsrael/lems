@@ -39,7 +39,7 @@ const Stat: React.FC<StatProps> = ({ label, value, color = 'text.primary', child
 export const SummaryBar: React.FC = () => {
   const t = useTranslations('pages.judging-status.summary');
   const { rooms, summary, now } = useJudgingStatus();
-  const { inSession, late, notArrived, completed, total, averageDelay } = summary;
+  const { inSession, late, completed, total, averageDelay } = summary;
 
   return (
     <Paper sx={{ px: { xs: 2.5, md: 3.5 }, py: { xs: 2, md: 3 } }}>
@@ -47,11 +47,6 @@ export const SummaryBar: React.FC = () => {
         <Stat label={t('time')} value={now.format('HH:mm:ss')} />
         <Stat label={t('in-session')} value={`${inSession}/${rooms.length}`} color="primary.main" />
         <Stat label={t('late')} value={`${late}`} color={late > 0 ? 'error.main' : undefined} />
-        <Stat
-          label={t('not-arrived')}
-          value={`${notArrived}`}
-          color={notArrived > 0 ? 'error.main' : undefined}
-        />
         <Stat
           label={t('average-delay')}
           value={

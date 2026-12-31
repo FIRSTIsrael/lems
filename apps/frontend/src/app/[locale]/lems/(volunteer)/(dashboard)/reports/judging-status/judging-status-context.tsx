@@ -21,7 +21,6 @@ export interface RoomStatus {
 export interface JudgingStatusSummary {
   inSession: number;
   late: number;
-  notArrived: number;
   completed: number;
   total: number;
   averageDelay: number | null;
@@ -105,9 +104,6 @@ function parseJudgingStatus(queryData: QueryData, now: Dayjs): JudgingStatusCont
   const summary: JudgingStatusSummary = {
     inSession: rooms.filter(r => r.state === 'in-session' || r.state === 'overtime').length,
     late: rooms.filter(r => r.state === 'late' || r.state === 'overtime').length,
-    notArrived: rooms
-      .flatMap(r => [r.current, r.upNext])
-      .filter(s => s && s.status === 'not-started' && !s.team?.arrived).length,
     completed: rooms.reduce((sum, r) => sum + r.completedCount, 0),
     total: rooms.reduce((sum, r) => sum + r.totalCount, 0),
     averageDelay: deltas.length

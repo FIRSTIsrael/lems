@@ -873,7 +873,6 @@
         "time": "Czas",
         "in-session": "Sale w trakcie sesji",
         "late": "Sale z opóźnieniem",
-        "not-arrived": "Nieobecne drużyny",
         "average-delay": "Śr. opóźnienie",
         "completed": "Ukończone sesje"
       },
@@ -894,7 +893,21 @@
       "steps": {
         "not-arrived": "Nie przybyła",
         "called": "Wezwana",
-        "queued": "W kolejce"
+        "queued": "W kolejce",
+        "in-session": "W trakcie",
+        "missing": "Brakuje"
+      },
+      "legend": {
+        "title": "Legenda",
+        "empty": "Brak drużyny",
+        "descriptions": {
+          "not-arrived": "Drużyna nie przybyła na wydarzenie",
+          "called": "Drużyna została wezwana i jest w drodze do sali sędziowskiej",
+          "queued": "Drużyna czeka w kolejce przed salą sędziowską",
+          "in-session": "Drużyna jest właśnie oceniana",
+          "empty": "W sali nie ma drużyny",
+          "missing": "Drużyna przybyła na wydarzenie, ale nie została jeszcze wezwana"
+        }
       },
       "started-at": "Rozpoczęto o {time}",
       "scheduled-at": "Zaplanowano na {time}",

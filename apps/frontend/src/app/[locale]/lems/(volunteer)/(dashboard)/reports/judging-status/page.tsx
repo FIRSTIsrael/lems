@@ -39,6 +39,7 @@ function JudgingStatusContent() {
               title={t('current-sessions')}
               rows={rooms.map(({ room, current, state }) => ({ room, session: current, state }))}
               emptyLabel={row => (row.state === 'done' ? t('all-done') : '—')}
+              showLegend
             />
             <RoomsTable
               title={t('next-sessions')}
