@@ -5,6 +5,7 @@ import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { useLocale, useTranslations } from 'next-intl';
 import { DirectionalIcon } from '@lems/localization';
+import { Flag } from '@lems/shared/components/flag';
 import type { Award, TeamAtEventData, TeamRobotPerformance } from '@lems/types/api/portal';
 import { Link } from '../../../../../../../i18n/navigation';
 import { clockFormat, dateFormat } from '../../../../../../../lib/date-format';
@@ -163,7 +164,11 @@ export function TeamDay({
                   '&:hover': { textDecoration: 'underline' }
                 }}
               >
-                <TeamIdentity team={team} size="large" />
+                <TeamIdentity
+                  team={team}
+                  size="large"
+                  flag={team.region && <Flag region={team.region} size={24} />}
+                />
               </Box>
             </Typography>
             <Typography

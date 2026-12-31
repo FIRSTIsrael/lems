@@ -192,7 +192,6 @@ export function TeamDirectory({
                     ? countries.of(team.region)
                     : undefined
                 }
-                countryMatch={!!search.region}
               />
             ))}
           </Box>

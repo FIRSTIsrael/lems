@@ -74,8 +74,21 @@ export function EventRoster({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <TeamIdentity
                     team={team}
-                    flag={<Flag region={team.region} size={18} />}
-                    secondary={[team.affiliation, team.city].filter(Boolean).join(' · ')}
+                    secondary={
+                      <>
+                        {[team.affiliation, team.city].filter(Boolean).join(' · ')}
+                        {team.region && (
+                          <>
+                            {(team.affiliation || team.city) && ' · '}
+                            <Flag
+                              region={team.region}
+                              size={16}
+                              style={{ verticalAlign: 'middle' }}
+                            />
+                          </>
+                        )}
+                      </>
+                    }
                   />
                 </Box>
                 {showDivision && (

@@ -5,6 +5,7 @@ import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { DirectionalIcon } from '@lems/localization';
+import { Flag } from '@lems/shared/components/flag';
 import type { Team } from '@lems/types/api/portal';
 import { Link } from '../../../../i18n/navigation';
 import { Highlight } from '../../components/search/highlight';
@@ -16,7 +17,6 @@ interface TeamCardProps {
   term: string;
   sharedEvent: boolean;
   country?: string;
-  countryMatch: boolean;
 }
 
 const target = {
@@ -43,7 +43,7 @@ const action = {
   '&:hover': { bgcolor: 'action.hover', textDecoration: 'underline', textUnderlineOffset: 3 }
 } as const;
 
-export function TeamCard({ team, term, sharedEvent, country, countryMatch }: TeamCardProps) {
+export function TeamCard({ team, term, sharedEvent, country }: TeamCardProps) {
   const t = useTranslations('teamSearch');
   const events = team.todayEvents ?? [];
   const single = events.length === 1 ? events[0] : undefined;
@@ -90,12 +90,14 @@ export function TeamCard({ team, term, sharedEvent, country, countryMatch }: Tea
           secondary={
             <>
               <bdi>{highlight(team.city)}</bdi>
-              {team.city && country && ', '}
-              {country && (
-                <bdi>{countryMatch ? <Highlight text={country} term={country} /> : country}</bdi>
-              )}
-              {(team.city || country) && team.affiliation && ' · '}
+              {team.city && team.affiliation && ' · '}
               <bdi>{highlight(team.affiliation)}</bdi>
+              {team.region && (
+                <>
+                  {(team.city || team.affiliation) && ' · '}
+                  <Flag region={team.region} size={16} style={{ verticalAlign: 'middle' }} />
+                </>
+              )}
             </>
           }
         />

@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { Flag } from '@lems/shared/components/flag';
 import type { CatalogEvent } from '../../../../lib/event-catalog';
 
 export function EventInfo({
@@ -20,6 +21,12 @@ export function EventInfo({
           {event.location && <bdi>{event.location}</bdi>}
           {event.location && country && ', '}
           {country && <bdi>{country}</bdi>}
+          {event.region && (
+            <>
+              {' '}
+              <Flag region={event.region} size={18} style={{ verticalAlign: 'middle' }} />
+            </>
+          )}
           {' · '}
         </>
       )}
