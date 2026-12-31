@@ -36,9 +36,8 @@ const LegendItem: React.FC<{ marker: React.ReactNode; label: string; description
 export const StatusLegend: React.FC = () => {
   const t = useTranslations('pages.judging-status');
   const theme = useTheme();
-  const direction = theme.direction;
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const side = direction === 'rtl' ? 'left' : 'right';
+  const side = theme.direction === 'rtl' ? 'left' : 'right';
   // The RTL stylis plugin flips `right` to `left` in sx, so this lands under the button either way
   const arrow = {
     position: 'absolute',

@@ -24,7 +24,7 @@ import { Countdown } from '../../../../../../../../lib/time/countdown';
 import { ReadinessSteps } from './readiness-steps';
 import { StatusLegend } from './status-legend';
 
-const ROOM_STATE_COLORS: Record<RoomState, string> = {
+const TIMER_COLORS: Record<RoomState, string> = {
   'in-session': 'primary.main',
   overtime: 'error.main',
   waiting: 'info.main',
@@ -33,8 +33,6 @@ const ROOM_STATE_COLORS: Record<RoomState, string> = {
   done: 'success.main',
   empty: 'grey.400'
 };
-
-const paletteColor = (state: RoomState) => ROOM_STATE_COLORS[state];
 
 const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
@@ -47,7 +45,7 @@ const COLUMNS = [
   { key: 'status', width: 200 }
 ] as const;
 
-export interface RoomsTableRow {
+interface RoomsTableRow {
   room: Room;
   session: JudgingSession | null;
   state: RoomState;
@@ -179,7 +177,7 @@ const TeamCell: React.FC<{ team: NonNullable<JudgingSession['team']> }> = ({ tea
 const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ session, state }) => {
   const t = useTranslations('pages.judging-status');
   const { now, sessionLength } = useJudgingStatus();
-  const color = paletteColor(state);
+  const color = TIMER_COLORS[state];
 
   if (session.status === 'completed') {
     return (
@@ -240,9 +238,7 @@ const TimeCell: React.FC<{ session: JudgingSession; state: RoomState }> = ({ ses
 
   const isLate = dayjs(session.scheduledTime).isBefore(now);
   // Don't count down past the scheduled time for a team that isn't here - it's not late, just absent
-  const absent = state === 'not-arrived' && isLate;
-
-  if (absent) {
+  if (state === 'not-arrived' && isLate) {
     return (
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {t('scheduled-at', { time: dayjs(session.scheduledTime).format('HH:mm') })}

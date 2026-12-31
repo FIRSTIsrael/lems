@@ -877,37 +877,27 @@
         "average-delay": "Avg. start delay",
         "completed": "Sessions completed"
       },
-      "room-state": {
-        "in-session": "In session",
-        "overtime": "Overtime",
-        "waiting": "Waiting",
-        "late": "Late start",
-        "not-arrived": "Not arrived",
-        "done": "Done",
-        "empty": "No sessions"
-      },
       "timer": {
         "remaining": "Time remaining",
-        "overtime": "Overtime",
-        "starts-in": "Starts in"
+        "overtime": "Overtime"
       },
       "steps": {
-        "not-arrived": "Not arrived",
-        "called": "Called",
-        "queued": "Queued",
         "in-session": "In session",
-        "missing": "Missing"
+        "queued": "Queued",
+        "called": "Called",
+        "missing": "Missing",
+        "not-arrived": "Not arrived"
       },
       "legend": {
         "title": "Legend",
         "empty": "No team",
         "descriptions": {
-          "not-arrived": "The team did not arrive at the event",
-          "called": "The team was called and is on its way to the judging room",
-          "queued": "The team is queued outside the judging room",
           "in-session": "The team is currently being judged",
-          "empty": "There is no team in the room",
-          "missing": "The team arrived at the event but hasn't been called yet"
+          "queued": "The team is queued outside the judging room",
+          "called": "The team was called and is on its way to the judging room",
+          "missing": "The team arrived at the event but hasn't been called yet",
+          "not-arrived": "The team did not arrive at the event",
+          "empty": "There is no team in the room"
         }
       },
       "started-at": "Started at {time}",

@@ -876,37 +876,27 @@
         "average-delay": "Śr. opóźnienie",
         "completed": "Ukończone sesje"
       },
-      "room-state": {
-        "in-session": "W trakcie",
-        "overtime": "Przekroczony czas",
-        "waiting": "Oczekuje",
-        "late": "Opóźnienie",
-        "not-arrived": "Nie przybyła",
-        "done": "Zakończono",
-        "empty": "Brak sesji"
-      },
       "timer": {
         "remaining": "Pozostały czas",
-        "overtime": "Przekroczenie",
-        "starts-in": "Start za"
+        "overtime": "Przekroczenie"
       },
       "steps": {
-        "not-arrived": "Nie przybyła",
-        "called": "Wezwana",
-        "queued": "W kolejce",
         "in-session": "W trakcie",
-        "missing": "Brakuje"
+        "queued": "W kolejce",
+        "called": "Wezwana",
+        "missing": "Brakuje",
+        "not-arrived": "Nie przybyła"
       },
       "legend": {
         "title": "Legenda",
         "empty": "Brak drużyny",
         "descriptions": {
-          "not-arrived": "Drużyna nie przybyła na wydarzenie",
-          "called": "Drużyna została wezwana i jest w drodze do sali sędziowskiej",
-          "queued": "Drużyna czeka w kolejce przed salą sędziowską",
           "in-session": "Drużyna jest właśnie oceniana",
-          "empty": "W sali nie ma drużyny",
-          "missing": "Drużyna przybyła na wydarzenie, ale nie została jeszcze wezwana"
+          "queued": "Drużyna czeka w kolejce przed salą sędziowską",
+          "called": "Drużyna została wezwana i jest w drodze do sali sędziowskiej",
+          "missing": "Drużyna przybyła na wydarzenie, ale nie została jeszcze wezwana",
+          "not-arrived": "Drużyna nie przybyła na wydarzenie",
+          "empty": "W sali nie ma drużyny"
         }
       },
       "started-at": "Rozpoczęto o {time}",
