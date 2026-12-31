@@ -1100,6 +1100,24 @@
           "no-teams-found": "לא נמצאו קבוצות",
           "placeholder": "חיפוש קבוצות...",
           "unknown-team": "קבוצה {number}"
+        },
+        "replace-team": {
+          "button": "החלפת קבוצה",
+          "title": "החלפת קבוצה #{number} {name}",
+          "team": "קבוצה",
+          "leaves-event": "קבוצה #{number} תוסר מאירוע זה.",
+          "blockers": {
+            "not-registered": "קבוצה #{number} אינה רשומה עוד בבית זה.",
+            "already-in-event": "קבוצה #{number} כבר רשומה לאירוע זה.",
+            "no-schedule": "לשני הבתים חייב להיות לוח זמנים.",
+            "event-completed": "לא ניתן לשנות אירוע שהסתיים.",
+            "started-competing": "קבוצה #{number} כבר התחילה להתחרות.",
+            "existing-records": "לקבוצה #{number} כבר יש מחוונים או דפי ניקוד בבית שאליו תצטרף."
+          },
+          "cancel": "ביטול",
+          "confirm": "אישור",
+          "replacing": "מחליף...",
+          "error": "משהו השתבש. נסו שוב."
         }
       },
       "awards": {

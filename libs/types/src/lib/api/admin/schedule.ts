@@ -64,3 +64,32 @@ export const AdminScheduleSwapRequestSchema = z.object({
 });
 
 export type ScheduleSwapRequest = z.infer<typeof AdminScheduleSwapRequestSchema>;
+
+export const AdminReplaceTeamRequestSchema = z.object({
+  outgoingTeamId: z.uuid(),
+  incomingTeamId: z.uuid(),
+  /** The incoming team's current division when swapping, null when it joins as a new team. */
+  swapDivisionId: z.uuid().nullable()
+});
+
+export type ReplaceTeamRequest = z.infer<typeof AdminReplaceTeamRequestSchema>;
+
+export const AdminReplaceTeamBlockerSchema = z.object({
+  code: z.enum([
+    'not-registered',
+    'already-in-event',
+    'no-schedule',
+    'event-completed',
+    'started-competing',
+    'existing-records'
+  ]),
+  teamId: z.string().nullable()
+});
+
+export type ReplaceTeamBlocker = z.infer<typeof AdminReplaceTeamBlockerSchema>;
+
+export const AdminReplaceTeamPreviewSchema = z.object({
+  blockers: z.array(AdminReplaceTeamBlockerSchema)
+});
+
+export type ReplaceTeamPreview = z.infer<typeof AdminReplaceTeamPreviewSchema>;

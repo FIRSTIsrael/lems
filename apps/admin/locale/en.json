@@ -1100,6 +1100,24 @@
           "no-teams-found": "No Teams Found",
           "placeholder": "Search Teams...",
           "unknown-team": "Team {number}"
+        },
+        "replace-team": {
+          "button": "Replace team",
+          "title": "Replace Team #{number} {name}",
+          "team": "Team",
+          "leaves-event": "Team #{number} will be removed from this event.",
+          "blockers": {
+            "not-registered": "Team #{number} is no longer registered in this division.",
+            "already-in-event": "Team #{number} is already registered in this event.",
+            "no-schedule": "Both divisions must have a schedule.",
+            "event-completed": "A completed event cannot be changed.",
+            "started-competing": "Team #{number} has already started competing.",
+            "existing-records": "Team #{number} already has rubrics or scoresheets in the division it would join."
+          },
+          "cancel": "Cancel",
+          "confirm": "Confirm",
+          "replacing": "Replacing...",
+          "error": "Something went wrong. Please try again."
         }
       },
       "awards": {
