@@ -4,10 +4,11 @@ import { useEffect } from 'react';
 import { redirect, useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-hot-toast';
-import { useSuspenseQuery } from '@apollo/client/react';
+import Loading from '../../../../../../../loading';
 import { useUser } from '../../../../../components/user-context';
 import { authorizeUserRole } from '../../../../../../lib/role-authorizer';
 import { useEvent } from '../../../../../components/event-context';
+import { usePageData } from '../../../../../hooks/use-page-data';
 import { useTeam } from '../../components/team-context';
 import { GET_TEAM_MATCH_QUERY, type MatchData } from './graphql';
 import { ParticipantNotPresentModal } from './components/participant-not-present-modal';
@@ -37,13 +38,11 @@ export default function ScoresheetLayout({ children }: ScoresheetLayoutProps) {
 
   const { id: teamId, number: teamNumber } = useTeam();
 
-  const { data, error } = useSuspenseQuery(GET_TEAM_MATCH_QUERY, {
-    variables: {
-      divisionId: currentDivision.id,
-      stage,
-      round,
-      teamId
-    }
+  const { data, loading, error } = usePageData(GET_TEAM_MATCH_QUERY, {
+    divisionId: currentDivision.id,
+    stage,
+    round,
+    teamId
   });
 
   // Check participant presence - must be before any conditional returns
@@ -65,12 +64,11 @@ export default function ScoresheetLayout({ children }: ScoresheetLayoutProps) {
     teamInMatch !== undefined &&
     !teamInMatch.present;
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
   const authorized = authorizeUserRole(user, ['referee', 'head-referee']);
   if (!authorized) return null;
+
+  if (error && !data?.division) throw error;
+  if (loading || !data) return <Loading />;
 
   if (!match) {
     toast.error(t('error-match-not-found'));

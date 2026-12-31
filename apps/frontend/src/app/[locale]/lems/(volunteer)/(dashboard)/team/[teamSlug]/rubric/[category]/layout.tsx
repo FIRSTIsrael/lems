@@ -3,10 +3,11 @@
 import { redirect, useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-hot-toast';
-import { useSuspenseQuery } from '@apollo/client/react';
+import Loading from '../../../../../../../loading';
 import { useUser } from '../../../../../components/user-context';
 import { authorizeUserRole } from '../../../../../../lib/role-authorizer';
 import { useEvent } from '../../../../../components/event-context';
+import { usePageData } from '../../../../../hooks/use-page-data';
 import { useTeam } from '../../components/team-context';
 import { GET_TEAM_SESSION_QUERY } from './graphql';
 
@@ -23,21 +24,21 @@ export default function RubricLayout({ children }: RubricLayoutProps) {
 
   const { id } = useTeam();
 
-  const { data, error } = useSuspenseQuery(GET_TEAM_SESSION_QUERY, {
-    variables: { divisionId: currentDivision.id, teamId: id }
+  const { data, loading, error } = usePageData(GET_TEAM_SESSION_QUERY, {
+    divisionId: currentDivision.id,
+    teamId: id
   });
 
-  if (error) {
-    throw new Error(error.message);
-  }
+  const authorized = authorizeUserRole(user, ['judge', 'lead-judge', 'judge-advisor']);
+  if (!authorized) return null;
+
+  if (error && !data?.division) throw error;
+  if (loading || !data) return <Loading />;
 
   const JudgingCategories = new Set(['core-values', 'robot-design', 'innovation-project']);
   if (!category || typeof category !== 'string' || !JudgingCategories.has(category)) {
     throw new Error('Invalid judging category');
   }
-
-  const authorized = authorizeUserRole(user, ['judge', 'lead-judge', 'judge-advisor']);
-  if (!authorized) return null;
 
   const userCategory = user.roleInfo?.['category'];
   if (userCategory && userCategory !== category) {

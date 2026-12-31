@@ -1,6 +1,6 @@
-import { MutationError, MutationErrorCode } from '@lems/types/api/lems';
 import type { Role } from '@lems/types/roles';
 import type { GraphQLContext } from '../../apollo-server';
+import { assertUserDivision, assertUserRole } from '../authorize-resolver';
 
 interface DivisionArgs {
   divisionId: string;
@@ -29,23 +29,8 @@ export function authorizeSubscription<TArgs extends DivisionArgs, TEvents, TReso
   return {
     ...resolver,
     subscribe: (root: unknown, args: TArgs, context: GraphQLContext): TEvents => {
-      if (!context.user) {
-        throw new MutationError(MutationErrorCode.UNAUTHORIZED, 'Authentication required');
-      }
-
-      if (!allowedRoles.has(context.user.role)) {
-        throw new MutationError(
-          MutationErrorCode.FORBIDDEN,
-          'User role is not allowed to access this subscription'
-        );
-      }
-
-      if (!context.user.divisions.includes(args.divisionId)) {
-        throw new MutationError(
-          MutationErrorCode.FORBIDDEN,
-          'User is not assigned to the division'
-        );
-      }
+      assertUserRole(context.user, allowedRoles);
+      assertUserDivision(context.user, args.divisionId);
 
       return resolver.subscribe(root, args);
     }
