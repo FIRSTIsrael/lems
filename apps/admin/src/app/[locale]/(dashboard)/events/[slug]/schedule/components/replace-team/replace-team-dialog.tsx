@@ -54,7 +54,8 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
 
   const request: ReplaceTeamRequest | null = target && {
     outgoingTeamId: team.id,
-    incomingTeamId: target.team.id
+    incomingTeamId: target.team.id,
+    swapDivisionId: target.swapDivisionId
   };
 
   const {
@@ -129,7 +130,7 @@ export const ReplaceTeamDialog: React.FC<ReplaceTeamDialogProps> = ({
               })}
             </Alert>
           ))}
-          {preview?.blockers.length === 0 && !target?.isSwap && (
+          {preview?.blockers.length === 0 && !target?.swapDivisionId && (
             <Alert severity="info">{t('leaves-event', { number: team.number })}</Alert>
           )}
           {(replaceFailed || previewError) && <Alert severity="error">{t('error')}</Alert>}

@@ -67,7 +67,9 @@ export type ScheduleSwapRequest = z.infer<typeof AdminScheduleSwapRequestSchema>
 
 export const AdminReplaceTeamRequestSchema = z.object({
   outgoingTeamId: z.uuid(),
-  incomingTeamId: z.uuid()
+  incomingTeamId: z.uuid(),
+  /** The incoming team's current division when swapping, null when it joins as a new team. */
+  swapDivisionId: z.uuid().nullable()
 });
 
 export type ReplaceTeamRequest = z.infer<typeof AdminReplaceTeamRequestSchema>;

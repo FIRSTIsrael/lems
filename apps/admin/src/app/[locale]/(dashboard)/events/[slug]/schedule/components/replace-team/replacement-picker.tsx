@@ -8,8 +8,8 @@ import { Division, Team, TeamWithDivision } from '@lems/types/api/admin';
 
 export interface ReplacementTarget {
   team: Team;
-  /** Whether the team trades places from another division, rather than joining the event. */
-  isSwap: boolean;
+  /** The team's current division when swapping, null when it joins as a new team. */
+  swapDivisionId: string | null;
 }
 
 interface ReplacementPickerProps {
@@ -38,10 +38,13 @@ export const ReplacementPicker: React.FC<ReplacementPickerProps> = ({
   const options = useMemo<ReplacementTarget[]>(
     () =>
       [
-        ...availableTeams.map(team => ({ team, isSwap: false })),
+        ...availableTeams.map(team => ({ team, swapDivisionId: null })),
         ...registeredTeams
           .filter(team => team.division.id !== division.id)
-          .map(({ division: _division, ...team }) => ({ team, isSwap: true }))
+          .map(({ division: teamDivision, ...team }) => ({
+            team,
+            swapDivisionId: teamDivision.id
+          }))
       ].sort((a, b) => a.team.number - b.team.number),
     [availableTeams, registeredTeams, division.id]
   );

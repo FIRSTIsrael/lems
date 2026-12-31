@@ -8,6 +8,8 @@ export interface TeamTransfer {
   divisionId: string;
   outgoingTeamId: string;
   incomingTeamId: string;
+  /** The incoming team's current division when swapping, null when replacing. */
+  swapDivisionId: string | null;
 }
 
 export interface TeamTransferConflict {
@@ -31,20 +33,10 @@ interface Handover {
   leaves: string | null;
 }
 
-/**
- * A team already in the event trades places with the outgoing team, any other team joins as new.
- * A team in the same division is left to the regular schedule swap, and reported as already in the event.
- */
-const toHandovers = (transfer: TeamTransfer, swapDivisionId: string | null): Handover[] => {
-  const { divisionId, outgoingTeamId, incomingTeamId } = transfer;
-  const isSwap = swapDivisionId !== null && swapDivisionId !== divisionId;
-  const handover = {
-    divisionId,
-    from: outgoingTeamId,
-    to: incomingTeamId,
-    leaves: isSwap ? swapDivisionId : null
-  };
-  if (!isSwap) return [handover];
+const toHandovers = (transfer: TeamTransfer): Handover[] => {
+  const { divisionId, outgoingTeamId, incomingTeamId, swapDivisionId } = transfer;
+  const handover = { divisionId, from: outgoingTeamId, to: incomingTeamId, leaves: swapDivisionId };
+  if (!swapDivisionId) return [handover];
   return [
     handover,
     { divisionId: swapDivisionId, from: incomingTeamId, to: outgoingTeamId, leaves: divisionId }
@@ -74,18 +66,12 @@ export class TeamTransfersRepository {
 
   /** Every reason the transfer is not allowed. An empty list means both teams are eligible. */
   async findConflicts(transfer: TeamTransfer): Promise<TeamTransferConflict[]> {
-    const swapDivisionId = await this.readSwapDivision(this.db, transfer);
-    return this.readConflicts(this.db, toHandovers(transfer, swapDivisionId));
-  }
-
-  /** The incoming team's division in the event, null when it would join as a new team. */
-  async findSwapDivision(transfer: TeamTransfer): Promise<string | null> {
-    return this.readSwapDivision(this.db, transfer);
+    return this.readConflicts(this.db, toHandovers(transfer));
   }
 
   /**
    * Hands the outgoing team's registration, schedule slots and blank forms to the incoming team.
-   * When the incoming team is already in the event, the outgoing team takes its place in return.
+   * When swapping, the outgoing team takes the incoming team's place in return.
    *
    * PostgreSQL changes share one transaction. MongoDB changes run last and are undone if anything
    * fails, since the two databases cannot share a transaction.
@@ -93,13 +79,11 @@ export class TeamTransfersRepository {
    * @throws {TeamTransferConflictError} If either team is not eligible. Nothing is changed.
    */
   async transfer(transfer: TeamTransfer): Promise<void> {
+    const handovers = toHandovers(transfer);
     const movedForms: MovedForms[] = [];
     try {
       await this.db.transaction().execute(async trx => {
-        await this.lockTeams(trx, [transfer.outgoingTeamId, transfer.incomingTeamId]);
-        const swapDivisionId = await this.readSwapDivision(trx, transfer);
-        const handovers = toHandovers(transfer, swapDivisionId);
-        await this.lockSchedules(trx, handovers);
+        await this.lockTeams(trx, handovers);
         const conflicts = await this.readConflicts(trx, handovers);
         if (conflicts.length > 0) throw new TeamTransferConflictError(conflicts);
 
@@ -119,22 +103,6 @@ export class TeamTransfersRepository {
 
   private forms(name: FormCollection) {
     return this.mongo.collection<Rubric | Scoresheet>(name);
-  }
-
-  private async readSwapDivision(
-    db: Kysely<KyselyDatabaseSchema>,
-    { divisionId, incomingTeamId }: TeamTransfer
-  ): Promise<string | null> {
-    const registration = await db
-      .selectFrom('team_divisions')
-      .innerJoin('divisions', 'divisions.id', 'team_divisions.division_id')
-      .select('divisions.id')
-      .where('team_divisions.team_id', '=', incomingTeamId)
-      .where('divisions.event_id', '=', eb =>
-        eb.selectFrom('divisions as d').select('d.event_id').where('d.id', '=', divisionId)
-      )
-      .executeTakeFirst();
-    return registration?.id ?? null;
   }
 
   private async readConflicts(
@@ -258,10 +226,13 @@ export class TeamTransfersRepository {
   }
 
   /**
-   * Holds the teams and their registrations until the transaction ends. Locking the team rows
+   * Holds everything the eligibility checks read until the transaction ends. Locking the team rows
    * first serializes transfers and new registrations that involve the same team.
    */
-  private async lockTeams(trx: Kysely<KyselyDatabaseSchema>, teamIds: string[]) {
+  private async lockTeams(trx: Kysely<KyselyDatabaseSchema>, handovers: Handover[]) {
+    const teamIds = [handovers[0].from, handovers[0].to];
+    const divisionIds = handovers.map(handover => handover.divisionId);
+
     await trx
       .selectFrom('teams')
       .select('id')
@@ -269,20 +240,6 @@ export class TeamTransfersRepository {
       .orderBy('id')
       .forUpdate()
       .execute();
-    await trx
-      .selectFrom('team_divisions')
-      .select('pk')
-      .where('team_id', 'in', teamIds)
-      .orderBy('pk')
-      .forUpdate()
-      .execute();
-  }
-
-  /** Holds the rest of what the eligibility checks read until the transaction ends. */
-  private async lockSchedules(trx: Kysely<KyselyDatabaseSchema>, handovers: Handover[]) {
-    const teamIds = [handovers[0].from, handovers[0].to];
-    const divisionIds = handovers.map(handover => handover.divisionId);
-
     // Loading a match on the field updates its division
     await trx
       .selectFrom('divisions')
@@ -290,6 +247,13 @@ export class TeamTransfersRepository {
       .where('id', 'in', divisionIds)
       .orderBy('pk')
       .forNoKeyUpdate()
+      .execute();
+    await trx
+      .selectFrom('team_divisions')
+      .select('pk')
+      .where('team_id', 'in', teamIds)
+      .orderBy('pk')
+      .forUpdate()
       .execute();
     await trx
       .selectFrom('judging_sessions')
