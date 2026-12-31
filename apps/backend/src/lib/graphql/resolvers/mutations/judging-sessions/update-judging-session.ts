@@ -25,7 +25,7 @@ interface JudgingSessionUpdatedEvent {
  *
  * Validation checks:
  * 1. User is authenticated
- * 2. User has judging-head-queuer, head-judge, or judge role
+ * 2. User has judging-head-queuer role
  * 3. User is assigned to the division
  * 4. Session exists and is in the division
  */
@@ -41,15 +41,11 @@ export const updateJudgingSessionResolver: GraphQLFieldResolver<
       throw new MutationError(MutationErrorCode.UNAUTHORIZED, 'Authentication required');
     }
 
-    // Check 2: User must have judging-head-queuer, head-judge, or judge role
-    if (
-      context.user.role !== 'judging-head-queuer' &&
-      context.user.role !== 'head-judge' &&
-      context.user.role !== 'judge'
-    ) {
+    // Check 2: User must have judging-head-queuer role
+    if (context.user.role !== 'judging-head-queuer') {
       throw new MutationError(
         MutationErrorCode.FORBIDDEN,
-        'User must have judging-head-queuer, head-judge, or judge role'
+        'User must have judging-head-queuer role'
       );
     }
 
