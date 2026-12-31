@@ -1,7 +1,9 @@
 import { ConstValueNode, GraphQLScalarType, Kind } from 'graphql';
+import { ROLES } from '@lems/types/roles';
 import db from '../../database';
 import { eventResolvers, type EventGraphQL } from './events/resolver';
-import { divisionResolver } from './divisions/resolver';
+import { divisionResolver, type DivisionGraphQL } from './divisions/resolver';
+import { authorizeDivisionResolver, authorizeResolver } from './authorize-resolver';
 import { isFullySetUpResolver } from './events/is-fully-set-up';
 import { futureEditionResolver } from './events/future-edition';
 import { eventDivisionsResolver } from './events/event-divisions';
@@ -96,6 +98,16 @@ const JSONScalar = new GraphQLScalarType({
   coerceInputLiteral: parseJsonLiteral
 });
 
+/**
+ * GraphQL resolvers
+ *
+ * Query, Event, Volunteer and the unguarded Division fields are public, since the homepage and the login page
+ * use them before the user is signed in. Every other field must be guarded, listing the roles whose pages use it:
+ * - Fields of Division use `authorizeDivisionResolver`, which also checks that the user is assigned to the division.
+ * - Fields nested under them use `authorizeResolver`.
+ *
+ * All roles can open all reports, so fields used by a report allow all roles.
+ */
 export const resolvers = {
   JSON: JSONScalar,
   Query: {
@@ -120,79 +132,119 @@ export const resolvers = {
     volunteers: volunteersResolver
   },
   Division: {
+    // The login page uses the tables and rooms before the user is signed in
     tables: divisionTablesResolver,
     rooms: divisionRoomsResolver,
-    teams: divisionTeamsResolver,
-    judging: divisionJudgingResolver,
-    field: divisionFieldResolver,
-    agenda: divisionAgendaResolver,
-    practiceTables: divisionPracticeTablesResolver
+    pitMapUrl: authorizeDivisionResolver(ROLES, (division: DivisionGraphQL) => division.pitMapUrl),
+    awardsAssigned: authorizeDivisionResolver(
+      ['mc', 'scorekeeper', 'audience-display'],
+      (division: DivisionGraphQL) => division.awardsAssigned
+    ),
+    teams: authorizeDivisionResolver(ROLES, divisionTeamsResolver),
+    judging: authorizeDivisionResolver(ROLES, divisionJudgingResolver),
+    field: authorizeDivisionResolver(ROLES, divisionFieldResolver),
+    agenda: authorizeDivisionResolver(ROLES, divisionAgendaResolver),
+    practiceTables: authorizeDivisionResolver(ROLES, divisionPracticeTablesResolver)
   },
   PracticeTables: {
-    config: practiceTablesConfigResolver,
-    schedule: practiceTablesScheduleResolver
+    config: authorizeResolver(ROLES, practiceTablesConfigResolver),
+    schedule: authorizeResolver(ROLES, practiceTablesScheduleResolver)
   },
   Judging: {
-    sessions: judgingSessionsResolver,
-    rooms: judgingRoomsResolver,
-    sessionLength: judgingSessionLengthResolver,
-    advancementPercentage: judgingAdvancementPercentageResolver,
-    openRubricsDuringSession: judgingOpenRubricsDuringSessionResolver,
-    zeroGpForNoShows: judgingZeroGpForNoShowsResolver,
-    rubrics: judgingRubricsResolver,
-    deliberation: judgingDeliberationResolver,
-    finalDeliberation: judgingFinalDeliberationResolver,
-    awards: judgingAwardsResolver
+    sessions: authorizeResolver(ROLES, judgingSessionsResolver),
+    rooms: authorizeResolver(['judge'], judgingRoomsResolver),
+    sessionLength: authorizeResolver(ROLES, judgingSessionLengthResolver),
+    advancementPercentage: authorizeResolver(
+      ['mc', 'judge-advisor'],
+      judgingAdvancementPercentageResolver
+    ),
+    openRubricsDuringSession: authorizeResolver(
+      ['judge', 'lead-judge', 'judge-advisor'],
+      judgingOpenRubricsDuringSessionResolver
+    ),
+    zeroGpForNoShows: authorizeResolver(
+      ['lead-judge', 'judge-advisor'],
+      judgingZeroGpForNoShowsResolver
+    ),
+    rubrics: authorizeResolver(['judge', 'lead-judge', 'judge-advisor'], judgingRubricsResolver),
+    deliberation: authorizeResolver(['lead-judge', 'judge-advisor'], judgingDeliberationResolver),
+    finalDeliberation: authorizeResolver(['judge-advisor'], judgingFinalDeliberationResolver),
+    awards: authorizeResolver(ROLES, judgingAwardsResolver)
   },
   Award: {
-    winner: awardWinnerResolver
+    winner: authorizeResolver(
+      ['judge-advisor', 'mc', 'scorekeeper', 'audience-display'],
+      awardWinnerResolver
+    )
   },
   Field: {
-    audienceDisplay: audienceDisplayResolver,
-    matches: matchesResolver,
-    matchLength: matchLengthResolver,
-    currentStage: currentStageResolver,
-    rankingRoundCount: rankingRoundCountResolver,
-    scoresheets: fieldScoresheetsResolver
+    audienceDisplay: authorizeResolver(
+      ['scorekeeper', 'audience-display'],
+      audienceDisplayResolver
+    ),
+    matches: authorizeResolver(ROLES, matchesResolver),
+    matchLength: authorizeResolver(ROLES, matchLengthResolver),
+    currentStage: authorizeResolver(ROLES, currentStageResolver),
+    rankingRoundCount: authorizeResolver(ROLES, rankingRoundCountResolver),
+    scoresheets: authorizeResolver(
+      ['referee', 'head-referee', 'audience-display'],
+      fieldScoresheetsResolver
+    )
   },
   Match: {
-    participants: matchParticipantsResolver
+    participants: authorizeResolver(ROLES, matchParticipantsResolver)
   },
   MatchParticipant: {
-    team: matchParticipantTeamResolver,
-    table: matchParticipantTableResolver,
-    scoresheet: matchParticipantScoresheetResolver
+    team: authorizeResolver(ROLES, matchParticipantTeamResolver),
+    table: authorizeResolver(ROLES, matchParticipantTableResolver),
+    scoresheet: authorizeResolver(['referee'], matchParticipantScoresheetResolver)
   },
   JudgingSession: {
-    room: judgingSessionRoomResolver,
-    team: judgingSessionTeamResolver,
-    rubrics: sessionRubricsResolver
+    room: authorizeResolver(ROLES, judgingSessionRoomResolver),
+    team: authorizeResolver(ROLES, judgingSessionTeamResolver),
+    rubrics: authorizeResolver(['judge', 'lead-judge', 'judge-advisor'], sessionRubricsResolver)
   },
   Team: {
-    arrived: teamArrivalResolver,
-    profileDocumentUrl: teamProfileDocumentUrlResolver,
-    rubrics: teamRubricsResolver,
-    judgingSession: teamJudgingSessionResolver,
-    scoresheets: teamScoresheetsResolver,
-    disqualified: teamDisqualifiedResolver
+    arrived: authorizeResolver(ROLES, teamArrivalResolver),
+    profileDocumentUrl: authorizeResolver(
+      ['judge', 'lead-judge', 'judge-advisor'],
+      teamProfileDocumentUrlResolver
+    ),
+    rubrics: authorizeResolver(['lead-judge', 'judge-advisor'], teamRubricsResolver),
+    judgingSession: authorizeResolver(['lead-judge', 'judge-advisor'], teamJudgingSessionResolver),
+    scoresheets: authorizeResolver(ROLES, teamScoresheetsResolver),
+    disqualified: authorizeResolver(['lead-judge', 'judge-advisor'], teamDisqualifiedResolver)
   },
   Rubric: {
-    ...rubricResolvers,
-    team: rubricTeamResolver,
-    data: rubricDataResolver
+    id: authorizeResolver(['judge', 'lead-judge', 'judge-advisor'], rubricResolvers.id),
+    category: authorizeResolver(['judge', 'lead-judge', 'judge-advisor'], rubricResolvers.category),
+    status: authorizeResolver(['judge', 'lead-judge', 'judge-advisor'], rubricResolvers.status),
+    // Not used by any page
+    team: authorizeResolver([], rubricTeamResolver),
+    data: authorizeResolver(['judge', 'lead-judge', 'judge-advisor'], rubricDataResolver)
   },
   Scoresheet: {
-    ...scoresheetResolvers,
-    team: scoresheetTeamResolver,
-    data: scoresheetDataResolver,
-    table: scoresheetTableResolver
+    id: authorizeResolver(ROLES, scoresheetResolvers.id),
+    slug: authorizeResolver(
+      ['referee', 'head-referee', 'lead-judge', 'judge-advisor'],
+      scoresheetResolvers.slug
+    ),
+    status: authorizeResolver(ROLES, scoresheetResolvers.status),
+    stage: authorizeResolver(ROLES, scoresheetResolvers.stage),
+    isNoShow: authorizeResolver(['lead-judge', 'judge-advisor'], scoresheetResolvers.isNoShow),
+    team: authorizeResolver(
+      ['referee', 'head-referee', 'audience-display'],
+      scoresheetTeamResolver
+    ),
+    data: authorizeResolver(ROLES, scoresheetDataResolver),
+    table: authorizeResolver(['referee', 'head-referee'], scoresheetTableResolver)
   },
   Volunteer: {
     divisions: volunteerDivisionsResolver
   },
   RoleInfo: RoleInfoResolver,
   PracticeTableSlot: {
-    team: practiceTableAssignmentTeamResolver
+    team: authorizeResolver(ROLES, practiceTableAssignmentTeamResolver)
   },
   RubricUpdatedEvent: RubricUpdatedEventResolver,
   ScoresheetUpdatedEvent: ScoresheetUpdatedEventResolver,

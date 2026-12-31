@@ -5,6 +5,7 @@ import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { DirectionalIcon } from '@lems/localization';
+import { Flag } from '@lems/shared/components/flag';
 import type { Team } from '@lems/types/api/portal';
 import { Link } from '../../../../i18n/navigation';
 import { Highlight } from '../../components/search/highlight';
@@ -90,12 +91,19 @@ export function TeamCard({ team, term, sharedEvent, country, countryMatch }: Tea
           secondary={
             <>
               <bdi>{highlight(team.city)}</bdi>
-              {team.city && country && ', '}
-              {country && (
-                <bdi>{countryMatch ? <Highlight text={country} term={country} /> : country}</bdi>
-              )}
-              {(team.city || country) && team.affiliation && ' · '}
+              {team.city && team.affiliation && ' · '}
               <bdi>{highlight(team.affiliation)}</bdi>
+              {team.region && (
+                <>
+                  {(team.city || team.affiliation) && ' · '}
+                  <Box
+                    component={countryMatch ? 'mark' : 'span'}
+                    sx={{ bgcolor: countryMatch ? 'action.selected' : undefined, px: 0.25 }}
+                  >
+                    <Flag region={team.region} size={16} style={{ verticalAlign: 'middle' }} />
+                  </Box>
+                </>
+              )}
             </>
           }
         />
