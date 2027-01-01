@@ -1,8 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, useTheme } from '@mui/material';
 import { clockFormat, shortDateFormat } from '../../../../../../../../lib/date-format';
 import { colors } from '../../../../../../../../lib/tokens';
 import type { Activity } from '../../../../../../../../lib/team-day-plan';
+import { rowColor } from '../../../../components/schedule/schedule-table';
 import { ActivityName, ActivityLocation } from './activity-labels';
 import { activityEnd } from './team-activity';
 
@@ -20,13 +21,14 @@ export function ActivityList({
   delayed?: Activity;
 }) {
   const locale = useLocale();
+  const { direction } = useTheme();
   const t = useTranslations('teamDay');
   const tSchedule = useTranslations('eventSchedule');
   const time = clockFormat(locale, clock.timezone);
   const date = shortDateFormat(locale, clock.timezone);
   return (
     <Box component="ul" sx={{ p: 0, m: 0, listStyle: 'none' }}>
-      {entries.map(entry => {
+      {entries.map((entry, index) => {
         const end = activityEnd(entry);
         return (
           <Box
@@ -41,7 +43,9 @@ export function ActivityList({
               },
               alignItems: 'baseline',
               gap: { xs: 1, sm: 2 },
-              py: 1.75,
+              px: 1,
+              py: 1.5,
+              bgcolor: rowColor(index),
               borderBottom: 1,
               borderColor: 'divider',
               overflowWrap: 'anywhere',
@@ -49,8 +53,7 @@ export function ActivityList({
               '&[aria-current="step"]': {
                 bgcolor: colors.homeIntro,
                 fontWeight: 700,
-                mx: -1,
-                px: 1
+                boxShadow: `inset ${direction === 'rtl' ? -4 : 4}px 0 ${colors.blue}`
               }
             }}
           >

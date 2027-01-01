@@ -255,7 +255,8 @@
     "copyFailed": "Copy the link from the address bar",
     "profile": "Team profile",
     "timezone": "Times are local to the event",
-    "noMatches": "No matches are scheduled for this team yet"
+    "noMatches": "No matches are scheduled for this team yet",
+    "eventRank": "Rank"
   },
   "profile": {
     "today": "Today",
@@ -328,36 +329,25 @@
     }
   },
   "eventPage": {
-    "find": "Filter by team at this event",
-    "clearTeam": "Clear team selection",
     "partial": "Some teams could not be loaded.",
-    "notFound": "No matching team at this event.",
-    "empty": "No teams are listed yet.",
     "division": "Division",
     "allDivisions": "All divisions",
-    "resume": "Back to team",
-    "day": "Team schedule",
     "navigation": "More at this event",
-    "schedule": "Full schedule",
     "teams": "Teams",
     "results": "Results",
-    "awards": "Awards",
     "pitMap": "Pit Map",
-    "openPitMap": "Open full size"
+    "openPitMap": "Open full size",
+    "schedule": "Schedule"
   },
   "eventSchedule": {
-    "title": "Full schedule",
     "judgingRound": "Judging round {round}",
     "practiceRound": "Practice round {round}",
     "rankingRound": "Ranking round {round}",
     "matchNumbers": "{count, plural, one {Match} other {Matches}}",
-    "field": "Robot Game",
-    "judging": "Judging",
-    "practice": "Practice tables",
+    "field": "Match schedule",
+    "judging": "Judging schedule",
+    "practice": "Practice table schedule",
     "agenda": "Event agenda",
-    "match": "Match {number} · Round {round}",
-    "practiceMatch": "Practice match {number} · Round {round}",
-    "sharedTable": "Shared table",
     "time": "Time",
     "table": "Table",
     "room": "Room",
@@ -366,13 +356,21 @@
     "unassigned": "No team assigned",
     "until": "Until {time}",
     "earlier": "Earlier times",
-    "empty": "No activities to show.",
     "failed": "Could not load the schedule.",
     "partial": "Part of the schedule could not be loaded.",
     "stale": "Part of the schedule couldn’t be refreshed. Showing the latest available information.",
     "loading": "Loading schedule",
     "retry": "Try again",
-    "unpublished": "The schedule hasn’t been published yet."
+    "unpublished": "The schedule hasn’t been published yet.",
+    "matchNumber": "Match {number}",
+    "scrollHint": "Scroll sideways to see all columns",
+    "tabs": {
+      "label": "Schedule",
+      "agenda": "Agenda",
+      "field": "Matches",
+      "judging": "Judging",
+      "practice": "Practice"
+    }
   },
   "eventResults": {
     "scoreboard": "Scoreboard",
@@ -387,11 +385,11 @@
     "details": "Round scores for team {team}",
     "missing": "No score",
     "emptyScores": "No scores yet.",
-    "noTeamAwards": "No awards listed for this team.",
     "emptyAwards": "No awards have been published yet.",
     "unknownTeam": "Team details unavailable",
     "scoreError": "Couldn’t load the scores.",
     "awardError": "Couldn’t load the awards.",
-    "stale": "Couldn’t refresh. Showing the last available data."
+    "stale": "Couldn’t refresh. Showing the last available data.",
+    "title": "Results"
   }
 }

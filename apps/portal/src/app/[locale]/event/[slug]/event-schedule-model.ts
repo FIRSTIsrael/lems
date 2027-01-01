@@ -10,16 +10,16 @@ import {
   isTimeSlotBlocked
 } from '@lems/shared/utils/practice-tables';
 import {
-  groupParticipantsByPair,
+  getPairStartIds,
+  orderTablesByPair,
   TABLE_SIDES,
   type TableSide
 } from '@lems/shared/utils/table-pairs';
 
-export const scheduleFilters = ['agenda', 'field', 'judging', 'practice', 'all'] as const;
+export const scheduleFilters = ['agenda', 'field', 'judging', 'practice'] as const;
 export type ScheduleFilter = (typeof scheduleFilters)[number];
-export type ScheduleKind = Exclude<ScheduleFilter, 'all'>;
 type Division = Pick<EventDetailsDivision, 'name' | 'id' | 'futureEdition'>;
-type ScheduledTeam = Pick<Team, 'number' | 'name' | 'slug'> & { logoUrl?: string | null };
+export type ScheduledTeam = Pick<Team, 'number' | 'name' | 'slug'> & { logoUrl?: string | null };
 export type Place = { id: string; name: string; team: ScheduledTeam | null };
 
 export interface PracticeTables {
@@ -44,7 +44,7 @@ export interface ScheduleSource {
   judging?: JudgingSession[];
   practice?: PracticeTables | null;
   agenda?: AgendaEvent[];
-  failed?: ScheduleKind[];
+  failed?: ScheduleFilter[];
 }
 
 type RoundEntry = {
@@ -55,11 +55,11 @@ type RoundEntry = {
   matches?: number[];
 };
 
+export type AgendaEntry =
+  RoundEntry | { kind: 'agenda'; item: AgendaEvent; divisions: Division[]; end: number };
+
 export type ScheduleEntry =
-  | RoundEntry
-  | { kind: 'agenda'; item: AgendaEvent; divisions: Division[]; end: number }
-  | { kind: 'field'; match: RobotGameMatch; division: Division; pairs: Place[][] }
-  | { kind: 'judging'; division: Division; rooms: Place[] }
+  | AgendaEntry
   | { kind: 'practice'; division: Division; end: number; pairs: Place[][]; blocked?: string };
 
 export type Slot = { time: number; entries: ScheduleEntry[] };
@@ -105,18 +105,67 @@ function addRounds(source: ScheduleSource, at: (time: number) => Slot, day: Intl
   }
 }
 
-export function showsActivity(filter: ScheduleFilter, kind: ScheduleKind, selectedTeam?: string) {
-  // The general timeline includes Robot Game practice matches. Table bookings belong
-  // in the practice tab and in the selected team's schedule.
-  if (filter === 'all') return kind !== 'practice' || !!selectedTeam;
+export function showsActivity(filter: ScheduleFilter, kind: ScheduleFilter) {
   return filter === kind || (filter === 'agenda' && (kind === 'judging' || kind === 'field'));
+}
+
+export interface AssignmentRow {
+  id: string;
+  time: number;
+  match?: RobotGameMatch;
+  teams: Map<string, ScheduledTeam | null>;
+}
+
+export interface AssignmentGrid {
+  division: Division;
+  columns: { id: string; name: string; startsPair: boolean }[];
+  rows: AssignmentRow[];
+}
+
+export function judgingGrid({ division, judging = [] }: ScheduleSource): AssignmentGrid {
+  const rooms = new Map(judging.map(({ room }) => [room.id, room]));
+  const rows = new Map<number, AssignmentRow>();
+  for (const { scheduledTime, room, team } of judging) {
+    const time = new Date(scheduledTime).getTime();
+    const row = rows.get(time) ?? { id: `${division.id}-${time}`, time, teams: new Map() };
+    row.teams.set(room.id, team);
+    rows.set(time, row);
+  }
+  return {
+    division,
+    columns: [...rooms.values()]
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+      .map(room => ({ ...room, startsPair: false })),
+    rows: [...rows.values()].sort((a, b) => a.time - b.time)
+  };
+}
+
+export function fieldGrid({ division, field = [] }: ScheduleSource): AssignmentGrid {
+  const matches = field.filter(match => match.stage !== 'TEST');
+  const tables = orderTablesByPair([
+    ...new Map(
+      matches.flatMap(match => match.participants.map(({ table }) => [table.id, table] as const))
+    ).values()
+  ]);
+  const pairStarts = division.futureEdition ? getPairStartIds(tables) : undefined;
+  return {
+    division,
+    columns: tables.map(({ id, name }) => ({ id, name, startsPair: !!pairStarts?.has(id) })),
+    rows: matches
+      .map(match => ({
+        id: match.id,
+        time: new Date(match.scheduledTime).getTime(),
+        match,
+        teams: new Map(match.participants.map(({ table, team }) => [table.id, team]))
+      }))
+      .sort((a, b) => a.time - b.time || a.match.number - b.match.number)
+  };
 }
 
 function practiceSlots(
   division: Division,
   { config, assignments }: PracticeTables,
-  at: (time: number) => Slot,
-  selectedTeam?: string
+  at: (time: number) => Slot
 ) {
   const { startTime, endTime, slotDurationMinutes, tableCount, blockedTimeSlots } = config;
   if (slotDurationMinutes <= 0 || !tableCount) return;
@@ -136,12 +185,9 @@ function practiceSlots(
     previousBlock = block;
     const pairs = block
       ? []
-      : tables
-          .map(sides =>
-            sides.map(({ name, id }) => ({ id, name, team: teams.get(`${time}:${id}`) ?? null }))
-          )
-          .filter(pair => !selectedTeam || pair.some(place => place.team?.slug === selectedTeam));
-    if (selectedTeam && !pairs.length) continue;
+      : tables.map(sides =>
+          sides.map(({ name, id }) => ({ id, name, team: teams.get(`${time}:${id}`) ?? null }))
+        );
     at(time).entries.push({
       kind: 'practice',
       division,
@@ -156,9 +202,8 @@ function practiceSlots(
 
 export function scheduleSlots(
   sources: ScheduleSource[],
-  filter: ScheduleFilter,
-  timezone: string,
-  selectedTeam?: string
+  filter: 'agenda' | 'practice',
+  timezone: string
 ) {
   const slots = new Map<number, Slot>();
   const at = (time: number): Slot => {
@@ -169,95 +214,60 @@ export function scheduleSlots(
     }
     return slot;
   };
-  const agendaDay =
-    filter === 'agenda' && !selectedTeam
-      ? new Intl.DateTimeFormat('sv-SE', { timeZone: timezone })
-      : null;
-  const show = (kind: ScheduleKind) =>
-    agendaDay ? kind === 'agenda' : showsActivity(filter, kind, selectedTeam);
+  const day = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone });
   for (const source of sources) {
-    const { division, agenda, field, judging, practice } = source;
-    if (show('agenda'))
-      for (const item of agenda ?? []) {
-        const time = new Date(item.startTime).getTime();
-        const entries = at(time).entries;
-        const common = entries.find(
-          entry =>
-            entry.kind === 'agenda' &&
-            entry.item.title === item.title &&
-            entry.item.duration === item.duration &&
-            entry.item.location === item.location
-        );
-        if (common?.kind === 'agenda') {
-          if (!common.divisions.includes(division)) common.divisions.push(division);
-        } else
-          entries.push({
-            kind: 'agenda',
-            item,
-            divisions: [division],
-            end: time + item.duration * 1000
-          });
-      }
-    if (agendaDay) addRounds(source, at, agendaDay);
-    if (show('field'))
-      for (const match of field ?? []) {
-        if (match.stage === 'TEST') continue;
-        const pairs = groupParticipantsByPair(
-          match.participants,
-          match.participants.map(p => p.table)
-        ).map(group =>
-          group.sides.map(({ table, participant }) => ({
-            id: table.id,
-            name: table.name,
-            team: participant?.team ?? null
-          }))
-        );
-        // Staggered matches can include placeholders for every table in the division.
-        // Keep both sides of a used pair and show all tables if assignments are pending.
-        const activePairs = pairs.filter(pair =>
-          pair.some(place =>
-            selectedTeam ? place.team?.slug === selectedTeam : place.team !== null
-          )
-        );
-        if (selectedTeam && !activePairs.length) continue;
-        at(new Date(match.scheduledTime).getTime()).entries.push({
-          kind: 'field',
-          division,
-          match,
-          pairs: activePairs.length ? activePairs : pairs
+    const { division, agenda, practice } = source;
+    if (filter === 'practice') {
+      if (practice) practiceSlots(division, practice, at);
+      continue;
+    }
+    for (const item of agenda ?? []) {
+      const time = new Date(item.startTime).getTime();
+      const entries = at(time).entries;
+      const common = entries.find(
+        entry =>
+          entry.kind === 'agenda' &&
+          entry.item.title === item.title &&
+          entry.item.duration === item.duration &&
+          entry.item.location === item.location
+      );
+      if (common?.kind === 'agenda') {
+        if (!common.divisions.includes(division)) common.divisions.push(division);
+      } else
+        entries.push({
+          kind: 'agenda',
+          item,
+          divisions: [division],
+          end: time + item.duration * 1000
         });
-      }
-    if (show('judging'))
-      for (const session of judging ?? []) {
-        if (selectedTeam && session.team?.slug !== selectedTeam) continue;
-        const entries = at(new Date(session.scheduledTime).getTime()).entries;
-        const group = entries.find(
-          entry => entry.kind === 'judging' && entry.division === division
-        );
-        const room = { ...session.room, team: session.team };
-        if (group?.kind === 'judging') group.rooms.push(room);
-        else entries.push({ kind: 'judging', division, rooms: [room] });
-      }
-    if (show('practice') && practice) practiceSlots(division, practice, at, selectedTeam);
+    }
+    addRounds(source, at, day);
   }
   return [...slots.values()].sort((a, b) => a.time - b.time);
 }
 
-export function collapsedSchedule(slots: Slot[], filter: ScheduleFilter, now: number) {
-  if (filter === 'practice') {
-    // Concurrent divisions can share a start time but have different slot lengths.
-    let hiddenCount = 0;
-    const remaining = slots.flatMap(slot => {
-      const entries = slot.entries.filter(entry => entry.kind === 'practice' && entry.end > now);
-      if (entries.length < slot.entries.length) hiddenCount++;
-      return entries.length ? [{ ...slot, entries }] : [];
-    });
-    return remaining.length ? { hiddenCount, remaining } : { hiddenCount: 0, remaining: slots };
-  }
-  // A scheduled start alone doesn't establish match status. Keep the preceding time visible.
-  const firstUpcoming = slots.findIndex(
-    slot => slot.time >= now || slot.entries.some(e => 'end' in e && e.end > now)
+export function collapsedPractice(slots: Slot[], now: number) {
+  // Concurrent divisions can share a start time but have different slot lengths.
+  let hiddenCount = 0;
+  const remaining = slots.flatMap(slot => {
+    const entries = slot.entries.filter(entry => entry.kind === 'practice' && entry.end > now);
+    if (entries.length < slot.entries.length) hiddenCount++;
+    return entries.length ? [{ ...slot, entries }] : [];
+  });
+  return remaining.length ? { hiddenCount, remaining } : { hiddenCount: 0, remaining: slots };
+}
+
+export function collapsedMatches(grids: AssignmentGrid[], now: number) {
+  const times = [...new Set(grids.flatMap(grid => grid.rows.map(row => row.time)))].sort(
+    (a, b) => a - b
   );
-  const hiddenCount = filter !== 'agenda' && firstUpcoming > 3 ? firstUpcoming - 1 : 0;
-  return { hiddenCount, remaining: slots.slice(hiddenCount) };
+  // A scheduled start alone doesn't establish match status. Keep the preceding time visible.
+  const upcoming = times.findIndex(time => time >= now);
+  const start = upcoming > 3 ? times[upcoming - 1] : -Infinity;
+  const remaining = grids.map(grid => ({
+    ...grid,
+    rows: grid.rows.filter(row => row.time >= start)
+  }));
+  const count = (items: AssignmentGrid[]) => items.reduce((sum, { rows }) => sum + rows.length, 0);
+  return { hiddenCount: count(grids) - count(remaining), remaining };
 }

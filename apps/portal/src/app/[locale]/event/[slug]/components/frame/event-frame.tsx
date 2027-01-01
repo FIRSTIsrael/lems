@@ -2,13 +2,12 @@
 
 import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Box, Button, Container, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import CalendarTodayOutlined from '@mui/icons-material/CalendarTodayOutlined';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
-import Close from '@mui/icons-material/Close';
 import { DirectionalIcon } from '@lems/localization';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
 import { Link } from '../../../../../../i18n/navigation';
@@ -17,12 +16,9 @@ import { type EventView, type Registration } from '../../event-view';
 import { Feedback } from '../../../../components/feedback';
 import { PortalFooter } from '../../../../components/layout/portal-footer';
 import { CopyLink } from '../../../../components/copy-link';
-import { TeamIdentity } from '../../../../components/team-identity';
-import { teamHref } from '../../../../../../lib/links';
 import { contentHeight } from '../../../../../../lib/tokens';
 import { EventRoster } from './event-roster';
 import { EventNavigation } from './event-navigation';
-import { EventFinder } from './event-finder';
 
 export interface EventFrameProps {
   event: EventDetails;
@@ -33,12 +29,9 @@ export interface EventFrameProps {
   loading: boolean;
   partial: boolean;
   stale: boolean;
-  recent?: string;
-  onForget: () => void;
   onRetry: () => void;
   query: string;
   onQueryChange: (query: string) => void;
-  onSelect: (item: Registration) => void;
   onViewChange: (view: EventView) => void;
   renderLocation: (close: () => void) => ReactNode;
   children?: ReactNode;
@@ -53,12 +46,9 @@ export function EventFrame({
   loading,
   partial,
   stale,
-  recent,
-  onForget,
   onRetry,
   query,
   onQueryChange,
-  onSelect,
   onViewChange,
   renderLocation,
   children
@@ -77,26 +67,18 @@ export function EventFrame({
   const scopedRoster = view.division
     ? roster.filter(item => item.division.id === view.division)
     : roster;
-  const visibleTeams = view.team
-    ? scopedRoster.filter(item => item.team.slug === view.team)
-    : scopedRoster;
-  const shortcut = view.team
-    ? visibleTeams[0]
-    : status === 'active' && scopedRoster.find(item => item.team.slug === recent);
-  const unresolvedTeam = !!view.team && !visibleTeams.length;
-  const rosterUnavailable = partial && !visibleTeams.length;
-  const clearTeam = () => onViewChange({ ...view, team: undefined });
+  const rosterUnavailable = partial && !scopedRoster.length;
 
   function renderSection() {
-    // Other sections can load independently unless a shared link needs its team resolved first.
-    if (view.section !== 'teams' && !unresolvedTeam) return children;
+    if (view.section !== 'teams') return children;
     if (loading) return <Feedback kind="loading" message={ui('teams.loading')} />;
     if (rosterUnavailable) return null;
     return (
       <EventRoster
         slug={event.slug}
-        items={visibleTeams}
-        selectedTeam={view.team}
+        items={scopedRoster}
+        query={query}
+        onQueryChange={onQueryChange}
         showDivision={showDivision}
         divisionName={event.divisions.find(d => d.id === view.division)?.name}
       />
@@ -214,53 +196,6 @@ export function EventFrame({
                 </Button>
               )}
             </Stack>
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <EventFinder
-              roster={scopedRoster}
-              loading={loading}
-              partial={partial}
-              showDivision={showDivision}
-              query={query}
-              onQueryChange={onQueryChange}
-              onSelect={onSelect}
-            />
-            {unresolvedTeam && !loading && (
-              <Button startIcon={<Close />} onClick={clearTeam}>
-                {t('clearTeam')}
-              </Button>
-            )}
-            {shortcut && (
-              <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, mt: 0.5 }}>
-                <Box
-                  component={Link}
-                  href={teamHref(shortcut.team.slug, event)}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 1,
-                    color: 'inherit',
-                    fontSize: '0.9375rem',
-                    minHeight: 44,
-                    textDecoration: 'none',
-                    '&:hover': { textDecoration: 'underline' }
-                  }}
-                >
-                  <TeamIdentity team={shortcut.team} size="small" />
-                  <Box component="span" sx={{ color: 'primary.main' }}>
-                    {t(view.team ? 'day' : 'resume')}
-                  </Box>
-                </Box>
-                <IconButton
-                  aria-label={view.team ? t('clearTeam') : ui('index.home.forget')}
-                  onClick={view.team ? clearTeam : onForget}
-                  sx={{ width: 44, height: 44 }}
-                >
-                  <Close fontSize="small" />
-                </IconButton>
-              </Stack>
-            )}
           </Box>
         </Box>
         {map && showLocation && <Box sx={{ mt: 2 }}>{renderLocation(() => setMap(false))}</Box>}

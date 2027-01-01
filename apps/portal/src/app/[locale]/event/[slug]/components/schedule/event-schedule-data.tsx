@@ -5,7 +5,6 @@ import type { EventDetails, EventDetailsDivision } from '@lems/types/api/portal'
 import {
   showsActivity,
   type ScheduleFilter,
-  type ScheduleKind,
   type ScheduleSource
 } from '../../event-schedule-model';
 import { useDivisionData } from '../use-division-data';
@@ -15,23 +14,19 @@ interface Props {
   event: EventDetails;
   divisions: EventDetailsDivision[];
   filter: ScheduleFilter;
+  onFilterChange: (filter: ScheduleFilter) => void;
   earlier: boolean;
   onEarlierChange: (value: boolean) => void;
   divisionName?: string;
-  selectedTeam?: string;
 }
 
 // Share the same activity cache across filters, including the rounds shown in the agenda.
-function useScheduleActivity<K extends ScheduleKind>(
-  { divisions, filter, selectedTeam }: Props,
+function useScheduleActivity<K extends ScheduleFilter>(
+  { divisions, filter }: Props,
   kind: K,
   path: string
 ) {
-  const activity = useDivisionData<ScheduleSource[K]>(
-    divisions,
-    path,
-    showsActivity(filter, kind, selectedTeam)
-  );
+  const activity = useDivisionData<ScheduleSource[K]>(divisions, path, showsActivity(filter, kind));
   return { kind, ...activity };
 }
 

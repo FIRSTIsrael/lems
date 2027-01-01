@@ -99,7 +99,13 @@ export function TeamDayPrint({
             <div>
               <strong>{t('schedule')}</strong>
               <div>
-                <bdi>{event.name}</bdi> · {divisionLabel} <bdi>{division.name}</bdi>
+                <bdi>{event.name}</bdi>
+                {event.divisionCount > 1 && (
+                  <>
+                    {' · '}
+                    {divisionLabel} <bdi>{division.name}</bdi>
+                  </>
+                )}
               </div>
               <div>{date}</div>
             </div>
@@ -132,7 +138,8 @@ export function TeamDayPrint({
               </span>
               {!practice && performance.robotGameRank != null && (
                 <span>
-                  {t('rank')} <strong>{performance.robotGameRank}</strong>
+                  {t(event.divisionCount > 1 ? 'rank' : 'eventRank')}{' '}
+                  <strong>{performance.robotGameRank}</strong>
                 </span>
               )}
               {performance.scores.map((value, index) => {

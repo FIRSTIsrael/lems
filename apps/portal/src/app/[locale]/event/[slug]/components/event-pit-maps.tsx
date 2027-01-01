@@ -3,7 +3,13 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import OpenInNew from '@mui/icons-material/OpenInNew';
 import type { EventDetailsDivision } from '@lems/types/api/portal';
 
-export function EventPitMaps({ divisions }: { divisions: EventDetailsDivision[] }) {
+export function EventPitMaps({
+  divisions,
+  showNames
+}: {
+  divisions: EventDetailsDivision[];
+  showNames: boolean;
+}) {
   const t = useTranslations('eventPage');
 
   return (
@@ -13,13 +19,16 @@ export function EventPitMaps({ divisions }: { divisions: EventDetailsDivision[] 
         ({ id, name, pitMapUrl }) =>
           pitMapUrl && (
             <Box key={id}>
-              <Stack
-                direction="row"
-                sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 1 }}
-              >
-                <Typography variant="h5" component="h3" sx={{ overflowWrap: 'anywhere' }}>
-                  <bdi>{name}</bdi>
-                </Typography>
+              <Stack direction="row" sx={{ alignItems: 'center', gap: 2, mb: 1 }}>
+                {showNames && (
+                  <Typography
+                    variant="h5"
+                    component="h3"
+                    sx={{ flex: 1, overflowWrap: 'anywhere' }}
+                  >
+                    <bdi>{name}</bdi>
+                  </Typography>
+                )}
                 <Button
                   href={pitMapUrl}
                   target="_blank"
@@ -32,7 +41,7 @@ export function EventPitMaps({ divisions }: { divisions: EventDetailsDivision[] 
               <Box
                 component="img"
                 src={pitMapUrl}
-                alt={`${t('pitMap')} - ${name}`}
+                alt={showNames ? `${t('pitMap')} - ${name}` : t('pitMap')}
                 sx={{ display: 'block', maxWidth: '100%', height: 'auto', mx: 'auto' }}
               />
             </Box>

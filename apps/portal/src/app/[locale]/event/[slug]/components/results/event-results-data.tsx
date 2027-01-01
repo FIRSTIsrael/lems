@@ -19,8 +19,8 @@ interface EventResultsDataProps {
   published: boolean;
   completed: boolean;
   showAwards: boolean;
+  onShowAwardsChange: (showAwards: boolean) => void;
   divisionName?: string;
-  selectedTeam?: string;
 }
 
 function ScoreboardData(request: ResultRequest) {

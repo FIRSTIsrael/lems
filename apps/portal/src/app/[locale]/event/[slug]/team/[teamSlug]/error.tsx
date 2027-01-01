@@ -3,7 +3,11 @@
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { GroupsOutlined } from '@mui/icons-material';
-import { ErrorPage, isNotFound, type RouteErrorProps } from '../../../../components/layout/error-page';
+import {
+  ErrorPage,
+  isNotFound,
+  type RouteErrorProps
+} from '../../../../components/layout/error-page';
 import { eventPath } from '../../../../../../lib/links';
 
 export default function TeamInEventError({ error, retry }: RouteErrorProps) {

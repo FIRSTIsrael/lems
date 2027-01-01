@@ -34,27 +34,11 @@ export function Awards({
   awards,
   division,
   teamsById,
-  selectedTeam,
   ...links
 }: ResultRequest & { awards: Award[] }) {
   const { getName } = useAwardTranslations(getEdition(division));
   const t = useTranslations('eventResults');
-  const groups = groupAwards(
-    selectedTeam
-      ? awards.filter(
-          award =>
-            award.type === 'TEAM' &&
-            award.winner &&
-            teamsById.get(award.winner)?.slug === selectedTeam
-        )
-      : awards
-  );
-  if (!groups.length && selectedTeam)
-    return (
-      <Typography role="status" color="text.secondary">
-        {t('noTeamAwards')}
-      </Typography>
-    );
+  const groups = groupAwards(awards);
   if (!groups.length) return <EmptyResults kind="awards" />;
 
   return (
@@ -78,7 +62,6 @@ export function Awards({
           {winners.map(award => {
             const team =
               award.type === 'TEAM' && award.winner ? teamsById.get(award.winner) : undefined;
-            const selected = team && team.slug === selectedTeam;
             return (
               <Stack
                 key={award.id}
@@ -90,8 +73,7 @@ export function Awards({
                   gridColumn: { sm: 2 },
                   gap: 1,
                   flexWrap: 'wrap',
-                  alignItems: 'center',
-                  bgcolor: selected ? 'action.selected' : undefined
+                  alignItems: 'center'
                 }}
               >
                 {award.showPlaces && <AwardPlace place={award.place} />}

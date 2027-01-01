@@ -6,6 +6,7 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
 import { controlHeight } from '../../../../../../lib/tokens';
+import { ChoiceGroup } from '../../../../components/choice-group';
 import { EmptyResults } from './empty-results';
 import type { Division, ResultRequest, ResultTeam } from './result-request';
 
@@ -17,7 +18,7 @@ export interface EventResultsProps {
   published: boolean;
   completed: boolean;
   showAwards: boolean;
-  selectedTeam?: string;
+  onShowAwardsChange: (showAwards: boolean) => void;
   renderPanel: (request: ResultRequest) => ReactNode;
 }
 
@@ -29,7 +30,7 @@ export function EventResults({
   published,
   completed,
   showAwards,
-  selectedTeam,
+  onShowAwardsChange,
   renderPanel
 }: EventResultsProps) {
   const t = useTranslations('eventResults');
@@ -40,7 +41,7 @@ export function EventResults({
   return (
     <Stack component="section" sx={{ gap: 2, minWidth: 0 }}>
       <Typography variant="h2" component="h2" sx={{ overflowWrap: 'anywhere' }}>
-        {t(kind)}
+        {t('title')}
         {divisionName && (
           <Box
             component="span"
@@ -51,6 +52,17 @@ export function EventResults({
           </Box>
         )}
       </Typography>
+      {published && (
+        <ChoiceGroup
+          label={t('title')}
+          value={kind}
+          onChange={value => onShowAwardsChange(value === 'awards')}
+          options={[
+            { value: 'scoreboard', label: t('scoreboard') },
+            { value: 'awards', label: t('awards') }
+          ]}
+        />
+      )}
       {completed && !published && <Typography color="text.secondary">{day('pending')}</Typography>}
       {!divisions.length && <EmptyResults kind={kind} />}
       {divisions.map((division, index) => {
@@ -94,7 +106,7 @@ export function EventResults({
                 )}
               </Stack>
             )}
-            {renderPanel({ kind, division, teamsById, eventSlug, selectedTeam })}
+            {renderPanel({ kind, division, teamsById, eventSlug })}
           </Box>
         );
       })}

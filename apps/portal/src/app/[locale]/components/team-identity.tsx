@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { Box, Typography } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
+import type { SystemStyleObject } from '@mui/system';
 
 const defaultLogo = '/assets/default-avatar.svg';
 const logoSizes = { small: 26, medium: 36, large: 48, profile: 80 };
@@ -34,6 +36,33 @@ export function TeamNumber({
   );
 }
 
+export function TeamLogo({
+  url,
+  size,
+  loading = 'lazy',
+  sx
+}: {
+  url?: string | null;
+  size: number;
+  loading?: 'eager' | 'lazy';
+  sx?: SystemStyleObject<Theme>;
+}) {
+  return (
+    <Box
+      component="img"
+      alt=""
+      width={size}
+      height={size}
+      src={url?.trim() || defaultLogo}
+      loading={loading}
+      onError={({ currentTarget }) => {
+        if (currentTarget.getAttribute('src') !== defaultLogo) currentTarget.src = defaultLogo;
+      }}
+      sx={{ objectFit: 'contain', flexShrink: 0, ...sx }}
+    />
+  );
+}
+
 export function TeamIdentity({
   team,
   size = 'medium',
@@ -45,7 +74,6 @@ export function TeamIdentity({
   const dimension = logoSizes[size];
   const profile = size === 'profile';
   const heading = profile || size === 'large';
-  const src = team.logoUrl?.trim() || defaultLogo;
   return (
     <Box
       component="span"
@@ -59,21 +87,15 @@ export function TeamIdentity({
         overflowWrap: 'anywhere'
       }}
     >
-      <Box
-        component="img"
-        alt=""
-        width={dimension}
-        height={dimension}
-        src={src}
+      <TeamLogo
+        url={team.logoUrl}
+        size={dimension}
         loading={profile ? 'eager' : 'lazy'}
-        onError={({ currentTarget }) => {
-          if (currentTarget.getAttribute('src') !== defaultLogo) currentTarget.src = defaultLogo;
-        }}
-        sx={{
-          objectFit: 'contain',
-          flexShrink: 0,
-          ...(profile && { width: { xs: 56, sm: dimension }, height: 'auto', aspectRatio: '1' })
-        }}
+        sx={
+          profile
+            ? { width: { xs: 56, sm: dimension }, height: 'auto', aspectRatio: '1' }
+            : undefined
+        }
       />
       <Box component="span" sx={{ minWidth: 0 }}>
         <Box

@@ -7,6 +7,7 @@ import { useAwardTranslations } from '@lems/localization';
 import { getEdition } from '@lems/shared/edition';
 import { getRankingStrategy } from '@lems/shared/utils/robot-game-ranking';
 import { AwardPlace } from '../../../../../components/award-place';
+import { RoundScore, topScore } from '../../../../../components/round-score';
 import { Feedback } from '../../../../../components/feedback';
 import { matchForRound, type TeamDayPlan } from '../../../../../../../lib/team-day-plan';
 import type { TeamDayProps } from './team-day';
@@ -33,6 +34,7 @@ export function TeamDayScore({
   const practice = performance?.stage === 'PRACTICE';
   const score = performance?.highestScore;
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const top = topScore(performance?.scores);
   const rank = performance?.robotGameRank;
   return (
     <Box component="section" sx={{ minWidth: 0 }}>
@@ -61,7 +63,7 @@ export function TeamDayScore({
               {!practice && rank != null && (
                 <Box>
                   <Typography variant="body2" color="text.secondary">
-                    {t('rank')}
+                    {t(details.event.divisionCount > 1 ? 'rank' : 'eventRank')}
                   </Typography>
                   <Typography
                     component="strong"
@@ -98,7 +100,7 @@ export function TeamDayScore({
                       </Typography>
                     )}
                   </Typography>
-                  <strong>{number.format(value)}</strong>
+                  <RoundScore value={value} top={top} format={number.format} />
                 </Stack>
               );
             })}

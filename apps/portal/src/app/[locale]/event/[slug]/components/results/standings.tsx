@@ -12,17 +12,10 @@ import { TeamScore } from './team-score';
 
 export function Standings({ scores, ...request }: ResultRequest & { scores: ScoreboardEntry[] }) {
   const t = useTranslations('eventResults');
-  const visible = request.selectedTeam
-    ? scores.filter(entry => entry.team.slug === request.selectedTeam)
-    : scores;
-  if (
-    !visible.length ||
-    (!request.selectedTeam && !visible.some(entry => entry.maxScore != null))
-  ) {
+  if (!scores.some(entry => entry.maxScore != null)) {
     return <EmptyResults kind="scoreboard" />;
   }
 
-  // Keep the division's round columns even if the selected team hasn't scored yet.
   const count = Math.max(...scores.map(entry => entry.scores?.length ?? 0));
   const rounds = Array.from({ length: count }, (_, index) => t('round', { number: index + 1 }));
   const strategy = getRankingStrategy(getEdition(request.division));
@@ -31,7 +24,7 @@ export function Standings({ scores, ...request }: ResultRequest & { scores: Scor
       ? t(strategy === 'max' ? 'practiceMax' : 'practiceAverage')
       : t(strategy);
   // The API assigns tied ranks and the edition-specific headline score.
-  const ordered = [...visible].sort(
+  const ordered = [...scores].sort(
     (a, b) => (a.robotGameRank ?? Infinity) - (b.robotGameRank ?? Infinity)
   );
 
@@ -90,13 +83,14 @@ export function Standings({ scores, ...request }: ResultRequest & { scores: Scor
         </TableRow>
       </TableHead>
       <TableBody>
-        {ordered.map(entry => (
+        {ordered.map((entry, index) => (
           <TeamScore
             key={entry.team.id}
             {...request}
             entry={entry}
             strategy={strategy}
             rounds={rounds}
+            striped={index % 2 === 1}
           />
         ))}
       </TableBody>

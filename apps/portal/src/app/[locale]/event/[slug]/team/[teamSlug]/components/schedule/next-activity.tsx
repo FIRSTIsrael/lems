@@ -89,7 +89,11 @@ export function NextActivity({
               m: 0,
               ...valueStyle,
               overflowWrap: 'anywhere',
-              ...(location.length > 4 && { fontSize: '2rem' })
+              ...(location.length > 4 && {
+                fontSize: '1.5rem',
+                letterSpacing: 0,
+                alignSelf: 'center'
+              })
             }}
           >
             <bdi dir="auto">{location}</bdi>

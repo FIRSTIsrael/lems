@@ -139,7 +139,8 @@ export const PortalTeamAtEventDataSchema = z.object({
     startDate: z.coerce.date(),
     endDate: z.coerce.date(),
     completed: z.boolean(),
-    published: z.boolean()
+    published: z.boolean(),
+    divisionCount: z.number()
   }),
   division: PortalDivisionResponseSchema
 });

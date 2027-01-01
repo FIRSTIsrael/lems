@@ -1,31 +1,35 @@
-import type { EventDetailsDivision, EventSummary, Team } from '@lems/types/api/portal';
+import type { EventDetailsDivision, Team } from '@lems/types/api/portal';
 import { eventPath } from '../../../../lib/links';
 import { normalizeQuery } from '../../../../lib/search-query';
-import type { ScheduleFilter } from './event-schedule-model';
+import { scheduleFilters, type ScheduleFilter } from './event-schedule-model';
 
 export interface Registration {
   team: Team;
   division: EventDetailsDivision;
 }
 
-export type EventSection = 'schedule' | 'results' | 'teams' | 'awards' | 'pitMap';
+export type EventSection = ScheduleFilter | 'results' | 'teams' | 'awards' | 'pitMap';
 
 export interface EventView {
   section: EventSection;
-  filter: ScheduleFilter;
   division?: string;
-  team?: string;
 }
 
 // Old shared links identify the event sections with tab numbers 0 through 7.
-const scheduleTabs: Record<ScheduleFilter, string> = {
-  all: 'schedule',
+const tabs: Record<EventSection, string> = {
+  teams: '0',
+  results: '1',
+  awards: '2',
   field: '3',
   judging: '4',
   practice: '5',
-  agenda: '6'
+  agenda: '6',
+  pitMap: '7'
 };
-const sections = { teams: '0', results: '1', awards: '2', pitMap: '7' } as const;
+
+export function isSchedule(section: EventSection): section is ScheduleFilter {
+  return (scheduleFilters as readonly EventSection[]).includes(section);
+}
 
 export function hasPitMap(divisions: EventDetailsDivision[], divisionId?: string) {
   return divisions.some(d => d.pitMapUrl && (!divisionId || d.id === divisionId));
@@ -33,53 +37,22 @@ export function hasPitMap(divisions: EventDetailsDivision[], divisionId?: string
 
 export function eventView(
   params: Pick<URLSearchParams, 'get'>,
-  status: EventSummary['status'],
   divisions: EventDetailsDivision[]
 ): EventView {
   const tab = params.get('tab');
-  const filter = (Object.keys(scheduleTabs) as ScheduleFilter[]).find(
-    key => scheduleTabs[key] === tab
-  );
-  const division = divisions.find(d => d.id === params.get('division'))?.id;
-  const requested = (Object.keys(sections) as (keyof typeof sections)[]).find(
-    key => sections[key] === tab
-  );
+  // A single division is never worth naming, even if a link selects it.
+  const division =
+    divisions.length > 1 ? divisions.find(d => d.id === params.get('division'))?.id : undefined;
+  const requested = (Object.keys(tabs) as EventSection[]).find(key => tabs[key] === tab);
   const available = requested !== 'pitMap' || hasPitMap(divisions, division);
-  const section =
-    (available && requested) || (filter || status !== 'past' ? 'schedule' : 'results');
-  return {
-    section,
-    filter: filter ?? (section === 'schedule' ? 'agenda' : 'all'),
-    division,
-    team: params.get('team') || undefined
-  };
+  // Links to the removed full schedule open the agenda.
+  const fallback = tab === 'schedule' ? 'agenda' : 'teams';
+  return { section: (available && requested) || fallback, division };
 }
 
-export function resolveTeamFilter(
-  requested: EventView,
-  roster: Registration[],
-  failedDivisions: string[],
-  loading: boolean
-) {
-  const matches = requested.team ? roster.filter(item => item.team.slug === requested.team) : [];
-  const match = matches.find(item => item.division.id === requested.division) ?? matches[0];
-  // A team narrows the schedule and results, but keep "all divisions" in the picker if requested.
-  const divisionId = match?.division.id ?? requested.division;
-  const division = requested.division ? divisionId : undefined;
-  // A shared link may point at a former division. Wait for every roster before ruling out the team.
-  const unresolved = !!requested.team && !match;
-  const partial =
-    division && !unresolved ? failedDivisions.includes(division) : failedDivisions.length > 0;
-  const team = match || loading || partial ? requested.team : undefined;
-  return { view: { ...requested, division, team }, divisionId, partial };
-}
-
-export function eventHref(slug: string, { section, filter, division, team }: EventView) {
-  const params = new URLSearchParams({
-    tab: section === 'schedule' ? scheduleTabs[filter] : sections[section]
-  });
+export function eventHref(slug: string, { section, division }: EventView) {
+  const params = new URLSearchParams({ tab: tabs[section] });
   if (division) params.set('division', division);
-  if (team) params.set('team', team);
   return `${eventPath(slug)}?${params}`;
 }
 
