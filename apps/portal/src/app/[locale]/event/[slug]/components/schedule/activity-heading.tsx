@@ -3,24 +3,7 @@
 import { Fragment } from 'react';
 import { useTranslations } from 'next-intl';
 import { Box, Typography } from '@mui/material';
-import type { ScheduleEntry, ScheduleFilter } from '../../event-schedule-model';
-
-function ActivityTitle({ entry }: { entry: ScheduleEntry }) {
-  const t = useTranslations('eventSchedule');
-  switch (entry.kind) {
-    case 'agenda':
-      return <bdi>{entry.item.title}</bdi>;
-    case 'round':
-      return t(entry.stage, { round: entry.number });
-    case 'field':
-      return t(entry.match.stage === 'PRACTICE' ? 'practiceMatch' : 'match', {
-        number: entry.match.number,
-        round: entry.match.round
-      });
-    default:
-      return t(entry.kind);
-  }
-}
+import type { AgendaEntry } from '../../event-schedule-model';
 
 function MatchNumbers({ numbers }: { numbers: number[] }) {
   const t = useTranslations('eventSchedule');
@@ -34,16 +17,14 @@ function MatchNumbers({ numbers }: { numbers: number[] }) {
 }
 
 export interface ActivityHeadingProps {
-  entry: ScheduleEntry;
+  entry: AgendaEntry;
   divisionCount: number;
   clock: Intl.DateTimeFormat;
-  filter: ScheduleFilter;
 }
 
-export function ActivityHeading({ entry, divisionCount, clock, filter }: ActivityHeadingProps) {
+export function ActivityHeading({ entry, divisionCount, clock }: ActivityHeadingProps) {
   const t = useTranslations('eventSchedule');
-  const divisions = 'divisions' in entry ? entry.divisions : [entry.division];
-  const practiceOnly = filter === 'practice';
+  const { divisions } = entry;
   return (
     <Box
       component="span"
@@ -55,18 +36,16 @@ export function ActivityHeading({ entry, divisionCount, clock, filter }: Activit
         rowGap: 0.25
       }}
     >
-      {!practiceOnly && (
-        <Typography component="span" sx={{ fontWeight: 700 }}>
-          <ActivityTitle entry={entry} />
-        </Typography>
-      )}
+      <Typography component="span" sx={{ fontWeight: 700 }}>
+        {entry.kind === 'agenda' ? (
+          <bdi>{entry.item.title}</bdi>
+        ) : (
+          t(entry.stage, { round: entry.number })
+        )}
+      </Typography>
       {entry.kind === 'round' && entry.matches && <MatchNumbers numbers={entry.matches} />}
       {divisionCount > 1 && divisions.length < divisionCount && (
-        <Typography
-          component="span"
-          variant={practiceOnly ? 'body1' : 'body2'}
-          sx={practiceOnly ? { fontWeight: 700 } : { color: 'text.secondary' }}
-        >
+        <Typography component="span" variant="body2" color="text.secondary">
           {divisions.map((division, index) => (
             <Fragment key={division.id}>
               {index > 0 && ' · '}
@@ -75,7 +54,7 @@ export function ActivityHeading({ entry, divisionCount, clock, filter }: Activit
           ))}
         </Typography>
       )}
-      {'end' in entry && (
+      {entry.kind === 'agenda' && (
         <Typography component="span" variant="body2" color="text.secondary">
           {t('until', { time: clock.format(entry.end) })}
         </Typography>

@@ -1,13 +1,14 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Box, Typography } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { DirectionalIcon } from '@lems/localization';
 import { Flag } from '@lems/shared/components/flag';
 import { Link } from '../../../../../../i18n/navigation';
-import { type Registration } from '../../event-view';
+import { findRegistrations, type Registration } from '../../event-view';
+import { FilterInput } from '../../../../components/filter-input';
 import { Feedback } from '../../../../components/feedback';
 import { TeamIdentity } from '../../../../components/team-identity';
 import { teamHref } from '../../../../../../lib/links';
@@ -17,15 +18,19 @@ export function EventRoster({
   items,
   divisionName,
   showDivision,
-  selectedTeam
+  query,
+  onQueryChange
 }: {
   slug: string;
   items: Registration[];
   divisionName?: string;
   showDivision: boolean;
-  selectedTeam?: string;
+  query: string;
+  onQueryChange: (query: string) => void;
 }) {
   const t = useTranslations('roster');
+  const locale = useLocale();
+  const matches = findRegistrations(items, query, locale);
   return (
     <>
       <Typography variant="h2" sx={{ mb: 2 }}>
@@ -40,22 +45,26 @@ export function EventRoster({
           </Box>
         )}
       </Typography>
-      {items.length === 0 ? (
-        <Feedback kind="empty" message={t('empty')} />
+      {items.length > 0 && (
+        <Box sx={{ mb: 2 }}>
+          <FilterInput value={query} placeholder={t('search')} onChange={onQueryChange} />
+        </Box>
+      )}
+      {matches.length === 0 ? (
+        <Feedback kind="empty" message={t(items.length ? 'noMatches' : 'empty')} />
       ) : (
         <Box
           component="ul"
           sx={{ listStyle: 'none', p: 0, m: 0, borderBottom: 1, borderColor: 'divider' }}
         >
-          {items.map(({ team, division }) => (
+          {matches.map(({ team, division }) => (
             <Box
               component="li"
               id={`team-${team.slug}`}
               key={division.id + team.id}
               sx={{
                 borderTop: 1,
-                borderColor: 'divider',
-                bgcolor: selectedTeam === team.slug ? 'action.selected' : undefined
+                borderColor: 'divider'
               }}
             >
               <Box

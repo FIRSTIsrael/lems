@@ -56,6 +56,7 @@ export function TeamDay({
   const retryLabel = useTranslations('pages.season')('retry');
   const locale = useLocale();
   const { team, event, division } = details;
+  const showDivision = event.divisionCount > 1;
   const divisionLabel = useTranslations('eventPage')('division');
   const plan = planTeamDay(event, now, activities, performance);
   const formatter = dateFormat(locale, event.timezone);
@@ -100,7 +101,9 @@ export function TeamDay({
             <Box
               component={Link}
               href={
-                returnHref ?? `${eventPath(event.slug)}?division=${encodeURIComponent(division.id)}`
+                returnHref ??
+                eventPath(event.slug) +
+                  (showDivision ? `?division=${encodeURIComponent(division.id)}` : '')
               }
               sx={{
                 display: 'flex',
@@ -124,24 +127,26 @@ export function TeamDay({
               <Box component="span" sx={{ flex: 1 }}>
                 <bdi>{event.name}</bdi>
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, maxWidth: '45%' }}>
-                {division.color && (
-                  <Box
-                    aria-hidden
-                    sx={{
-                      bgcolor: division.color,
-                      border: '1px solid white',
-                      borderRadius: '50%',
-                      flexShrink: 0,
-                      width: 12,
-                      height: 12
-                    }}
-                  />
-                )}
-                <span>
-                  {divisionLabel} <bdi>{division.name}</bdi>
-                </span>
-              </Box>
+              {showDivision && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, maxWidth: '45%' }}>
+                  {division.color && (
+                    <Box
+                      aria-hidden
+                      sx={{
+                        bgcolor: division.color,
+                        border: '1px solid white',
+                        borderRadius: '50%',
+                        flexShrink: 0,
+                        width: 12,
+                        height: 12
+                      }}
+                    />
+                  )}
+                  <span>
+                    {divisionLabel} <bdi>{division.name}</bdi>
+                  </span>
+                </Box>
+              )}
             </Box>
           </Container>
         </Box>

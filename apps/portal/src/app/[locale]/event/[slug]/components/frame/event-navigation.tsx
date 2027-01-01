@@ -10,8 +10,13 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import { DirectionalIcon } from '@lems/localization';
 import type { EventDetails, EventSummary } from '@lems/types/api/portal';
 import { Link } from '../../../../../../i18n/navigation';
-import { scheduleFilters } from '../../event-schedule-model';
-import { eventHref, hasPitMap, type EventSection, type EventView } from '../../event-view';
+import {
+  eventHref,
+  hasPitMap,
+  isSchedule,
+  type EventSection,
+  type EventView
+} from '../../event-view';
 import { colors } from '../../../../../../lib/tokens';
 
 interface EventNavigationProps {
@@ -30,16 +35,20 @@ export function EventNavigation({
   onViewChange
 }: EventNavigationProps) {
   const t = useTranslations('eventPage');
-  const schedule = useTranslations('eventSchedule');
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
-  const sections: EventSection[] = [];
+  const sections: EventSection[] = ['teams', 'agenda'];
   if (status !== 'upcoming' || published) sections.push('results');
-  if (published) sections.push('awards');
-  sections.push('teams');
   if (hasPitMap(event.divisions, view.division)) sections.push('pitMap');
+
+  // The schedules share a page, and so do the scoreboard and awards.
+  const page = isSchedule(view.section)
+    ? 'agenda'
+    : view.section === 'awards'
+      ? 'results'
+      : view.section;
 
   const close = () => {
     if (expanded) {
@@ -52,14 +61,13 @@ export function EventNavigation({
     const frame = menuRef.current?.parentElement;
     if (frame && frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: 'start' });
   }
-  function item(section: EventSection, filter: EventView['filter'] = 'all') {
-    const active = section === view.section && filter === view.filter;
-    const sub = section === 'schedule' && filter !== 'agenda';
+  function item(section: EventSection) {
+    const active = section === page;
     return (
       <Box
-        key={`${section}-${filter}`}
+        key={section}
         component={Link}
-        href={eventHref(event.slug, { ...view, section, filter })}
+        href={eventHref(event.slug, { ...view, section })}
         aria-current={active ? 'page' : undefined}
         onClick={navigate}
         sx={{
@@ -72,8 +80,10 @@ export function EventNavigation({
           paddingInlineStart: 1.5,
           paddingInlineEnd: 1,
           textDecoration: 'none',
-          fontSize: sub ? '1rem' : '1.0625rem',
-          fontWeight: active ? 700 : sub ? 400 : 600,
+          fontSize: '1.0625rem',
+          fontWeight: 500,
+          borderInlineStart: '4px solid',
+          borderColor: active ? 'primary.main' : 'transparent',
           color: 'text.primary',
           bgcolor: active ? 'background.paper' : 'transparent',
           '&:hover:not([aria-current])': { bgcolor: 'rgba(255,255,255,0.55)' },
@@ -83,7 +93,7 @@ export function EventNavigation({
           }
         }}
       >
-        {filter !== 'all' ? schedule(filter) : t(section)}
+        {t(section === 'agenda' ? 'schedule' : section)}
         {!active && <DirectionalIcon ltr={ChevronRight} rtl={ChevronLeft} sx={{ fontSize: 19 }} />}
       </Box>
     );
@@ -147,14 +157,8 @@ export function EventNavigation({
         id={id}
         sx={{ display: { xs: expanded ? 'block' : 'none', md: 'block' }, pb: { xs: 1, md: 0 } }}
       >
-        <Box sx={{ borderBlock: '1px solid rgba(0,0,0,0.18)', py: 0.5 }}>
-          {scheduleFilters
-            .filter(filter => filter !== 'all')
-            .map(filter => item('schedule', filter))}
-        </Box>
-        <Box sx={{ py: 0.5 }}>
-          {sections.map(section => item(section))}
-          {item('schedule', 'all')}
+        <Box sx={{ borderBlockStart: '1px solid rgba(0,0,0,0.18)', py: 0.5 }}>
+          {sections.map(item)}
         </Box>
         {event.divisions.length > 1 && (
           <Box sx={{ borderBlockStart: '1px solid rgba(0,0,0,0.18)', px: 1.5, pt: 1.5 }}>
@@ -167,7 +171,7 @@ export function EventNavigation({
               value={view.division ?? ''}
               onChange={(_, division) => {
                 navigate();
-                onViewChange({ ...view, division: division || undefined, team: undefined });
+                onViewChange({ ...view, division: division || undefined });
               }}
               sx={{
                 columnGap: 1.5,

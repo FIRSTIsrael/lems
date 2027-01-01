@@ -5,14 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import type { EventDetails, EventSummary, Team } from '@lems/types/api/portal';
 import { useRouter } from '../../../../../i18n/navigation';
 import { eventPath } from '../../../../../lib/links';
-import {
-  eventHref,
-  eventView,
-  resolveTeamFilter,
-  type EventView,
-  type Registration
-} from '../event-view';
-import { useRecentTeam } from '../../../hooks/use-recent-team';
+import { eventHref, eventView, isSchedule, type EventView } from '../event-view';
 import { EventFrame } from './frame/event-frame';
 import { EventPitMaps } from './event-pit-maps';
 import { EventLocationCard } from './event-location-card';
@@ -32,7 +25,6 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
   const params = useSearchParams();
   const router = useRouter();
   const { visit, remember } = useEventVisit();
-  const { recentTeam, onForget } = useRecentTeam();
   const { data, mutate, isLoading } = useDivisionData<Team[]>(event.divisions, 'teams');
   const failedDivisions: string[] = [];
   const roster = event.divisions.flatMap((division, index) => {
@@ -41,14 +33,9 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
     return result?.value?.map(team => ({ team, division })) ?? [];
   });
   roster.sort((a, b) => a.team.number - b.team.number || a.team.slug.localeCompare(b.team.slug));
-  const requested = eventView(params, summary.status, event.divisions);
-  const { view, divisionId, partial } = resolveTeamFilter(
-    requested,
-    roster,
-    failedDivisions,
-    isLoading
-  );
-  const division = event.divisions.find(d => d.id === divisionId);
+  const view = eventView(params, event.divisions);
+  const division = event.divisions.find(d => d.id === view.division);
+  const partial = division ? failedDivisions.includes(division.id) : failedDivisions.length > 0;
   const divisions = division ? [division] : event.divisions;
   const [origin] = useState(() =>
     visit?.from === eventPath(event.slug) + (params.size ? `?${params}` : '') ? visit : undefined
@@ -58,7 +45,7 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
 
   useLayoutEffect(() => {
     if (!origin?.scroll) return;
-    // A recent-team shortcut or a live update can shift everything below the heading.
+    // A live update can shift everything below the heading.
     const frame = requestAnimationFrame(() => {
       const { anchor } = origin;
       const row = anchor && document.getElementById(anchor.id);
@@ -87,10 +74,6 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
     if (anchor?.pathname.startsWith(`${window.location.pathname}/team/`))
       saveOrigin(anchor.pathname, anchor.closest('li[id],tr[id]'));
   }
-  function chooseTeam({ team }: Registration) {
-    setQuery('');
-    changeView({ ...view, team: team.slug });
-  }
 
   return (
     <div onClickCapture={handleLink}>
@@ -105,10 +88,7 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
         stale={stale}
         query={query}
         onQueryChange={setQuery}
-        onSelect={chooseTeam}
         onViewChange={changeView}
-        recent={recentTeam?.eventSlug === event.slug ? recentTeam.teamSlug : undefined}
-        onForget={onForget}
         onRetry={() => {
           retry();
           void mutate();
@@ -124,12 +104,12 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
           )
         }
       >
-        {view.section === 'schedule' && (
+        {isSchedule(view.section) && (
           <EventScheduleData
             event={event}
             divisions={divisions}
-            filter={view.filter}
-            selectedTeam={view.team}
+            filter={view.section}
+            onFilterChange={section => changeView({ ...view, section })}
             earlier={earlier}
             onEarlierChange={setEarlier}
             divisionName={division?.name}
@@ -144,10 +124,14 @@ export function EventContent({ event, summary, stale, retry }: EventContentProps
             completed={summary.status === 'past'}
             divisionName={division?.name}
             showAwards={view.section === 'awards'}
-            selectedTeam={view.team}
+            onShowAwardsChange={awards =>
+              changeView({ ...view, section: awards ? 'awards' : 'results' })
+            }
           />
         )}
-        {view.section === 'pitMap' && <EventPitMaps divisions={divisions} />}
+        {view.section === 'pitMap' && (
+          <EventPitMaps divisions={divisions} showNames={event.divisions.length > 1} />
+        )}
       </EventFrame>
     </div>
   );

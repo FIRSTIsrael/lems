@@ -10,5 +10,4 @@ export interface ResultRequest {
   division: Division;
   teamsById: ReadonlyMap<string, ResultTeam>;
   eventSlug: string;
-  selectedTeam?: string;
 }

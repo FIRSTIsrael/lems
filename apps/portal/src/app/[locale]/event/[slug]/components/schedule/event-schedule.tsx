@@ -2,21 +2,26 @@
 
 import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import type { EventDetails } from '@lems/types/api/portal';
 import { clockFormat } from '../../../../../../lib/date-format';
 import {
-  collapsedSchedule,
+  collapsedMatches,
+  collapsedPractice,
+  fieldGrid,
+  judgingGrid,
+  scheduleFilters,
   scheduleSlots,
   showsActivity,
   type ScheduleFilter,
   type ScheduleSource
 } from '../../event-schedule-model';
+import { ChoiceGroup } from '../../../../components/choice-group';
 import { Feedback } from '../../../../components/feedback';
-import { controlHeight } from '../../../../../../lib/tokens';
-import { Activity } from './event-schedule-activity';
+import { AgendaSchedule } from './agenda-schedule';
+import { AssignmentSchedule } from './assignment-schedule';
 import { PracticeSchedule } from './practice-schedule';
 
 interface ScheduleProps {
@@ -24,8 +29,8 @@ interface ScheduleProps {
   sources?: ScheduleSource[];
   now: number;
   filter: ScheduleFilter;
+  onFilterChange: (filter: ScheduleFilter) => void;
   divisionName?: string;
-  selectedTeam?: string;
   earlier: boolean;
   onEarlierChange: (value: boolean) => void;
   refreshing?: boolean;
@@ -36,8 +41,8 @@ export function EventSchedule({
   event,
   sources,
   filter,
+  onFilterChange,
   divisionName,
-  selectedTeam,
   earlier: expanded,
   onEarlierChange,
   now,
@@ -46,14 +51,22 @@ export function EventSchedule({
 }: ScheduleProps) {
   const t = useTranslations('eventSchedule');
   const locale = useLocale();
+  const grids = useMemo(() => {
+    if (filter !== 'field' && filter !== 'judging') return [];
+    return (sources ?? []).map(filter === 'field' ? fieldGrid : judgingGrid);
+  }, [sources, filter]);
   const slots = useMemo(
-    () => scheduleSlots(sources ?? [], filter, event.timezone, selectedTeam),
-    [sources, filter, event.timezone, selectedTeam]
+    () =>
+      filter === 'agenda' || filter === 'practice'
+        ? scheduleSlots(sources ?? [], filter, event.timezone)
+        : [],
+    [sources, filter, event.timezone]
   );
+  const empty = !slots.length && grids.every(grid => !grid.rows.length);
   const issues =
     sources?.flatMap(source =>
       (source.failed ?? [])
-        .filter(kind => showsActivity(filter, kind, selectedTeam))
+        .filter(kind => showsActivity(filter, kind))
         .map(kind => ({ division: source.division, kind, stale: source[kind] !== undefined }))
     ) ?? [];
   const clock = clockFormat(locale, event.timezone);
@@ -64,15 +77,10 @@ export function EventSchedule({
     month: 'long'
   });
   const multiDay = date.format(new Date(event.startDate)) !== date.format(new Date(event.endDate));
-  const { hiddenCount, remaining } = selectedTeam
-    ? { hiddenCount: 0, remaining: slots }
-    : collapsedSchedule(slots, filter, now);
-  const compact = filter === 'all' && !selectedTeam;
-  const visible = expanded ? slots : remaining;
-  const showPracticeGrid = filter === 'practice' && !selectedTeam;
-  const headingDivision =
-    divisionName ??
-    (filter === 'practice' && sources?.length === 1 ? sources[0].division.name : undefined);
+  const dayFormat = multiDay ? date : undefined;
+  const matches = collapsedMatches(filter === 'field' ? grids : [], now);
+  const practice = collapsedPractice(filter === 'practice' ? slots : [], now);
+  const hiddenCount = matches.hiddenCount + practice.hiddenCount;
   return (
     <Box component="section" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
       <Typography
@@ -83,23 +91,30 @@ export function EventSchedule({
           alignItems: 'baseline',
           flexWrap: 'wrap',
           columnGap: 1.5,
-          fontSize: { xs: '1.375rem', sm: '1.75rem' },
           m: 0,
           pb: 2
         }}
       >
-        {t(filter === 'all' ? 'title' : filter)}
-        {headingDivision && (
+        {t(filter)}
+        {divisionName && (
           <Typography component="bdi" variant="body1" color="text.secondary">
-            {headingDivision}
+            {divisionName}
           </Typography>
         )}
       </Typography>
+      <Box sx={{ mb: 2 }}>
+        <ChoiceGroup
+          label={t('tabs.label')}
+          value={filter}
+          onChange={onFilterChange}
+          options={scheduleFilters.map(value => ({ value, label: t(`tabs.${value}`) }))}
+        />
+      </Box>
       {!sources && <Feedback kind="loading" message={t('loading')} />}
       {issues.length > 0 && (
         <Box role="alert" sx={{ mb: 1 }}>
           <Typography sx={{ fontWeight: 600 }}>
-            {t(issues.some(issue => issue.stale) ? 'stale' : slots.length ? 'partial' : 'failed')}
+            {t(issues.some(issue => issue.stale) ? 'stale' : !empty ? 'partial' : 'failed')}
           </Typography>
           {issues.map(({ division, kind }) => (
             <Typography key={division.id + kind} variant="body2" color="text.secondary">
@@ -111,9 +126,9 @@ export function EventSchedule({
           </Button>
         </Box>
       )}
-      {sources && !slots.length && !issues.length && (
+      {sources && empty && !issues.length && (
         <Typography role="status" color="text.secondary">
-          {t(filter === 'all' && !selectedTeam ? 'unpublished' : 'empty')}
+          {t('unpublished')}
         </Typography>
       )}
       {hiddenCount > 0 && (
@@ -123,98 +138,36 @@ export function EventSchedule({
           endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
           sx={{ mb: 1 }}
         >
-          {t('earlier')}
-          {!compact && ` (${hiddenCount})`}
+          {t('earlier')} ({hiddenCount})
         </Button>
       )}
-      {showPracticeGrid && (
+      {filter === 'practice' && (
         <PracticeSchedule
-          slots={visible}
+          slots={expanded ? slots : practice.remaining}
           sources={sources ?? []}
           clock={clock}
-          date={multiDay ? date : undefined}
+          date={dayFormat}
           now={now}
           event={event}
         />
       )}
-      {!showPracticeGrid && visible.length > 0 && (
-        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
-          {visible.map(({ time, entries }, i) => (
-            <Box component="li" id={`slot-${time}`} key={time}>
-              {multiDay && (!i || date.format(visible[i - 1].time) !== date.format(time)) && (
-                <Typography variant="h6" component="h3" sx={{ mt: i ? 2 : 0, mb: 1 }}>
-                  {date.format(time)}
-                </Typography>
-              )}
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '3.75rem minmax(0,1fr)',
-                    sm: '5.5rem minmax(0,1fr)'
-                  },
-                  gap: { xs: 1, sm: 2 },
-                  alignItems: 'start',
-                  borderTop: 1,
-                  borderColor: 'divider',
-                  py: compact ? 0 : 1.5
-                }}
-              >
-                <Typography
-                  component="time"
-                  dateTime={new Date(time).toISOString()}
-                  dir="ltr"
-                  sx={{
-                    position: 'sticky',
-                    top: 'calc(var(--event-menu-height, 0px) + 8px)',
-                    justifySelf: 'start',
-                    fontWeight: 700,
-                    fontSize: compact ? '1.0625rem' : { xs: '1.125rem', sm: '1.375rem' },
-                    lineHeight: compact ? `${controlHeight}px` : 1.25,
-                    fontVariantNumeric: 'tabular-nums'
-                  }}
-                >
-                  {clock.format(time)}
-                </Typography>
-                <Stack
-                  sx={{
-                    minWidth: 0,
-                    '& > * + *':
-                      compact || filter === 'agenda'
-                        ? { mt: compact ? 0 : 0.75 }
-                        : {
-                            mt: 1,
-                            pt: 1.25,
-                            borderBlockStart: '1px solid',
-                            borderColor: 'divider'
-                          }
-                  }}
-                >
-                  {entries.map(entry => (
-                    <Activity
-                      key={
-                        entry.kind === 'round'
-                          ? [entry.stage, entry.number, entry.divisions[0].id].join('-')
-                          : entry.kind === 'agenda'
-                            ? entry.item.id
-                            : entry.kind === 'field'
-                              ? entry.match.id
-                              : entry.kind + entry.division.id
-                      }
-                      entry={entry}
-                      clock={clock}
-                      now={now}
-                      event={event}
-                      divisionCount={sources?.length ?? 0}
-                      selectedTeam={selectedTeam}
-                      filter={filter}
-                    />
-                  ))}
-                </Stack>
-              </Box>
-            </Box>
-          ))}
-        </Box>
+      {(filter === 'field' || filter === 'judging') && (
+        <AssignmentSchedule
+          kind={filter}
+          grids={filter === 'field' && !expanded ? matches.remaining : grids}
+          showDivisions={grids.length > 1}
+          clock={clock}
+          date={dayFormat}
+          event={event}
+        />
+      )}
+      {filter === 'agenda' && slots.length > 0 && (
+        <AgendaSchedule
+          slots={slots}
+          clock={clock}
+          date={dayFormat}
+          divisionCount={sources?.length ?? 0}
+        />
       )}
     </Box>
   );

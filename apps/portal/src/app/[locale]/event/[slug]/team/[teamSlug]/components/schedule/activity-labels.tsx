@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { Activity } from '../../../../../../../../lib/team-day-plan';
+import { placeLabel } from '../../../../../../../../lib/place-label';
 import { MatchName } from './match-name';
 import { entryLocation } from './team-activity';
 
@@ -24,10 +25,12 @@ export function ActivityName({ entry }: { entry: Activity }) {
 export function ActivityLocation({ entry }: { entry: Activity }) {
   const t = useTranslations('teamDay');
   if (entry.kind === 'agenda') return <bdi>{entry.location}</bdi>;
+  const location = entryLocation(entry);
   return (
-    <>
-      {entry.kind !== 'practice' && t(entry.kind === 'judging' ? 'room' : 'table') + ' '}
-      <bdi dir="auto">{entryLocation(entry)}</bdi>
-    </>
+    <bdi dir="auto">
+      {entry.kind === 'practice'
+        ? location
+        : placeLabel(t(entry.kind === 'judging' ? 'room' : 'table'), location)}
+    </bdi>
   );
 }

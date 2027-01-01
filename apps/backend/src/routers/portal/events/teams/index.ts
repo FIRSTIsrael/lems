@@ -37,6 +37,8 @@ router.get(
       return;
     }
 
+    const eventDivisions = await db.divisions.byEventId(event.id).getAll();
+
     res.json({
       team: makePortalTeamResponse(team),
       event: {
@@ -48,7 +50,8 @@ router.get(
         startDate: event.start_date,
         endDate: event.end_date,
         completed: req.eventSettings.completed,
-        published: req.eventSettings.published
+        published: req.eventSettings.published,
+        divisionCount: eventDivisions.length
       },
       division: makePortalDivisionResponse(division)
     } satisfies TeamAtEventData);

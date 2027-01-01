@@ -11,6 +11,8 @@ export const colors = {
   canvas: '#FFFFFF',
   hover: '#F3F8FC',
   selected: '#E4F2FC',
+  stripe: '#EDF4F9',
+  best: '#FFE08A',
   error: '#AB212A'
 } as const;
 
