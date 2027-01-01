@@ -143,10 +143,6 @@ export function planTeamDay(
     dueMatch ??
     pending[0];
   const delayed = !liveMatch && dueMatch && dueMatch.time + 60_000 < now ? dueMatch : undefined;
-  const later = entries.filter(entry => !entry.earlier && entry !== next);
-  const laterToday =
-    later.length > 0 && later.every(entry => entry.time > now && day.format(entry.time) === today);
-  const earlier = entries.filter(entry => entry.earlier);
   return {
     ended,
     upcoming,
@@ -155,9 +151,6 @@ export function planTeamDay(
     entries,
     next,
     delayed,
-    later,
-    laterToday,
-    earlier,
     day
   };
 }

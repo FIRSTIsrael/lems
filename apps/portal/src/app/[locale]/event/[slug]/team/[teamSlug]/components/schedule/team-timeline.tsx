@@ -1,21 +1,13 @@
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Box, Button, Stack, Typography, useMediaQuery } from '@mui/material';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import ExpandLess from '@mui/icons-material/ExpandLess';
+import { Box, Stack, Typography } from '@mui/material';
 import type { TeamDayPlan } from '../../../../../../../../lib/team-day-plan';
 import { ActivityList } from './activity-list';
 
 export function TeamTimeline({ plan, timezone }: { plan: TeamDayPlan; timezone: string }) {
   const t = useTranslations('teamDay');
-  const [expanded, setExpanded] = useState(false);
-  const sideBySide = useMediaQuery(theme => theme.breakpoints.up('md'));
-  const { ended, earlier, later, next, laterToday } = plan;
+  const { ended, entries, next } = plan;
   const clock = { timezone, showDates: plan.multiDay };
-  if (!plan.entries.length) return <Typography>{t(ended ? 'noHistory' : 'noSchedule')}</Typography>;
-  const full = sideBySide || ended || plan.upcoming || (!next && !later.length);
-  const entries = full || expanded ? plan.entries : later;
-  if (!entries.length && !earlier.length) return null;
+  if (!entries.length) return <Typography>{t(ended ? 'noHistory' : 'noSchedule')}</Typography>;
   return (
     <Box component="section" sx={{ minWidth: 0 }}>
       <Stack
@@ -31,27 +23,12 @@ export function TeamTimeline({ plan, timezone }: { plan: TeamDayPlan; timezone: 
         }}
       >
         <Typography component="h2" variant="h4">
-          {t(laterToday && !full && !expanded ? 'later' : 'schedule')}
+          {t('schedule')}
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {t('timezone')}
         </Typography>
       </Stack>
-      {!full && !!earlier.length && (
-        <Button
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-          variant="text"
-          endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
-          sx={{
-            my: 0.5,
-            px: 0.5,
-            fontSize: '1rem'
-          }}
-        >
-          {t(expanded ? 'less' : 'more')}
-        </Button>
-      )}
       <ActivityList
         entries={entries}
         clock={clock}
