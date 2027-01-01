@@ -41,14 +41,15 @@ export function PortalHome({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: contentHeight
+        minHeight: contentHeight,
+        height: { md: contentHeight.md }
       }}
     >
       <Box
         sx={{
           flex: '1 1 auto',
-          minHeight: 0,
-          overflowY: 'auto',
+          minHeight: { md: 0 },
+          overflowY: { md: 'auto' },
           scrollPaddingBlock: 1,
           '@media(max-height:480px), print': { overflow: 'visible', flex: '0 0 auto' }
         }}
