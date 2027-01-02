@@ -130,7 +130,7 @@
     "run-script-os": "^1.1.6",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.79.0",
     "webpack": "5.114.4",
     "webpack-cli": "^7.3.3",
     "webpack-dev-server": "^6.4.1"
